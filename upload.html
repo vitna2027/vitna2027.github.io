@@ -1,0 +1,123 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>레이블카운터 · 발매하기</title>
+<style>
+body{margin:0;font-family:"Noto Sans KR",system-ui,sans-serif;background:#141235;color:#fff;display:flex;justify-content:center}
+.w{width:min(760px,94vw);padding:24px 0 40px}
+h1{margin:0;font-size:34px;color:#FFF3C4}.sub{color:#9CA6CF;margin:6px 0 20px}
+.drop{border:4px dashed #9DA8FF;border-radius:22px;padding:34px 20px;text-align:center;font-size:22px;background:#1E1C3E;cursor:pointer}
+.drop.on{background:#2A2266;border-color:#FFD86B}
+.row{display:flex;gap:14px;align-items:center;margin-top:18px}
+label{font-size:18px;color:#9CA6CF}
+input[type=text],input[type=password]{font-size:30px;padding:10px 14px;border-radius:12px;border:0;width:150px;text-align:center}
+button{font-size:26px;padding:14px 30px;border-radius:16px;border:0;background:#FF9FD0;color:#141235;font-weight:800;cursor:pointer}
+button:disabled{opacity:.4}
+.msg{margin-top:22px;font-size:24px;line-height:1.5;min-height:80px}
+.ok{color:#9FE0A8}.bad{color:#FF8A8A}
+details{margin-top:36px;color:#9CA6CF;font-size:15px}details input{width:100%;font-size:15px;text-align:left}
+small{color:#6A6F99}
+.fold{margin-bottom:14px;font-size:16px;color:#9CA6CF}.sm{font-size:16px;padding:8px 16px;background:#9DA8FF}
+.found{background:#2A2266;border:4px solid #FFD86B;border-radius:22px;padding:22px;margin-bottom:16px;text-align:center}
+.found div{font-size:40px;font-weight:800;color:#FFD86B;margin-bottom:12px}.found button{font-size:34px;padding:16px 50px}
+</style></head><body><div class="w">
+<h1>레이블카운터 · 발매하기</h1>
+<div class="sub">SUNO에서 내려받으면 노란 칸에 저절로 떠요 → [발매하기]. (안 뜨면 아래에 끌어다 놓기)</div>
+<div class="fold"><button id="conn" class="sm">📂 새싹레이블_발매 폴더 연결</button> <span id="fst">폴더를 연결하면 내려받는 순간 여기에 저절로 떠요</span></div>
+<div class="found" id="found" style="display:none"><div id="fname"></div><button id="fgo">발매하기</button></div>
+<div class="drop" id="drop">여기에 mp3 파일을 끌어다 놓기<br><small>또는 눌러서 고르기</small><input type="file" id="f" accept=".mp3,audio/mpeg" hidden></div>
+<div class="row"><label>내 번호</label><input type="text" id="no" inputmode="numeric" maxlength="3" placeholder="37"><button id="go" disabled>발매하기</button></div>
+<div class="msg" id="msg"></div>
+<details id="set"><summary>설정 (선생님 · 노트북마다 처음 한 번)</summary>
+<p>저장소 <input id="repo" value="vitna2027/vitna2027.github.io"></p>
+<p>발매 열쇠(GitHub 토큰) <input id="tok" type="password" placeholder="github_pat_…"></p>
+<p><button id="save" style="font-size:16px;padding:8px 18px">저장</button> <button id="clr" style="font-size:16px;padding:8px 18px;background:#9CA6CF">이 노트북에서 지우기</button></p>
+<p>토큰은 이 노트북의 브라우저에만 저장돼요. 수련회가 끝나면 [지우기]를 누르고 GitHub에서도 토큰을 삭제하세요.</p></details>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const LS={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+$('repo').value=LS.get('vk_repo')||$('repo').value; $('tok').value=LS.get('vk_tok');
+if(!LS.get('vk_tok')) $('set').open=true;
+$('save').onclick=()=>{LS.set('vk_repo',$('repo').value.trim());LS.set('vk_tok',$('tok').value.trim());say('저장했어요.','ok');};
+$('clr').onclick=()=>{LS.del('vk_tok');$('tok').value='';say('이 노트북에서 발매 열쇠를 지웠어요.','ok');};
+let file=null;
+function say(t,c){$('msg').className='msg '+(c||'');$('msg').innerHTML=t;}
+function num(){const n=parseInt($('no').value,10);return (n>=1&&n<=299)?n:0;}
+function fmt(n){return n<100?String(n).padStart(2,'0'):String(n);}
+function ready(){$('go').disabled=!(file&&num());}
+function pick(f){ if(!f) return; if(!/\.mp3$/i.test(f.name)&&f.type!=='audio/mpeg'){say('mp3 파일만 올릴 수 있어요.','bad');return;}
+  file=f; const m=f.name.match(/(\d{1,3})/); if(m&&!$('no').value) $('no').value=parseInt(m[1],10);
+  say('파일: '+f.name+' ('+(f.size/1048576).toFixed(1)+'MB) — 번호를 확인하고 [발매하기]'); ready(); }
+$('drop').onclick=()=>$('f').click(); $('f').onchange=e=>pick(e.target.files[0]);
+['dragenter','dragover'].forEach(e=>$('drop').addEventListener(e,ev=>{ev.preventDefault();$('drop').classList.add('on');}));
+['dragleave','drop'].forEach(e=>$('drop').addEventListener(e,ev=>{ev.preventDefault();$('drop').classList.remove('on');}));
+$('drop').addEventListener('drop',ev=>pick(ev.dataTransfer.files[0]));
+$('no').oninput=ready;
+function b64(buf){let s='';const b=new Uint8Array(buf);for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s);}
+async function api(path,opt){const r=await fetch('https://api.github.com/repos/'+LS.get('vk_repo')+'/contents/'+path,
+  Object.assign({headers:{'Authorization':'Bearer '+LS.get('vk_tok'),'Accept':'application/vnd.github+json'}},opt||{}));return r;}
+$('go').onclick=()=>release();
+async function release(){
+  const n=num(); if(!n||!file) return; if(!LS.get('vk_tok')){say('설정에서 발매 열쇠를 먼저 넣어 주세요.','bad');$('set').open=true;return;}
+  const no=fmt(n), path='songs/'+no+'.mp3';
+  $('go').disabled=true; say('올리는 중… ('+no+'번)');
+  try{
+    const content=b64(await file.arrayBuffer());
+    for(let t=0;t<4;t++){
+      let sha; const g=await api(path+'?t='+Date.now());
+      if(g.status===200){ sha=(await g.json()).sha; if(t===0&&!confirm(no+'번 곡이 이미 있어요. 새 곡으로 바꿀까요?')){say('취소했어요.');ready();return;} }
+      else if(g.status===401||g.status===403){ say('발매 열쇠가 맞지 않아요. 선생님께 알려 주세요.','bad'); ready(); return; }
+      const body={message:'발매 '+no,content}; if(sha) body.sha=sha;
+      const r=await api(path,{method:'PUT',body:JSON.stringify(body)});
+      if(r.status===200||r.status===201){
+        markDone(file); $('found').style.display='none';
+        say('<b>'+no+'번 싱글 발매 완료!</b><br>알림판에서 '+no+'번이 초록색이 되면(2~3분) 청음 코너에서 들어요.<br><small>다음 친구를 위해 자리를 비워 주세요 🎵</small>','ok');
+        file=null; $('f').value=''; $('no').value=''; ready(); return;
+      }
+      if(r.status===409||r.status===422){ await new Promise(z=>setTimeout(z,1500+Math.random()*2000)); continue; } // 다른 노트북과 겹침 → 잠깐 뒤 다시
+      say('올리지 못했어요 (코드 '+r.status+'). 한 번 더 눌러 보고, 안 되면 선생님께.','bad'); ready(); return;
+    }
+    say('다른 노트북과 계속 겹쳐요. 10초 뒤 다시 눌러 주세요.','bad'); ready();
+  }catch(e){ say('인터넷 연결을 확인해 주세요. ('+e.message+')','bad'); ready(); }
+}
+
+// ── 폴더 자동 감지(크롬) — 새싹레이블_발매 폴더에 새 mp3가 생기면 바로 띄움 ──
+const keyOf=f=>f.name+'|'+f.size+'|'+f.lastModified;
+function doneSet(){try{return new Set(JSON.parse(localStorage.getItem('vk_done')||'[]'))}catch(e){return new Set()}}
+function markDone(f){try{const d=doneSet();d.add(keyOf(f));localStorage.setItem('vk_done',JSON.stringify([...d].slice(-500)))}catch(e){}}
+const DB={open:()=>new Promise((ok,no)=>{const r=indexedDB.open('vk',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>ok(r.result);r.onerror=no;}),
+  put:async v=>{const d=await DB.open();d.transaction('h','readwrite').objectStore('h').put(v,'dir');},
+  get:async()=>{const d=await DB.open();return new Promise(ok=>{const q=d.transaction('h').objectStore('h').get('dir');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null);});}};
+let dir=null, seen={}, timer=null;
+async function connect(h){
+  if((await h.queryPermission({mode:'read'}))!=='granted' && (await h.requestPermission({mode:'read'}))!=='granted'){$('fst').textContent='폴더 읽기를 허락해 주세요';return;}
+  dir=h; $('fst').innerHTML='연결됨: <b>'+h.name+'</b> — SUNO에서 내려받으면 저절로 떠요';
+  // 연결할 때 이미 있던 파일은 "본 것"으로(새로 생긴 것만 띄움)
+  const d=doneSet(); for await(const [n,e] of dir.entries()){ if(e.kind==='file'&&/\.mp3$/i.test(n)){const f=await e.getFile(); d.add(keyOf(f));} }
+  try{localStorage.setItem('vk_done',JSON.stringify([...d].slice(-500)))}catch(e){}
+  clearInterval(timer); timer=setInterval(scan,1500);
+}
+async function scan(){
+  if(!dir) return; let newest=null;
+  try{
+    const d=doneSet();
+    for await(const [n,e] of dir.entries()){
+      if(e.kind!=='file'||!/\.mp3$/i.test(n)) continue;            // .crdownload 등 받는 중인 파일은 무시
+      const f=await e.getFile(), k=keyOf(f); if(d.has(k)) continue;
+      if(seen[n]!==f.size){ seen[n]=f.size; continue; }              // 크기가 두 번 같아야(다 받아진 것)
+      if(!newest||f.lastModified>newest.lastModified) newest=f;
+    }
+  }catch(e){ $('fst').textContent='폴더 연결이 끊겼어요 — [폴더 연결]을 다시 눌러 주세요'; dir=null; return; }
+  if(newest && (!file||keyOf(file)!==keyOf(newest))){
+    file=newest; const m=newest.name.match(/(\d{1,3})/); $('no').value=m?parseInt(m[1],10):'';
+    $('fname').textContent=newest.name+' 발견!'; $('found').style.display='block'; ready();
+    say(m?'번호 <b>'+fmt(parseInt(m[1],10))+'</b>번이 맞는지 확인하고 [발매하기]':'파일 이름에 번호가 없어요 — 번호 칸에 직접 넣어 주세요', m?'':'bad');
+  }
+}
+$('fgo').onclick=()=>release();
+$('conn').onclick=async()=>{
+  if(!window.showDirectoryPicker){ $('fst').textContent='이 브라우저는 폴더 연결이 안 돼요 — 크롬을 쓰거나 끌어다 놓기로'; return; }
+  try{ const h=await showDirectoryPicker({id:'vk',mode:'read'}); await DB.put(h); await connect(h); }catch(e){}
+};
+// 새로 고친 뒤: 저장된 폴더가 있으면 버튼 한 번으로 다시 연결
+DB.get().then(h=>{ if(h){ $('conn').textContent='📂 '+h.name+' 다시 연결'; $('conn').onclick=async()=>{ try{await connect(h); if(!dir) throw 0;}catch(e){ try{const n=await showDirectoryPicker({id:'vk',mode:'read'}); await DB.put(n); await connect(n);}catch(_){} } }; } }).catch(()=>{});
+</script></body></html>

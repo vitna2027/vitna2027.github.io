@@ -1,0 +1,75 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>새싹 레이블 · 발매 알림판</title>
+<style>
+html,body{margin:0;height:100%;background:#141235;color:#fff;font-family:"Noto Sans KR",system-ui,sans-serif;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:flex-end;padding:2vh 3vw 1vh}
+h1{margin:0;font-size:5.2vh;color:#FFF3C4}.leg{font-size:2.4vh;color:#9CA6CF}
+.leg b{display:inline-block;width:2.2vh;height:2.2vh;border-radius:.5vh;vertical-align:-.3vh;margin:0 .6vh 0 1.6vh}
+.new{margin:0 3vw;padding:1.4vh 2vw;border-radius:1.6vh;background:#1E1C3E;font-size:3.6vh;min-height:5vh}
+.new span{display:inline-block;margin-right:2vw;color:#9FE0A8;font-weight:800}
+.g{display:grid;grid-template-columns:repeat(15,1fr);gap:.8vh;padding:1.6vh 3vw}
+.c{border-radius:1vh;text-align:center;font-weight:800;font-size:var(--fs,3.2vh);padding:var(--pd,1.25vh) 0;background:#1E1C3E;color:#4A4778;transition:.4s}
+.c.w{background:#FFD86B;color:#141235}.c.l{background:#9FE0A8;color:#141235}
+.c.just{animation:p 1s ease 3}@keyframes p{50%{transform:scale(1.25)}}
+.ft{position:fixed;bottom:1vh;left:3vw;right:3vw;display:flex;justify-content:space-between;font-size:1.8vh;color:#6A6F99}
+.set{cursor:pointer;opacity:.7}.set:hover{opacity:1}
+#pn{display:none;position:fixed;right:3vw;bottom:5vh;background:#1E1C3E;border:2px solid #9DA8FF;border-radius:1.4vh;padding:2vh 2vw;font-size:2.2vh;color:#fff}
+#pn input{font-size:3vh;width:8vw;text-align:center;border-radius:.8vh;border:0;padding:.6vh}
+#pn button{font-size:2.2vh;padding:.8vh 1.4vw;border-radius:.8vh;border:0;background:#FFD86B;font-weight:800;cursor:pointer;margin-left:.6vw}
+</style></head><body>
+<div class="top"><h1>새싹 레이블 · 발매 알림판</h1>
+<div class="leg"><b style="background:#FFD86B"></b>발매 완료 · 청음 코너에서 바로 듣기 <b style="background:#9FE0A8"></b>QR까지 준비 끝</div></div>
+<div class="new" id="new">방금 들을 수 있게 된 곡이 여기에 떠요</div>
+<div class="g" id="g"></div>
+<div class="ft"><span id="st">확인 중…</span><span><span class="set" id="set">⚙ 참가 인원 <b id="cnt"></b></span> · VOLUME UP! ON STAGE!</span></div>
+<div id="pn">마지막 명찰 번호 <input id="pin" inputmode="numeric" maxlength="3"><button id="pok">적용</button><button id="px" style="background:#59608F;color:#fff">닫기</button><div style="margin-top:1vh;font-size:1.7vh;color:#9CA6CF">이 노트북에 저장돼요 · 더 큰 번호가 발매되면 칸이 저절로 늘어나요</div></div>
+<script>
+// 설정: 주소 뒤에 ?from=1&to=120 (번호 범위) · &token=… (선택, 읽기 전용 토큰이면 더 자주 확인)
+const P=new URLSearchParams(location.search);
+const LSg=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, LSs=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const REPO=P.get('repo')||'vitna2027/vitna2027.github.io', FROM=+P.get('from')||1, TOK=P.get('token')||'';
+let TO=+P.get('to')||+LSg('bd_to')||120;
+const fmt=n=>n<100?String(n).padStart(2,'0'):String(n);
+const g=document.getElementById('g'), cells={}, state={}, since={};
+// 칸 만들기 — 인원에 맞춰 줄 · 칸 크기 자동
+function build(){
+  const N=TO-FROM+1, cols=Math.max(6,Math.min(20,Math.ceil(Math.sqrt(N*2.2)))), rows=Math.ceil(N/cols);
+  const h=Math.min(11,62/rows); g.style.gridTemplateColumns='repeat('+cols+',1fr)';
+  g.style.setProperty('--fs',(h*0.42).toFixed(2)+'vh'); g.style.setProperty('--pd',(h*0.17).toFixed(2)+'vh');
+  for(let n=FROM;n<=TO;n++){ if(!cells[n]){const d=document.createElement('div');d.className='c';d.textContent=fmt(n);cells[n]=d;} g.appendChild(cells[n]); if(state[n]) cells[n].className='c '+state[n]; }
+  Object.keys(cells).map(Number).filter(n=>n>TO).forEach(n=>{if(!state[n]){cells[n].remove();delete cells[n];}});
+  document.getElementById('cnt').textContent=TO+'명';
+}
+function grow(n){ if(n>TO){ TO=n; LSs('bd_to',TO); build(); } } // 범위 밖 번호가 발매되면 칸을 저절로 늘림
+
+build();
+document.getElementById('set').onclick=()=>{const p=document.getElementById('pn');p.style.display=p.style.display==='block'?'none':'block';document.getElementById('pin').value=TO;document.getElementById('pin').focus();};
+document.getElementById('px').onclick=()=>document.getElementById('pn').style.display='none';
+function applyTo(){const v=parseInt(document.getElementById('pin').value,10);if(v>=FROM&&v<=299){const mx=Math.max(0,...Object.keys(state).map(Number));TO=Math.max(v,mx);LSs('bd_to',TO);build();document.getElementById('pn').style.display='none';}}
+document.getElementById('pok').onclick=applyTo;document.getElementById('pin').onkeydown=e=>{if(e.key==='Enter')applyTo();};
+const recent=[]; // 노랑 = 저장소에 올라감(청음 코너 OK) · 초록 = 재생 페이지(QR)까지 OK
+function show(){document.getElementById('new').innerHTML=recent.length?recent.slice(-8).reverse().map(n=>'<span>▶ '+fmt(n)+'번</span>').join(''):'방금 발매된 곡이 여기에 떠요';}
+async function listUploaded(){
+  const h={'Accept':'application/vnd.github+json'}; if(TOK) h.Authorization='Bearer '+TOK;
+  const r=await fetch('https://api.github.com/repos/'+REPO+'/contents/songs?t='+Date.now(),{headers:h});
+  if(!r.ok) throw new Error('목록 '+r.status);
+  const ns=(await r.json()).map(f=>parseInt(f.name,10)).filter(n=>n>=FROM&&n<=299);
+  if(ns.length) grow(Math.max(...ns)); return ns;
+}
+async function isLive(n){ // GitHub Pages에 실제로 올라왔는지
+  try{const r=await fetch('songs/'+fmt(n)+'.mp3?t='+Date.now(),{method:'HEAD',cache:'no-store'});return r.ok;}catch(e){return false;}
+}
+async function tick(){
+  try{
+    const up=await listUploaded();
+    for(const n of up){ if(!state[n]){state[n]='w';since[n]=Date.now();cells[n].className='c w just';recent.push(n);} }
+    const wait=Object.keys(state).filter(n=>state[n]==='w').map(Number);
+    for(const n of wait){ if(await isLive(n)){state[n]='l';cells[n].className='c l';} }
+    show();
+    document.getElementById('st').textContent='마지막 확인 '+new Date().toLocaleTimeString('ko-KR')+' · 발매 '+Object.keys(state).length+'곡 · 들을 수 있음 '+Object.values(state).filter(v=>v==='l').length+'곡';
+  }catch(e){document.getElementById('st').textContent='확인 실패('+e.message+') — 잠시 뒤 다시 시도';}
+}
+// 처음: 이미 들을 수 있는 곡은 바로 초록으로
+(async()=>{ try{const up=await listUploaded(); for(const n of up){state[n]='w';cells[n].className='c w';} for(const n of up){ if(await isLive(n)){state[n]='l';cells[n].className='c l';} } }catch(e){} tick(); })();
+setInterval(tick, TOK?20000:75000); // 토큰 없으면 75초마다(GitHub 비로그인 한도 시간당 60회)
+</script></body></html>

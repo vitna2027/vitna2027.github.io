@@ -1,0 +1,53 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>청음 코너</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="청음 코너"><meta name="theme-color" content="#141235"><link rel="manifest" href="listen.webmanifest">
+<style>
+body{margin:0;background:#141235;color:#fff;font-family:"Noto Sans KR",system-ui,sans-serif;display:flex;justify-content:center;user-select:none}
+.w{width:min(440px,96vw);padding:3vh 0;text-align:center}
+h1{margin:0;font-size:30px;color:#FFF3C4}.sub{color:#9CA6CF;margin:6px 0 14px}
+.scr{font-size:64px;font-weight:800;background:#1E1C3E;border-radius:18px;padding:8px 0;letter-spacing:4px;min-height:80px}
+.k{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.k button{font-size:34px;padding:16px 0;border-radius:16px;border:0;background:#2A2652;color:#fff;font-weight:800}
+.k .go{background:#9FE0A8;color:#141235}.k .del{background:#4A4778}
+.pl{display:none}.big{font-size:84px;font-weight:800;color:#9FE0A8;margin:10px 0}
+.bar{height:12px;background:#2A2652;border-radius:6px;overflow:hidden;margin:14px 6px}.bar i{display:block;height:100%;width:0;background:#FF9FD0}
+.btns{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.btns button{font-size:24px;padding:14px 22px;border-radius:16px;border:0;font-weight:800}
+.msg{margin-top:14px;font-size:20px;color:#FFD86B;min-height:28px}
+</style></head><body><div class="w">
+<div id="pad"><h1>청음 코너</h1><div class="sub">내 번호를 누르고 [듣기]</div>
+<div class="scr" id="scr"></div>
+<div class="k" id="k"></div><div class="msg" id="m1"></div></div>
+<div class="pl" id="pl"><h1>새싹 엔터 싱글</h1><div class="big" id="big"></div>
+<div class="bar"><i id="pg"></i></div>
+<div class="btns"><button id="pp" style="background:#FF9FD0">잠깐 멈춤</button><button id="again" style="background:#FFD86B">처음부터</button></div>
+<div class="btns"><button id="back" style="background:#9CA6CF">다 들었어요 · 다른 번호</button></div>
+<div class="msg">계속 반복해서 나와요. 다 들으면 발매 데스크에서 QR 스티커를 받아요!</div></div>
+<audio id="a" loop preload="auto"></audio>
+</div>
+<script>
+const $=id=>document.getElementById(id), a=$('a'); let s='';
+const RAW='https://raw.githubusercontent.com/'+(new URLSearchParams(location.search).get('repo')||'vitna2027/vitna2027.github.io')+'/';
+const keys=['1','2','3','4','5','6','7','8','9','지움','0','듣기'];
+keys.forEach(t=>{const b=document.createElement('button');b.textContent=t;if(t==='듣기')b.className='go';if(t==='지움')b.className='del';
+  b.onclick=()=>{ if(t==='지움'){s=s.slice(0,-1);} else if(t==='듣기'){play();return;} else if(s.length<3){s+=t;} $('scr').textContent=s; $('m1').textContent=''; }; $('k').appendChild(b);});
+const fmt=n=>n<100?String(n).padStart(2,'0'):String(n);
+let idle;
+function play(){ const n=parseInt(s,10); if(!n){ $('m1').textContent='번호를 눌러 주세요'; return; }
+  const no=fmt(n);
+  // ① 재생 페이지(GitHub Pages) → ② 안 되면 저장소 원본(올린 즉시 들을 수 있음, main → master 순)
+  const srcs=['songs/'+no+'.mp3?t='+Date.now(),RAW+'main/songs/'+no+'.mp3',RAW+'master/songs/'+no+'.mp3']; let k=0;
+  a.onerror=()=>{ k++; if(k<srcs.length){ a.src=srcs[k]; a.play().catch(()=>{}); } else $('m1').textContent=no+'번은 아직 없어요. 레이블카운터에서 [발매하기]를 눌렀는지 확인!'; };
+  a.src=srcs[0];
+  a.oncanplay=()=>{ $('pad').style.display='none'; $('pl').style.display='block'; $('big').textContent=no+'번'; };
+  a.play().catch(()=>{});
+}
+function home(){ a.pause(); a.removeAttribute('src'); a.load(); s=''; $('scr').textContent=''; $('m1').textContent=''; $('pl').style.display='none'; $('pad').style.display='block'; }
+$('pp').onclick=()=>{ if(a.paused){a.play();$('pp').textContent='잠깐 멈춤';} else {a.pause();$('pp').textContent='다시 듣기';} };
+$('again').onclick=()=>{ a.currentTime=0; a.play(); $('pp').textContent='잠깐 멈춤'; };
+$('back').onclick=home;
+a.ontimeupdate=()=>{ $('pg').style.width=(a.currentTime/a.duration*100||0)+'%'; };
+// 10분 동안 아무도 안 누르면 처음 화면으로(다음 친구를 위해)
+document.addEventListener('pointerdown',()=>{ clearTimeout(idle); idle=setTimeout(home,600000); });
+</script><script>/* 화면 꺼짐 방지 */let _wl=null;async function keepOn(){try{if('wakeLock' in navigator&&!_wl){_wl=await navigator.wakeLock.request('screen');_wl.addEventListener('release',()=>{_wl=null;});}}catch(e){}}
+document.addEventListener('click',keepOn);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepOn();});</script></body></html>

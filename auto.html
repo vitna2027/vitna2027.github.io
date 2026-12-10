@@ -1,0 +1,154 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>새싹 레이블 · 자동 발매 (관리자)</title>
+<style>
+body{margin:0;font-family:"Noto Sans KR",system-ui,sans-serif;background:#141235;color:#fff}
+.w{padding:16px 18px 30px;max-width:900px;margin:0 auto}
+h1{margin:0;font-size:26px;color:#FFF3C4}.sub{color:#9CA6CF;margin:4px 0 14px;font-size:14px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+button{font-size:16px;padding:9px 16px;border-radius:12px;border:0;background:#9DA8FF;color:#141235;font-weight:800;cursor:pointer}
+button.pk{background:#FF9FD0}button.gy{background:#59608F;color:#fff}
+.st{font-size:15px;color:#9CA6CF}
+.big{display:flex;gap:10px;margin:10px 0 14px}
+.big div{flex:1;background:#1E1C3E;border-radius:14px;padding:10px;text-align:center;font-size:13px;color:#9CA6CF}
+.big b{display:block;font-size:30px;color:#FFD86B}
+.live{font-size:20px;min-height:30px;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;color:#9CA6CF;font-weight:400;border-bottom:1px solid #333a70;padding:6px}
+td{padding:7px 6px;border-bottom:1px solid #24285a}
+.ok{color:#9FE0A8}.bad{color:#FF8A8A}.wait{color:#FFD86B}
+td button{font-size:13px;padding:5px 10px}
+details{margin-top:24px;color:#9CA6CF;font-size:14px}details input{width:100%;font-size:14px}
+</style></head><body><div class="w">
+<h1>새싹 레이블 · 자동 발매</h1>
+<div class="sub">관리자 노트북 전용 · 드라이브의 <b>새싹레이블_발매</b> 폴더를 지켜보다가 새 곡(번호로 시작하는 mp3)이 들어오면 깃허브에 자동으로 발매하고 <b>발매완료</b> 폴더로 옮겨요.</div>
+<div class="bar"><button id="conn" class="pk">📂 새싹레이블_발매 폴더 연결</button><button id="pause" class="gy" disabled>⏸ 잠시 멈춤</button><span class="st" id="fst">폴더를 연결하면 시작해요</span></div>
+<div class="big"><div><b id="cDone">0</b>발매 완료</div><div><b id="cQ">0</b>대기 중</div><div><b id="cChk">0</b>확인 필요</div></div>
+<div class="live" id="live"></div>
+<table><thead><tr><th>시간</th><th>번호</th><th>노트북</th><th>파일</th><th>상태</th><th></th></tr></thead><tbody id="log"></tbody></table>
+<details id="set"><summary>설정 (처음 한 번)</summary>
+<p>저장소 <input id="repo" value="vitna2027/vitna2027.github.io"></p>
+<p>발매 열쇠(GitHub 토큰) <input id="tok" type="password" placeholder="github_pat_…"></p>
+<p><button id="save">저장</button> <button id="clr" class="gy">이 노트북에서 지우기</button></p>
+<p>토큰은 이 노트북에만 저장돼요. 수련회가 끝나면 [지우기]를 누르고 GitHub에서도 토큰을 삭제하세요.</p></details>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const LS={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+$('repo').value=LS.get('vk_repo')||$('repo').value; $('tok').value=LS.get('vk_tok'); if(!LS.get('vk_tok')) $('set').open=true;
+$('save').onclick=()=>{LS.set('vk_repo',$('repo').value.trim());LS.set('vk_tok',$('tok').value.trim());live('설정을 저장했어요.','ok');};
+$('clr').onclick=()=>{LS.del('vk_tok');$('tok').value='';live('발매 열쇠를 지웠어요.','ok');};
+const fmt=n=>n<100?String(n).padStart(2,'0'):String(n);
+const now=()=>new Date().toTimeString().slice(0,5);
+function live(t,c){$('live').className='live '+(c||'');$('live').innerHTML=t;}
+let root=null, doneDir=null, chkDir=null, paused=false, busy=false, seen={}, queue=[], cnt={done:0,chk:0}, timer=null;
+function counts(){$('cDone').textContent=cnt.done;$('cQ').textContent=queue.length;$('cChk').textContent=cnt.chk;}
+let SRC='';
+function row(no,name,state,cls,btn){
+  const tr=document.createElement('tr'); tr.innerHTML='<td>'+now()+'</td><td><b>'+(no||'-')+'</b></td><td><b>'+(SRC||'-')+'</b></td><td>'+name+'</td><td class="'+cls+'">'+state+'</td><td></td>';
+  if(btn) tr.lastChild.appendChild(btn); $('log').prepend(tr); return tr;}
+
+// ── 파일 옮기기 (크롬 move 지원 시 그대로, 아니면 복사 후 지우기) ──
+async function moveTo(h,name,dest,newName,parent){
+  parent=parent||root;
+  newName=newName||name;
+  try{ if(h.move){ await h.move(dest,newName); return; } }catch(e){}
+  const blob=await h.getFile(); const nh=await dest.getFileHandle(newName,{create:true});
+  const w=await nh.createWritable(); await w.write(blob); await w.close(); await parent.removeEntry(name);
+}
+async function uniqName(dest,name){ // 같은 이름이 있으면 _2, _3 …
+  const base=name.replace(/\.mp3$/i,''); let n=name,i=2;
+  while(true){ try{ await dest.getFileHandle(n); n=base+'_'+(i++)+'.mp3'; }catch(e){ return n; } }
+}
+
+// ── GitHub ──
+function b64(buf){let s='';const b=new Uint8Array(buf);for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s);}
+async function api(path,opt){return fetch('https://api.github.com/repos/'+LS.get('vk_repo')+'/contents/'+path,
+  Object.assign({headers:{'Authorization':'Bearer '+LS.get('vk_tok'),'Accept':'application/vnd.github+json'}},opt||{}));}
+async function put(no,blob,replace){
+  const path='songs/'+no+'.mp3', content=b64(await blob.arrayBuffer());
+  for(let t=0;t<5;t++){
+    let sha; const g=await api(path+'?t='+Date.now());
+    if(g.status===200){ if(!replace) return 'exists'; sha=(await g.json()).sha; }
+    else if(g.status===401||g.status===403) return 'key';
+    const body={message:'발매 '+no,content}; if(sha) body.sha=sha;
+    const r=await api(path,{method:'PUT',body:JSON.stringify(body)});
+    if(r.status===200||r.status===201) return 'ok';
+    if(r.status===409||r.status===422){ await new Promise(z=>setTimeout(z,1500+Math.random()*2000)); continue; }
+    return 'err'+r.status;
+  }
+  return 'busy';
+}
+
+// ── 폴더 지켜보기 ──
+async function connect(h){
+  if((await h.queryPermission({mode:'readwrite'}))!=='granted' && (await h.requestPermission({mode:'readwrite'}))!=='granted'){$('fst').textContent='폴더 쓰기를 허락해 주세요(발매완료로 옮기려면 필요해요)';return;}
+  root=h; doneDir=await h.getDirectoryHandle('발매완료',{create:true}); chkDir=await h.getDirectoryHandle('확인필요',{create:true});
+  for(let i=1;i<=4;i++) await h.getDirectoryHandle('노트북'+i,{create:true});
+  $('fst').innerHTML='연결됨: <b>'+h.name+'</b> · 노트북1~4 · 발매완료 · 확인필요 폴더 준비됨'; $('pause').disabled=false;
+  live('지켜보는 중… 새 곡이 들어오면 자동으로 발매해요.'); clearInterval(timer); timer=setInterval(scan,2000); scan();
+}
+async function scan(){
+  if(!root) return;
+  try{
+    // 맨 위 폴더 + 노트북1~4 폴더(어느 노트북에서 왔는지 기록)
+    const dirs=[['',root]];
+    for await(const [n,e] of root.entries()) if(e.kind==='directory'&&/^노트북\s*\d+$/.test(n)) dirs.push([n,e]);
+    for(const [src,dh] of dirs){
+      for await(const [n,e] of dh.entries()){
+        if(e.kind!=='file'||!/\.mp3$/i.test(n)) continue;           // 받는 중(.crdownload)·드라이브 임시파일 무시
+        const key=src+'/'+n; if(queue.some(q=>q.key===key)) continue;
+        const f=await e.getFile(); if(seen[key]!==f.size){ seen[key]=f.size; continue; } // 크기가 두 번 같아야 다 받아진 것
+        delete seen[key]; queue.push({key,name:n,h:e,src,parent:dh});
+      }
+    }
+  }catch(err){ $('fst').textContent='폴더 연결이 끊겼어요 — [폴더 연결]을 다시 눌러 주세요'; root=null; return; }
+  counts(); work();
+}
+async function work(){
+  if(busy||paused||!queue.length) return;
+  if(!LS.get('vk_tok')){ live('설정에서 발매 열쇠를 먼저 넣어 주세요.','bad'); $('set').open=true; return; }
+  busy=true; const q=queue.shift(); counts(); SRC=q.src; const P=q.parent, pre=q.src?q.src+'_':'';
+  try{
+    // 이름 앞 번호로 발매: 37.mp3 · 37 여호와는 위대하시니.mp3 · 37_제목.mp3
+    // 크롬이 붙이는 " (1)"이 끝에 있으면 두 번 받은 것 → 확인필요
+    const isDup=/\s\(\d+\)\.mp3$/i.test(q.name);
+    const m=isDup?null:q.name.match(/^\s*(\d{1,3})(?:\.mp3$|[\s_\-.·])/i);
+    if(!m){
+      const dup=isDup&&/^\s*(\d{1,3})/.exec(q.name);
+      await moveTo(q.h,q.name,chkDir,await uniqName(chkDir,pre+q.name),P); cnt.chk++;
+      row(dup?fmt(+dup[1]):'',q.name,dup?'같은 곡을 두 번 받음 → 확인필요로 옮김':'파일 이름에 번호가 없음 → 확인필요로 옮김','bad');
+      return;
+    }
+    const n=+m[1]; if(n<1||n>299){ await moveTo(q.h,q.name,chkDir,await uniqName(chkDir,pre+q.name),P); cnt.chk++; row(m[1],q.name,'번호 범위 밖 → 확인필요','bad'); return; }
+    const no=fmt(n); live('<b>'+no+'번</b> 발매 중…','wait');
+    const res=await put(no,await q.h.getFile(),false);
+    if(res==='ok'){ await moveTo(q.h,q.name,doneDir,await uniqName(doneDir,q.name),P); cnt.done++; row(no,q.name,'발매 완료 ✔','ok'); live('<b>'+no+'번</b> 발매 완료 — 알림판에 2~3분 안에 떠요','ok'); }
+    else if(res==='exists'){ // 이미 발매된 번호: 자동으로 덮어쓰지 않음
+      const nm=await uniqName(chkDir,pre+no+'_다시만듦.mp3'); await moveTo(q.h,q.name,chkDir,nm,P); cnt.chk++;
+      const b=document.createElement('button'); b.textContent='새 곡으로 바꾸기';
+      const tr=row(no,q.name,'이미 발매된 번호 → 확인필요 ('+nm+')','bad',b);
+      b.onclick=async()=>{ b.disabled=true; tr.children[3].textContent='바꾸는 중…';
+        try{ const h=await chkDir.getFileHandle(nm); const r=await put(no,await h.getFile(),true);
+          if(r==='ok'){ const h2=await chkDir.getFileHandle(nm); await moveDone(h2,nm,no); cnt.chk--; cnt.done++; tr.children[3].textContent='새 곡으로 바꿈 ✔'; tr.children[3].className='ok'; b.remove(); counts(); }
+          else { tr.children[3].textContent='실패('+r+') — 다시 눌러 보세요'; b.disabled=false; } }catch(e){ tr.children[3].textContent='파일을 찾지 못했어요'; } };
+    }
+    else if(res==='key'){ queue.unshift(q); paused=true; $('pause').textContent='▶ 다시 시작'; live('발매 열쇠가 맞지 않아요 — 설정에서 토큰을 확인하고 [다시 시작]','bad'); }
+    else { queue.push(q); live('<b>'+no+'번</b> 올리지 못했어요('+res+') — 잠시 뒤 자동으로 다시 해요','bad'); await new Promise(z=>setTimeout(z,5000)); }
+  }catch(e){ live('오류: '+e.message+' — 인터넷과 폴더 연결을 확인해 주세요','bad'); queue.push(q); await new Promise(z=>setTimeout(z,5000)); }
+  finally{ busy=false; counts(); work(); }
+}
+async function moveDone(h,name,no){ // 확인필요 → 발매완료 (기존 파일은 _2로)
+  const nn=await uniqName(doneDir,no+'.mp3');
+  try{ if(h.move){ await h.move(doneDir,nn); return; } }catch(e){}
+  const blob=await h.getFile(); const nh=await doneDir.getFileHandle(nn,{create:true}); const w=await nh.createWritable(); await w.write(blob); await w.close(); await chkDir.removeEntry(name);
+}
+$('pause').onclick=()=>{ paused=!paused; $('pause').textContent=paused?'▶ 다시 시작':'⏸ 잠시 멈춤'; live(paused?'멈춤 — 새 곡은 대기 줄에 쌓여요':'다시 지켜보는 중…',paused?'wait':''); if(!paused) work(); };
+// 폴더 연결 (새로 고친 뒤에도 기억)
+const DB={open:()=>new Promise((ok,no)=>{const r=indexedDB.open('vk_auto',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>ok(r.result);r.onerror=no;}),
+  put:async v=>{const d=await DB.open();d.transaction('h','readwrite').objectStore('h').put(v,'dir');},
+  get:async()=>{const d=await DB.open();return new Promise(ok=>{const q=d.transaction('h').objectStore('h').get('dir');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null);});}};
+async function pickNew(){ const h=await showDirectoryPicker({id:'vkauto',mode:'readwrite'}); await DB.put(h); await connect(h); }
+$('conn').onclick=async()=>{ if(!window.showDirectoryPicker){ $('fst').textContent='크롬(또는 엣지)에서 열어 주세요'; return; } try{ await pickNew(); }catch(e){} };
+DB.get().then(h=>{ if(h){ $('conn').textContent='📂 '+h.name+' 다시 연결'; $('conn').onclick=async()=>{ try{ await connect(h); if(!root) throw 0; }catch(e){ try{ await pickNew(); }catch(_){} } }; } }).catch(()=>{});
+window.onbeforeunload=()=>queue.length||busy?'아직 발매 중인 곡이 있어요':undefined;
+</script></body></html>
