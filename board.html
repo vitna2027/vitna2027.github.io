@@ -71,5 +71,5 @@ async function tick(){
 }
 // 처음: 이미 들을 수 있는 곡은 바로 초록으로
 (async()=>{ try{const up=await listUploaded(); for(const n of up){state[n]='w';cells[n].className='c w';} for(const n of up){ if(await isLive(n)){state[n]='l';cells[n].className='c l';} } }catch(e){} tick(); })();
-setInterval(tick, TOK?20000:75000); // 토큰 없으면 75초마다(GitHub 비로그인 한도 시간당 60회)
+setInterval(tick, TOK?20000:65000); // 토큰 없으면 65초마다(GitHub 비로그인 한도 시간당 60회 · 한 와이파이에서 알림판은 한 대만)
 </script></body></html>
