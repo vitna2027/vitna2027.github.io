@@ -1,0 +1,46 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>팀 스테이션 · 나를 닮은 단어</title>
+<style>
+html,body{margin:0;height:100%;background:#141235;color:#fff;font-family:"Noto Sans KR",system-ui,sans-serif;overflow:hidden;user-select:none}
+.w{height:100%;display:flex;flex-direction:column;padding:3.2vh 3.4vw;box-sizing:border-box}
+h1{margin:0;text-align:center;font-size:5.6vh;color:#FFF3C4;font-weight:900}
+.sub{text-align:center;font-size:2.7vh;color:#AFA9EC;margin:.8vh 0 2.6vh}
+.sub b{color:#FFE37A}
+.rows{flex:1;display:grid;grid-template-rows:repeat(5,1fr);gap:1.6vh}
+.row{display:grid;grid-template-columns:11vw repeat(4,1fr);gap:1.2vw;align-items:stretch}
+.g{display:flex;align-items:center;justify-content:center;border-radius:1.6vh;font-size:3vh;font-weight:900;color:#141235}
+.c.long .k{font-size:4.4vh}
+.c{position:relative;border-radius:1.6vh;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;border:.4vh solid transparent}
+.c .k{font-size:5.4vh;font-weight:900;color:#141235;line-height:1.1}
+.c .m{font-size:1.9vh;color:#3A3560;margin-top:.6vh;text-align:center;padding:0 .6vw;word-break:keep-all}
+.c.out{background:#2A2852!important;border-color:#3A3866!important}.c.out .k,.c.out .m{opacity:.25;filter:grayscale(1)}.c.out .k{color:#fff}.c.out .m{color:#fff}
+.c.out::after{content:"다 나갔어요";position:absolute;right:.8vw;bottom:.8vh;font-size:1.9vh;font-weight:900;background:#141235;color:#fff;padding:.3vh .7vw;border-radius:1vh}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:1.6vh;font-size:1.8vh;color:#59608F}
+.foot button{font:inherit;background:none;border:.15vh solid #3A3866;color:#59608F;border-radius:1vh;padding:.3vh .8vw;cursor:pointer}
+</style></head><body><div class="w">
+<h1>나를 닮은 단어 하나</h1>
+<div class="sub">하나씩 골라 두기 · 두 번째 단어도 생각해 두기 → <b>팀 모두 고른 팀부터 단어 카운터로!</b></div>
+<div class="rows" id="rows"></div>
+<div class="foot"><span>단어카드가 다 나가면 그 단어를 눌러 주세요 (다시 누르면 되돌림) · F = 전체 화면</span><span>v18.6 <button id="rs">모두 되돌리기</button></span></div>
+</div>
+<script>
+const G = [['마음', '#CBBBFF', '#EEE8FF', ['배려', '공감', '따뜻함', '감사']], ['관계', '#BDEBD7', '#E6F7EF', ['경청', '응원', '유머', '분위기 메이커']], ['생각', '#A9D3FF', '#E4F1FF', ['아이디어', '상상력', '꼼꼼함', '센스']], ['이끌기', '#FFC3DC', '#FFE8F1', ['리더십', '책임감', '용기', '열정']], ['신앙', '#FFD2AE', '#FFEEDF', ['찬양', '섬김', '나눔', '기도']]];
+const M = {'배려':'상대의 마음을 먼저 생각해 주는 것','공감':'다른 사람의 마음을 함께 느끼는 것','따뜻함':'곁에 있으면 편안해지는 마음의 온도','감사':'작은 일에도 고마움을 아는 마음','경청':'끝까지 귀 기울여 들어 주는 것','응원':'친구가 힘을 내도록 마음을 보태는 것','유머':'모두를 웃게 만드는 즐거운 센스','분위기 메이커':'어색함을 풀고 모두를 하나로 만드는 사람','아이디어':'새롭고 재미있는 생각을 떠올리는 힘','상상력':'없는 것도 마음속에 그려 내는 힘','꼼꼼함':'빠뜨리지 않고 세심하게 챙기는 것','센스':'필요한 것을 먼저 알아채는 감각','리더십':'함께 갈 길을 보여 주고 이끄는 힘','책임감':'맡은 일을 끝까지 해내는 마음','용기':'두려워도 한 걸음 나서는 마음','열정':'무엇이든 뜨겁게 마음을 쏟는 것','찬양':'마음을 다해 하나님을 노래하는 것','섬김':'다른 사람을 위해 기꺼이 수고하는 것','나눔':'내가 가진 것을 기쁘게 나누는 것','기도':'하나님께 내 마음을 이야기하는 시간'};
+const KEY = 'vu_words_out';
+let out = {}; try { out = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(out)); } catch (e) {} };
+const rows = document.getElementById('rows');
+for (const [g, c, lt, ws] of G) {
+  const r = document.createElement('div'); r.className = 'row';
+  r.innerHTML = `<div class="g" style="background:${c}">${g}</div>`;
+  for (const w of ws) {
+    const d = document.createElement('div'); d.className = 'c' + (w.length > 4 ? ' long' : '') + (out[w] ? ' out' : ''); d.style.background = lt; d.style.borderColor = c;
+    d.innerHTML = `<div class="k">${w}</div><div class="m">${M[w]}</div>`;
+    d.onclick = () => { out[w] = !out[w]; if (!out[w]) delete out[w]; d.classList.toggle('out', !!out[w]); save(); };
+    r.appendChild(d);
+  }
+  rows.appendChild(r);
+}
+document.getElementById('rs').onclick = () => { if (!Object.keys(out).length) return; out = {}; save(); document.querySelectorAll('.c.out').forEach(d => d.classList.remove('out')); };
+document.addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); } });
+</script></body></html>

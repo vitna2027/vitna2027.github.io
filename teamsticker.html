@@ -1,0 +1,50 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>팀 이름 스티커 인쇄기 · VOLUME UP! ON STAGE!</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;background:#EEF2F7;color:#10204F}
+.an{font-family:'Anton','Impact',sans-serif;letter-spacing:.04em}
+.panel{max-width:760px;margin:24px auto;background:#fff;border-radius:14px;padding:22px 24px;box-shadow:0 2px 10px rgba(16,32,79,.08)}
+h1{margin:0 0 4px;font-size:22px}p{margin:4px 0 14px;color:#3E4C6B;font-size:14px;line-height:1.6}
+.row{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 14px}
+.row label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.row input{flex:1;padding:9px 10px;border:1.5px solid #C9D3E0;border-radius:8px;font-size:15px;font-family:inherit}
+.btns{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+button{padding:11px 16px;border:0;border-radius:10px;font-size:15px;font-weight:900;cursor:pointer;font-family:inherit}
+.go{background:#10204F;color:#fff}.sub{background:#E6ECF5;color:#10204F}
+.tip{font-size:12.5px;color:#3E4C6B;margin-top:12px;line-height:1.7}
+#sheets{display:none}
+@media print{@page{size:A4;margin:0}body{background:#fff}.panel{display:none}#sheets{display:block}}
+.sheet{width:210mm;height:297mm;position:relative;page-break-after:always;overflow:hidden;background:#fff}
+.grid{position:absolute;left:7.5mm;top:13.5mm;display:grid;grid-template-columns:repeat(3,65mm);grid-auto-rows:10mm}
+.lab{position:relative;overflow:hidden;background:#fff;color:#10204F;display:flex;align-items:center;justify-content:center;padding:0 2mm 1.6mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.lab .no{width:4mm;height:4mm;border-radius:50%;background:#FF6FB5;color:#10204F;display:flex;align-items:center;justify-content:center;font-size:2.4mm;flex:none}
+.lab .nm{font-weight:900;line-height:1;white-space:nowrap;overflow:hidden}
+.lab:after{content:'';position:absolute;left:1.5mm;right:1.5mm;bottom:.9mm;height:.66mm;background:#10204F}
+.mk{position:absolute;background:#10204F}
+.cap{position:absolute;left:7.5mm;font-size:2.6mm;color:#3E4C6B}
+</style></head><body>
+<div class="panel">
+<h1>팀 이름 스티커 인쇄기</h1>
+<p>11:30에 손글씨로 정한 팀 이름을 점심 동안 아래 칸에 입력하고 인쇄해요. 스티커 한 칸은 <b>65×10mm</b>로, 백스테이지 노트 표지의 “팀” 밑줄에 꼭 맞아요. 팀마다 12칸(아이 10명 + 담임 1 + 예비 1), A4 전면 스티커 용지 2장이면 10개 팀이 다 나와요.</p>
+<div class="row" id="names"></div>
+<div class="btns"><button class="go" onclick="go()">인쇄하기 (A4 2장)</button><button class="sub" onclick="sample()">예시 이름 넣기</button><button class="sub" onclick="clr()">지우기</button></div>
+<div class="tip">· 용지: A4 전면 스티커 용지(칸 없는 한 장짜리, 유광 또는 무광)<br>· 인쇄 설정: 용지 A4 · 배율 100%(맞춤 해제) · 여백 없음 · 배경 그래픽 켜기<br>· 인쇄 뒤 재단기로 가로 · 세로 직선만 자르면 돼요. 종이 가장자리의 짧은 표시선끼리 이어 자르세요.<br>· 입력한 이름은 이 화면을 닫기 전까지만 남아요.</div>
+</div>
+<div id="sheets"></div>
+<script>
+const box=document.getElementById('names');
+for(let i=1;i<=10;i++){box.insertAdjacentHTML('beforeend',`<label>${i}<input id="n${i}" placeholder="예: 빛 엔터"></label>`)}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function size(n){const l=[...n].length;return l<=4?'6.8mm':l<=6?'6mm':l<=8?'5mm':l<=10?'4.2mm':'3.6mm'}
+function build(){const ag=[];for(let i=1;i<=10;i++){const v=document.getElementById('n'+i).value.trim();if(v)ag.push([i,v])}
+ let pages=[],cur='',cnt=0,cap='';
+ ag.forEach(([i,v],k)=>{const lab=`<div class="lab"><div class="nm" style="font-size:${size(v)}">${esc(v)}</div></div>`;cur+=lab.repeat(12);cnt++;
+  if(cnt===6||k===ag.length-1){const rows=Math.ceil(cnt*12/3);let mk='';for(let c=0;c<=3;c++){const x=7.5+c*65;mk+=`<div class="mk" style="left:${x-0.1}mm;top:8.5mm;width:.2mm;height:4mm"></div><div class="mk" style="left:${x-0.1}mm;top:${13.5+rows*10+1}mm;width:.2mm;height:4mm"></div>`}
+  for(let r=0;r<=rows;r++){const y=13.5+r*10;mk+=`<div class="mk" style="top:${y-0.1}mm;left:2.5mm;height:.2mm;width:4mm"></div><div class="mk" style="top:${y-0.1}mm;left:${7.5+195+1}mm;height:.2mm;width:4mm"></div>`}
+  pages.push(`<div class="sheet"><div class="cap" style="top:3.5mm">팀 이름 스티커 · 65×10mm · 팀마다 4줄(12칸) · VOLUME UP! ON STAGE!</div><div class="grid">${cur}</div>${mk}</div>`);cur='';cnt=0}});
+ return pages.join('')}
+function go(){const h=build();if(!h){alert('팀 이름을 하나 이상 입력해 주세요.');return}document.getElementById('sheets').innerHTML=h;setTimeout(()=>window.print(),300)}
+function sample(){['새싹팀','다윗팀','불꽃팀','소금빛팀','한마음팀','등불팀','새노래팀','참빛팀','기쁨팀','은혜팀'].forEach((v,i)=>document.getElementById('n'+(i+1)).value=v)}
+function clr(){for(let i=1;i<=10;i++)document.getElementById('n'+i).value=''}
+</script></body></html>

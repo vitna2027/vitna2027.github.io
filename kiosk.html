@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>새싹 엔터 네컷 부스</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Jua&family=Gaegu:wght@700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;background:#0B1638;color:#fff;overflow:hidden}
+.an{font-family:'Anton','Impact',sans-serif;letter-spacing:.06em}
+#wrap{position:fixed;inset:0;display:flex;gap:22px;padding:22px;align-items:center;justify-content:center}
+/* 카메라 박스 (v1 형식) */
+#cam{position:relative;height:calc(100vh - 44px);aspect-ratio:4/3;max-width:calc(100vw - 460px);background:#000;border-radius:18px;overflow:hidden;flex:none}
+video{width:100%;height:100%;object-fit:cover}
+video.mir{transform:scaleX(-1)}
+#count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:200px;color:#fff;text-shadow:0 0 36px rgba(0,0,0,.65);pointer-events:none}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .12s;pointer-events:none}
+#shot{position:absolute;left:18px;top:14px;font-size:26px;background:rgba(224,48,126,.9);padding:4px 16px;border-radius:10px;display:none}
+#gear{position:absolute;left:14px;bottom:14px;width:34px;height:34px;border-radius:50%;background:rgba(16,32,79,.6);border:0;color:#9BD8FF;font-size:16px;cursor:pointer}
+#panel{position:absolute;left:14px;bottom:56px;background:#10204F;border:1px solid #2A3A6E;border-radius:12px;padding:12px;display:none;flex-direction:column;gap:8px;width:270px;font-size:13px;z-index:9}
+#panel.show{display:flex}
+#panel select,#panel button{width:100%;padding:8px;border-radius:8px;border:1px solid #2A3A6E;background:#1E2C5C;color:#fff;font-size:13px;cursor:pointer}
+/* 사이드 패널 (v1 형식) */
+#side{width:400px;flex:none;height:calc(100vh - 44px);display:flex;flex-direction:column;gap:12px}
+#side .ttl{font-size:30px;color:#FF6FB5}
+#side .sub{font-size:13px;color:#AFC0DD;margin-top:-8px}
+input{padding:12px;border-radius:10px;border:0;font-size:17px;font-family:inherit;width:100%}
+button.big{padding:16px;border:0;border-radius:12px;font-size:19px;font-weight:900;cursor:pointer;font-family:inherit}
+.go{background:#FF6FB5;color:#10204F}
+.sub2{background:#1E2C5C;color:#fff}
+.theme{display:flex;gap:8px;align-items:center;font-size:14px}
+#fthumbs .fc{flex:1;min-width:0;border-radius:10px;border:3px solid #D5D5D0;cursor:pointer;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+#fthumbs .fc canvas{width:100%;height:auto;display:block}
+#fthumbs .fc b{display:block;font-size:13px;line-height:1.2;padding:5px 2px;text-align:center;color:#2B2B2B;word-break:keep-all}
+#fthumbs .fc.on{border-color:#2B2B2B;box-shadow:0 0 0 3px #FFC3DC;transform:translateY(-2px)}
+.tip{font-size:13px;color:#AFC0DD;line-height:1.75}
+/* 선택 모드 */
+#selbox{flex:1;display:none;flex-direction:column;gap:10px;min-height:0}
+#selbox h3{margin:0;font-size:19px}
+#selbox h3 span{color:#FFC94B}
+#pgrid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:8px;min-height:0}
+.cell{position:relative;border:3px solid #27386E;border-radius:10px;overflow:hidden;cursor:pointer;background:#131F45}
+.cell img{width:100%;height:100%;object-fit:cover;display:block}
+.cell.sel{border-color:#FFC94B}
+.cell.lock{opacity:.33;pointer-events:none}
+.badge{position:absolute;top:5px;left:5px;width:26px;height:26px;border-radius:50%;background:#FFC94B;color:#10204F;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}
+#btnrow{display:flex;gap:8px}
+#btnrow .go{flex:1;opacity:.4}
+#btnrow .go.on{opacity:1}
+#btnrow .sub2{flex:1}
+#copies button{width:40px;height:40px;border-radius:9px;border:2px solid #27386E;background:#131F45;color:#fff;font-size:17px;font-weight:900;cursor:pointer}
+#copies button.on{background:#FF6FB5;border-color:#FF6FB5;color:#10204F}
+#tno{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+#tno span{font-size:13px;color:#777;margin-right:4px}
+#tno button{min-width:34px;padding:5px 7px;border-radius:8px;border:2px solid #2B2B2B;background:#fff;font-weight:700;font-size:14px;font-family:inherit;cursor:pointer}
+#tno button.on{background:#2B2B2B;color:#fff}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#1E9E62;color:#fff;font-size:18px;font-weight:900;border-radius:12px;padding:12px 24px;display:none;z-index:10}
+#printArea{display:none}
+@media print{
+ @page{size:100mm 148mm;margin:0}
+ body{background:#fff}
+ #wrap{display:none!important}#toast{display:none!important}
+ #printArea{display:block}
+ #printArea img{width:100mm;height:148mm;display:block}
+}
+
+/* v5 라인아트 밝은 화면 */
+body{background:#F7F6F2;color:#2B2B2B}
+.an{font-family:'Jua',sans-serif;letter-spacing:.04em}
+#side .ttl{color:#2B2B2B}#side .sub,.tip{color:#777}
+input{border:3px solid #2B2B2B}
+.go{background:#FFC3DC;color:#2B2B2B;border:3px solid #2B2B2B!important;font-family:'Jua',sans-serif;font-weight:400}
+.sub2{background:#fff;color:#2B2B2B;border:3px solid #2B2B2B!important}
+
+.cell{border:3px solid #D5D5D0;background:#fff}.cell.sel{border-color:#2B2B2B;box-shadow:0 0 0 3px #FFC3DC}
+.badge{background:#FFC3DC;color:#2B2B2B;border:2px solid #2B2B2B}
+#selbox h3 span{color:#E0307E}
+#copies button{border:2px solid #2B2B2B;background:#fff;color:#2B2B2B}#copies button.on{background:#FFC3DC;border-color:#2B2B2B;color:#2B2B2B}
+#shot{background:rgba(255,195,220,.95);color:#2B2B2B;font-family:'Jua',sans-serif}
+#toast{background:#BDEBD7;color:#2B2B2B;border:3px solid #2B2B2B}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="cam">
+    <video id="v" class="mir" autoplay playsinline muted></video>
+    <div id="flash"></div><div id="count" class="an"></div><div id="shot" class="an"></div>
+    <button id="gear" onclick="panel.classList.toggle('show')">⚙</button>
+    <div id="panel">
+      <b style="color:#fff">설정 (운영자)</b>
+      <select id="cams" onchange="openCam(this.value)"></select>
+      <button onclick="listCams(true)">🔄 카메라 다시 찾기</button>
+      <div id="camMsg" style="font-size:13px;line-height:1.45;color:#FFD3DC;font-weight:700;max-width:260px"></div>
+      <button onclick="pickDir()">📁 저장 폴더 지정</button>
+      <button onclick="toggleMirror()">↔ 좌우 반전 (M)</button>
+    </div>
+  </div>
+  <div id="side">
+    <div class="an ttl">4-CUT PHOTO BOOTH</div>
+    <div class="sub">새싹 엔터 · VOLUME UP! ON STAGE! · 2027 중등부 겨울수련회</div>
+    <div id="idlebox" style="display:flex;flex-direction:column;gap:12px">
+      <input id="team" placeholder="팀 이름 (예: 새싹팀) — 사진에 들어가요">
+      <div id="tno"></div>
+      <div><div style="font-size:14px;color:#777;margin-bottom:5px">프레임 고르기 (1~6)</div>
+<div id="fthumbs" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div></div>
+      <button class="big go" onclick="startShoot()">촬영 시작 — SPACE (3초 × 8컷)</button>
+      <div class="tip">· 3초마다 한 컷, 모두 8컷! 매번 포즈를 바꿔 보세요<br>· 다 찍으면 이 자리에 사진 8장 — <b>4장</b> 고르고, 몇 장 뽑을지 정하고, 다시 <b>SPACE</b><br>· 4×6 한 장에 같은 네컷 두 줄 — 가운데를 잘라 두 사람이 나눠요</div>
+    </div>
+    <div id="selbox">
+      <h3 id="selmsg">마음에 드는 <span>4장</span>을 눌러 주세요 <span id="picked" style="font-size:14px;color:#9BD8FF"></span></h3>
+      <div id="pgrid"></div>
+      <div style="display:flex;align-items:center;gap:8px"><span style="font-size:14px;color:#777">몇 장 뽑을까요? <b style="color:#2B2B2B">1장 = 두 줄 = 2명분</b></span>
+        <div id="copies" style="display:flex;gap:6px"></div></div>
+      <div id="btnrow">
+        <button class="big go" id="btnPrint" onclick="doPrint()">💾 저장 · 인쇄 — SPACE</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+<canvas id="c" width="1200" height="1800" style="display:none"></canvas>
+<div id="printArea"><img id="pimg"></div>
+<script>
+const v=document.getElementById('v'),cnt=document.getElementById('count'),flash=document.getElementById('flash'),
+shot=document.getElementById('shot'),panel=document.getElementById('panel'),toast=document.getElementById('toast'),
+idlebox=document.getElementById('idlebox'),selbox=document.getElementById('selbox'),pgrid=document.getElementById('pgrid'),
+btnPrint=document.getElementById('btnPrint'),
+c=document.getElementById('c'),x=c.getContext('2d');
+let shots=[],sel=[],mode='idle',theme=0,mirror=true,stream=null,dirHandle=null,printing=false,copies=1,copiesLeft=0;
+
+const PHONE=/camo|iphone|continuity|연속성/i;
+const BAD=/galaxy|virtual|link|iriun|droid|연결된|휴대폰/i;
+const GOOD=/integrated|built|internal|내장|hd camera|facetime|webcam/i;
+const CAMERR={NotAllowedError:'카메라 권한이 막혀 있어요. 주소창 왼쪽 아이콘 → 카메라 "허용" 후 새로고침. 윈도우는 설정 → 개인 정보 → 카메라 → "데스크톱 앱이 카메라에 액세스" 켜기.',
+ NotReadableError:'다른 프로그램(줌·카메라 앱·팀즈 등)이 카메라를 쓰고 있어요. 그 프로그램을 끄고 "카메라 다시 찾기".',
+ NotFoundError:'카메라를 찾지 못했어요. 카메라(또는 아이폰)를 연결한 뒤 "카메라 다시 찾기".',
+ OverconstrainedError:'이 카메라가 요청한 화질을 지원하지 않아요. "카메라 다시 찾기"를 눌러 주세요.'};
+function camErr(m){const el=document.getElementById('camMsg');el.textContent=m||'';if(m){panel.classList.add('show');say('카메라 확인 필요 — ⚙ 설정을 보세요');}}
+async function listCams(manual){
+  camErr('');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){camErr('이 화면에서는 카메라를 쓸 수 없어요. 파일을 내려받아 크롬이나 엣지로 직접 열어 주세요 (미리보기 화면·사파리·카톡 브라우저 X).');return;}
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}catch(e){camErr(CAMERR[e.name]||('카메라를 열지 못했어요 ('+e.name+')'));}
+  const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+  const s=document.getElementById('cams');s.innerHTML='';
+  ds.forEach((d,i)=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||('카메라 '+(i+1));s.appendChild(o);});
+  let want=null;
+  const saved=localStorage.getItem('boothCam');
+  if(saved&&ds.some(d=>d.deviceId===saved))want=saved;                 // 기억해 둔 카메라
+  if(!want){const ph=ds.find(d=>PHONE.test(d.label));if(ph)want=ph.deviceId;}  // 아이폰(Camo) 우선
+  if(!want){const g=ds.find(d=>GOOD.test(d.label)&&!BAD.test(d.label));if(g)want=g.deviceId;}
+  if(!want){const n=ds.find(d=>!BAD.test(d.label));if(n)want=n.deviceId;}                      // 폰·가상 제외
+  if(!want&&ds.length)want=ds[0].deviceId;
+  if(!ds.length&&!document.getElementById('camMsg').textContent)camErr(CAMERR.NotFoundError);
+  if(want){s.value=want;openCam(want);}
+  if(manual&&ds.length)say('카메라 '+ds.length+'개 찾음');
+}
+// v9.4 카메라를 꽂거나 뺄 때 자동으로 다시 찾기
+let dcT=0;if(navigator.mediaDevices)navigator.mediaDevices.addEventListener('devicechange',()=>{clearTimeout(dcT);dcT=setTimeout(()=>listCams(),800);});
+async function openCam(id){
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{deviceId:{exact:id},width:{ideal:1920},height:{ideal:1440}},audio:false});
+  v.srcObject=stream;localStorage.setItem('boothCam',id);camErr('');}catch(e){camErr(CAMERR[e.name]||('카메라를 열지 못했어요 ('+e.name+')'));}
+}
+listCams();
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function grab(){const k=document.createElement('canvas');k.width=v.videoWidth||1280;k.height=v.videoHeight||960;
+  const g=k.getContext('2d');if(mirror){g.translate(k.width,0);g.scale(-1,1);}g.drawImage(v,0,0,k.width,k.height);return k;}
+
+async function startShoot(){
+  if(mode==='shoot')return;
+  mode='shoot';shots=[];sel=[];pgrid.innerHTML='';updatePick();
+  idlebox.style.display='flex';selbox.style.display='none';
+  document.documentElement.requestFullscreen?.().catch?.(()=>{});
+  shot.style.display='block';
+  for(let i=0;i<8;i++){
+    shot.textContent=(i+1)+' / 8';
+    for(let s=3;s>=1;s--){cnt.textContent=s;await sleep(1000);}
+    cnt.textContent='';flash.style.opacity=.95;setTimeout(()=>flash.style.opacity=0,130);
+    const k=grab();shots.push(k);addThumb(k,i);
+    await sleep(160);
+  }
+  shot.style.display='none';
+  idlebox.style.display='none';selbox.style.display='flex';   // 오른쪽에 10컷 등장
+  mode='select';
+}
+function addThumb(k,i){
+  const d=document.createElement('div');d.className='cell';d.dataset.i=i;
+  const im=document.createElement('img');im.src=k.toDataURL('image/jpeg',.82);d.appendChild(im);
+  d.onclick=()=>toggle(i,d);pgrid.appendChild(d);
+}
+function toggle(i,d){
+  const p=sel.indexOf(i);
+  if(p>=0){sel.splice(p,1);d.classList.remove('sel');d.querySelector('.badge')?.remove();}
+  else{if(sel.length>=4)return;sel.push(i);d.classList.add('sel');const b=document.createElement('div');b.className='badge';d.appendChild(b);}
+  [...pgrid.children].forEach(el=>{
+    const q=sel.indexOf(+el.dataset.i);
+    const bd=el.querySelector('.badge');if(bd)bd.textContent=q+1;
+    el.classList.toggle('lock',sel.length>=4&&q<0);
+  });
+  updatePick();
+}
+function buildCopies(){const b=document.getElementById('copies');b.innerHTML='';for(let n=1;n<=5;n++){const o=document.createElement('button');o.textContent=n;o.className=n===copies?'on':'';o.onclick=()=>{copies=n;buildCopies();};b.appendChild(o);}}
+buildCopies();
+function updatePick(){
+  const m=document.getElementById('selmsg');
+  if(sel.length===4){m.innerHTML='이제 <span>SPACE</span>를 누르면 저장 · 인쇄!';}
+  else{m.innerHTML='마음에 드는 <span>4장</span>을 눌러 주세요 <span id="picked" style="font-size:14px;color:#9BD8FF">'+(sel.length?('('+sel.length+' / 4)'):'')+'</span>';}
+  btnPrint.classList.toggle('on',sel.length===4);}
+
+const CW=600, CH=1800;           // 한 스트립(열) 크기
+const CUT={x:40,w:520,h:330,y0:170,dy:352};
+function rr(g,x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r);}
+function cover(g,img,dx,dy,dw,dh){const iw=img.width,ih=img.height,s=Math.max(dw/iw,dh/ih),sw=dw/s,sh=dh/s;
+ g.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,dx,dy,dw,dh);}
+// 샘플 사진 (미리보기용 — 실제론 카메라 컷)
+function sample(i){
+ const k=document.createElement('canvas');k.width=1040;k.height=660;const g=k.getContext('2d');
+ const gr=g.createLinearGradient(0,0,0,660);
+ gr.addColorStop(0,['#FFE8D1','#D9EEFF','#FFE2EC','#E4F7DF'][i%4]);gr.addColorStop(1,['#FFD2A8','#AED4F5','#F8C0D8','#BFE8B4'][i%4]);
+ g.fillStyle=gr;g.fillRect(0,0,1040,660);
+ g.fillStyle='rgba(90,80,75,.85)';
+ [[380,0],[660,40]].forEach(([cx,o])=>{g.beginPath();g.arc(cx,330+o,95,0,7);g.fill();rr(g,cx-130,420+o,260,260,60);g.fill();});
+ g.fillStyle='rgba(255,255,255,.75)';g.font='700 44px "Noto Sans KR"';g.textAlign='center';g.fillText('사진 '+(i+1),520,96);
+ return k;}
+// 도트 배경
+function dotsBG(g,colors,bg,n=90,seed=3){
+ g.fillStyle=bg;g.fillRect(0,0,CW,CH);let s=seed;
+ const rnd=()=> (s=(s*16807)%2147483647)/2147483647;
+ for(let i=0;i<n;i++){g.fillStyle=colors[i%colors.length];g.globalAlpha=.8;
+  g.beginPath();g.arc(rnd()*CW,rnd()*CH,5+rnd()*9,0,7);g.fill();}
+ g.globalAlpha=1;}
+// 캐릭터: 새싹이 (오리지널 — 동그란 얼굴 + 떡잎 2장)
+function sprout(g,x,y,r,mood=0){
+ g.save();g.translate(x,y);
+ g.strokeStyle='#2E8B57';g.lineWidth=r*.14;g.fillStyle='#CDEFC9';
+ g.beginPath();g.ellipse(-r*.42,-r*1.28,r*.42,r*.22,-.6,0,7);g.fill();g.stroke();
+ g.beginPath();g.ellipse(r*.42,-r*1.28,r*.42,r*.22,.6,0,7);g.fill();g.stroke();
+ g.beginPath();g.moveTo(0,-r*.95);g.lineTo(0,-r*1.18);g.stroke();
+ g.fillStyle='#FFFDF4';g.beginPath();g.arc(0,0,r,0,7);g.fill();g.strokeStyle='#2E8B57';g.stroke();
+ g.fillStyle='#234';
+ if(mood===2){g.beginPath();g.arc(-r*.34,-r*.08,r*.07,0,7);g.fill();g.beginPath();g.arc(r*.34,-r*.08,r*.07,0,7);g.fill();
+  g.beginPath();g.arc(0,r*.22,r*.3,0,Math.PI);g.strokeStyle='#234';g.lineWidth=r*.09;g.stroke();}
+ else if(mood===1){g.lineWidth=r*.09;g.strokeStyle='#234';
+  g.beginPath();g.moveTo(-r*.45,-r*.1);g.lineTo(-r*.2,-r*.02);g.stroke();
+  g.beginPath();g.moveTo(r*.45,-r*.1);g.lineTo(r*.2,-r*.02);g.stroke();
+  g.beginPath();g.moveTo(-r*.2,r*.3);g.quadraticCurveTo(0,r*.42,r*.2,r*.3);g.stroke();}
+ else{g.beginPath();g.arc(-r*.34,-r*.08,r*.08,0,7);g.fill();g.beginPath();g.arc(r*.34,-r*.08,r*.08,0,7);g.fill();
+  g.beginPath();g.arc(0,r*.26,r*.16,0,Math.PI);g.strokeStyle='#234';g.lineWidth=r*.09;g.stroke();}
+ g.fillStyle='rgba(255,120,130,.55)';
+ g.beginPath();g.arc(-r*.62,r*.18,r*.16,0,7);g.fill();g.beginPath();g.arc(r*.62,r*.18,r*.16,0,7);g.fill();
+ g.restore();}
+// 캐릭터: 도니 (오리지널 — 새싹 돋은 동전)
+function doni(g,x,y,r,mood=0){
+ g.save();g.translate(x,y);
+ g.fillStyle='#FFD95A';g.strokeStyle='#C8901A';g.lineWidth=r*.12;
+ g.beginPath();g.arc(0,0,r,0,7);g.fill();g.stroke();
+ g.strokeStyle='#E7B93C';g.lineWidth=r*.07;g.beginPath();g.arc(0,0,r*.78,0,7);g.stroke();
+ g.strokeStyle='#2E8B57';g.lineWidth=r*.12;g.fillStyle='#CDEFC9';
+ g.beginPath();g.moveTo(0,-r*.95);g.lineTo(0,-r*1.25);g.stroke();
+ g.beginPath();g.ellipse(r*.3,-r*1.3,r*.3,r*.16,.5,0,7);g.fill();g.stroke();
+ // v9.6 별 도니: 실물 별 토큰 문양 + 얼굴은 별 안, 볼은 별 밖
+ g.fillStyle='#FFF7D6';g.strokeStyle='#E0B84A';g.lineWidth=r*.04;g.lineJoin='round';g.beginPath();
+ for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.29:r*.70;g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr+r*.03);}
+ g.closePath();g.fill();g.stroke();
+ g.fillStyle='#5B4200';
+ g.beginPath();g.arc(-r*.25,-r*.06,r*.065,0,7);g.fill();g.beginPath();g.arc(r*.25,-r*.06,r*.065,0,7);g.fill();
+ g.strokeStyle='#5B4200';g.lineWidth=r*.07;g.beginPath();
+ if(mood===1)g.arc(0,r*.1,r*.17,0,Math.PI);else g.arc(0,r*.12,r*.1,.1,Math.PI-.1);g.stroke();
+ g.fillStyle='rgba(255,120,110,.5)';
+ g.beginPath();g.ellipse(-r*.52,r*.22,r*.12,r*.075,0,0,7);g.fill();g.beginPath();g.ellipse(r*.52,r*.22,r*.12,r*.075,0,0,7);g.fill();
+ g.restore();}
+function star(g,x,y,r,c){g.save();g.translate(x,y);g.fillStyle=c;g.beginPath();
+ for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr2=i%2?r*.45:r;g.lineTo(Math.cos(a)*rr2,Math.sin(a)*rr2);}
+ g.closePath();g.fill();g.restore();}
+function note(g,x,y,r,c){g.save();g.translate(x,y);g.fillStyle=c;g.strokeStyle=c;g.lineWidth=r*.22;
+ g.beginPath();g.ellipse(0,r,r*.5,r*.36,-.3,0,7);g.fill();
+ g.beginPath();g.moveTo(r*.45,r*.8);g.lineTo(r*.45,-r);g.stroke();
+ g.beginPath();g.moveTo(r*.45,-r);g.quadraticCurveTo(r*1.2,-r*.8,r*1.1,-r*.2);g.lineWidth=r*.2;g.stroke();g.restore();}
+function photoRR(g,img,i,r=18){const y=CUT.y0+i*CUT.dy;g.save();rr(g,CUT.x,y,CUT.w,CUT.h,r);g.clip();cover(g,img,CUT.x,y,CUT.w,CUT.h);g.restore();return y;}
+
+const IMG={};const IMGREADY=Promise.all(Object.entries({"head":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDEwMDAiIHdpZHRoPSI0MDAiIGhlaWdodD0iNDAwIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MDAsNjAwKSBzY2FsZSgyLjcpIj48Y2lyY2xlIGN4PSIwIiBjeT0iMCIgcj0iMTAwIiBmaWxsPSIjZmZmIiBzdHJva2U9IiMyQjJCMkIiIHN0cm9rZS13aWR0aD0iMTEuMTEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0gLTk4LC04IEMgLTk2LC05OCA5NiwtOTggOTgsLTggQyA3NiwtMzYgNDYsLTIyIDI2LC00OCBDIDYsLTE4IC00NCwtMzAgLTYwLC00OCBDIC03MCwtMjIgLTg4LC0xOCAtOTgsLTggWiIgZmlsbD0iIzJCMkIyQiIvPjxlbGxpcHNlIGN4PSItMzUiIGN5PSIxNSIgcng9IjgiIHJ5PSIxMSIgZmlsbD0iIzJCMkIyQiIvPjxlbGxpcHNlIGN4PSIzNSIgY3k9IjE1IiByeD0iOCIgcnk9IjExIiBmaWxsPSIjMkIyQjJCIi8+PGVsbGlwc2UgY3g9Ii02MCIgY3k9IjQyIiByeD0iMTciIHJ5PSIxMCIgZmlsbD0iI0ZGQjNDNiIvPjxlbGxpcHNlIGN4PSI2MCIgY3k9IjQyIiByeD0iMTciIHJ5PSIxMCIgZmlsbD0iI0ZGQjNDNiIvPjxwYXRoIGQ9Ik0gLTE0LDM4IFEgMCw1MyAxNCwzOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMkIyQjJCIiBzdHJva2Utd2lkdGg9IjExLjExIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNIDAsLTkyIEMgLTQsLTExOCA0LC0xMzQgMCwtMTQ4IiBmaWxsPSJub25lIiBzdHJva2U9IiMyQjJCMkIiIHN0cm9rZS13aWR0aD0iMTEuMTEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxlbGxpcHNlIGN4PSItMzAiIGN5PSItMTUwIiByeD0iMzEiIHJ5PSIxNSIgdHJhbnNmb3JtPSJyb3RhdGUoLTI1IC0zMCAtMTUwKSIgZmlsbD0iI0JERUJENyIgc3Ryb2tlPSIjMkIyQjJCIiBzdHJva2Utd2lkdGg9IjExLjExIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48ZWxsaXBzZSBjeD0iMzAiIGN5PSItMTUyIiByeD0iMzEiIHJ5PSIxNSIgdHJhbnNmb3JtPSJyb3RhdGUoMjIgMzAgLTE1MikiIGZpbGw9IiNCREVCRDciIHN0cm9rZT0iIzJCMkIyQiIgc3Ryb2tlLXdpZHRoPSIxMS4xMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPjwvc3ZnPg==","kidwave":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDEwMDAiIHdpZHRoPSI0MDAiIGhlaWdodD0iNDAwIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MDAsNDAwKSBzY2FsZSgxLjU1KSI+PHBhdGggZD0iTSAtNjIsMTEyIFEgLTkyLDE1MCAtODQsMTgyIiBmaWxsPSJub25lIiBzdHJva2U9IiMyQjJCMkIiIHN0cm9rZS13aWR0aD0iMTkuMzUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0gNjIsMTEwIFEgMTAwLDkwIDExMiw1MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMkIyQjJCIiBzdHJva2Utd2lkdGg9IjE5LjM1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSItODQiIGN5PSIxODgiIHI9IjEzIiBmaWxsPSIjZmZmIiBzdHJva2U9IiMyQjJCMkIiIHN0cm9rZS13aWR0aD0iMTkuMzUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjExNCIgY3k9IjQ0IiByPSIxMyIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjMkIyQjJCIiBzdHJva2Utd2lkdGg9IjE5LjM1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNIC01OCw4MiBRIC03NiwxNTAgLTY4LDIwMCBMIDY4LDIwMCBRIDc2LDE1MCA1OCw4MiBaIiBmaWxsPSIjQ0ZFNkY3IiBzdHJva2U9IiMyQjJCMkIiIHN0cm9rZS13aWR0aD0iMTkuMzUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxyZWN0IHg9Ii00NiIgeT0iMjAwIiB3aWR0aD0iMzQiIGhlaWdodD0iMzAiIHJ4PSI4IiBmaWxsPSIjMkIyQjJCIi8+PHJlY3QgeD0iMTIiIHk9IjIwMCIgd2lkdGg9IjM0IiBoZWlnaHQ9IjMwIiByeD0iOCIgZmlsbD0iIzJCMkIyQiIvPjxlbGxpcHNlIGN4PSItMzIiIGN5PSIyMzYiIHJ4PSIyNyIgcnk9IjEyIiBmaWxsPSIjMkIyQjJCIi8+PGVsbGlwc2UgY3g9IjMyIiBjeT0iMjM2IiByeD0iMjciIHJ5PSIxMiIgZmlsbD0iIzJCMkIyQiIvPjxjaXJjbGUgY3g9IjAiIGN5PSIwIiByPSIxMDAiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzJCMkIyQiIgc3Ryb2tlLXdpZHRoPSIxOS4zNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTSAtOTgsLTggQyAtOTYsLTk4IDk2LC05OCA5OCwtOCBDIDc2LC0zNiA0NiwtMjIgMjYsLTQ4IEMgNiwtMTggLTQ0LC0zMCAtNjAsLTQ4IEMgLTcwLC0yMiAtODgsLTE4IC05OCwtOCBaIiBmaWxsPSIjMkIyQjJCIi8+PGVsbGlwc2UgY3g9Ii0zNSIgY3k9IjE1IiByeD0iOCIgcnk9IjExIiBmaWxsPSIjMkIyQjJCIi8+PGVsbGlwc2UgY3g9IjM1IiBjeT0iMTUiIHJ4PSI4IiByeT0iMTEiIGZpbGw9IiMyQjJCMkIiLz48ZWxsaXBzZSBjeD0iLTYwIiBjeT0iNDIiIHJ4PSIxNyIgcnk9IjEwIiBmaWxsPSIjRkZCM0M2Ii8+PGVsbGlwc2UgY3g9IjYwIiBjeT0iNDIiIHJ4PSIxNyIgcnk9IjEwIiBmaWxsPSIjRkZCM0M2Ii8+PHBhdGggZD0iTSAtMTQsMzggUSAwLDUzIDE0LDM4IiBmaWxsPSJub25lIiBzdHJva2U9IiMyQjJCMkIiIHN0cm9rZS13aWR0aD0iMTkuMzUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0gMCwtOTIgQyAtNCwtMTE4IDQsLTEzNCAwLC0xNDgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJCMkIyQiIgc3Ryb2tlLXdpZHRoPSIxOS4zNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGVsbGlwc2UgY3g9Ii0zMCIgY3k9Ii0xNTAiIHJ4PSIzMSIgcnk9IjE1IiB0cmFuc2Zvcm09InJvdGF0ZSgtMjUgLTMwIC0xNTApIiBmaWxsPSIjQkRFQkQ3IiBzdHJva2U9IiMyQjJCMkIiIHN0cm9rZS13aWR0aD0iMTkuMzUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxlbGxpcHNlIGN4PSIzMCIgY3k9Ii0xNTIiIHJ4PSIzMSIgcnk9IjE1IiB0cmFuc2Zvcm09InJvdGF0ZSgyMiAzMCAtMTUyKSIgZmlsbD0iI0JERUJENyIgc3Ryb2tlPSIjMkIyQjJCIiBzdHJva2Utd2lkdGg9IjE5LjM1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L2c+PC9zdmc+","kidup":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDEwMDAiIHdpZHRoPSI0MDAiIGhlaWdodD0iNDAwIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MDAsNDAwKSBzY2FsZSgxLjU1KSI+PHBhdGggZD0iTSAtNjIsMTEwIFEgLTEwMCw5MCAtMTEyLDUwIiBmaWxsPSJub25lIiBzdHJva2U9IiMyQjJCMkIiIHN0cm9rZS13aWR0aD0iMTkuMzUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0gNjIsMTEwIFEgMTAwLDkwIDExMiw1MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMkIyQjJCIiBzdHJva2Utd2lkdGg9IjE5LjM1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSItMTE0IiBjeT0iNDQiIHI9IjEzIiBmaWxsPSIjZmZmIiBzdHJva2U9IiMyQjJCMkIiIHN0cm9rZS13aWR0aD0iMTkuMzUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjExNCIgY3k9IjQ0IiByPSIxMyIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjMkIyQjJCIiBzdHJva2Utd2lkdGg9IjE5LjM1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNIC01OCw4MiBRIC03NiwxNTAgLTY4LDIwMCBMIDY4LDIwMCBRIDc2LDE1MCA1OCw4MiBaIiBmaWxsPSIjRkZFM0E2IiBzdHJva2U9IiMyQjJCMkIiIHN0cm9rZS13aWR0aD0iMTkuMzUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxyZWN0IHg9Ii00NiIgeT0iMjAwIiB3aWR0aD0iMzQiIGhlaWdodD0iMzAiIHJ4PSI4IiBmaWxsPSIjMkIyQjJCIi8+PHJlY3QgeD0iMTIiIHk9IjIwMCIgd2lkdGg9IjM0IiBoZWlnaHQ9IjMwIiByeD0iOCIgZmlsbD0iIzJCMkIyQiIvPjxlbGxpcHNlIGN4PSItMzIiIGN5PSIyMzYiIHJ4PSIyNyIgcnk9IjEyIiBmaWxsPSIjMkIyQjJCIi8+PGVsbGlwc2UgY3g9IjMyIiBjeT0iMjM2IiByeD0iMjciIHJ5PSIxMiIgZmlsbD0iIzJCMkIyQiIvPjxjaXJjbGUgY3g9IjAiIGN5PSIwIiByPSIxMDAiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzJCMkIyQiIgc3Ryb2tlLXdpZHRoPSIxOS4zNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTSAtOTgsLTggQyAtOTYsLTk4IDk2LC05OCA5OCwtOCBDIDc2LC0zNiA0NiwtMjIgMjYsLTQ4IEMgNiwtMTggLTQ0LC0zMCAtNjAsLTQ4IEMgLTcwLC0yMiAtODgsLTE4IC05OCwtOCBaIiBmaWxsPSIjMkIyQjJCIi8+PGVsbGlwc2UgY3g9Ii0zNSIgY3k9IjE1IiByeD0iOCIgcnk9IjExIiBmaWxsPSIjMkIyQjJCIi8+PGVsbGlwc2UgY3g9IjM1IiBjeT0iMTUiIHJ4PSI4IiByeT0iMTEiIGZpbGw9IiMyQjJCMkIiLz48ZWxsaXBzZSBjeD0iLTYwIiBjeT0iNDIiIHJ4PSIxNyIgcnk9IjEwIiBmaWxsPSIjRkZCM0M2Ii8+PGVsbGlwc2UgY3g9IjYwIiBjeT0iNDIiIHJ4PSIxNyIgcnk9IjEwIiBmaWxsPSIjRkZCM0M2Ii8+PHBhdGggZD0iTSAtMTQsMzggUSAwLDUzIDE0LDM4IiBmaWxsPSJub25lIiBzdHJva2U9IiMyQjJCMkIiIHN0cm9rZS13aWR0aD0iMTkuMzUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0gMCwtOTIgQyAtNCwtMTE4IDQsLTEzNCAwLC0xNDgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJCMkIyQiIgc3Ryb2tlLXdpZHRoPSIxOS4zNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGVsbGlwc2UgY3g9Ii0zMCIgY3k9Ii0xNTAiIHJ4PSIzMSIgcnk9IjE1IiB0cmFuc2Zvcm09InJvdGF0ZSgtMjUgLTMwIC0xNTApIiBmaWxsPSIjQkRFQkQ3IiBzdHJva2U9IiMyQjJCMkIiIHN0cm9rZS13aWR0aD0iMTkuMzUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxlbGxpcHNlIGN4PSIzMCIgY3k9Ii0xNTIiIHJ4PSIzMSIgcnk9IjE1IiB0cmFuc2Zvcm09InJvdGF0ZSgyMiAzMCAtMTUyKSIgZmlsbD0iI0JERUJENyIgc3Ryb2tlPSIjMkIyQjJCIiBzdHJva2Utd2lkdGg9IjE5LjM1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L2c+PC9zdmc+","doni":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDEwMDAiIHdpZHRoPSI0MDAiIGhlaWdodD0iNDAwIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MDAsNTAwKSBzY2FsZSgyLjApIj48cGF0aCBkPSJNIC00MCwxMzAgTCAtNDQsMTcyIiBmaWxsPSJub25lIiBzdHJva2U9IiMyQjJCMkIiIHN0cm9rZS13aWR0aD0iMTUuMDAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0gNDAsMTMwIEwgNDQsMTcyIiBmaWxsPSJub25lIiBzdHJva2U9IiMyQjJCMkIiIHN0cm9rZS13aWR0aD0iMTUuMDAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxlbGxpcHNlIGN4PSItNTIiIGN5PSIxNzgiIHJ4PSIyMiIgcnk9IjExIiBmaWxsPSIjMkIyQjJCIi8+PGVsbGlwc2UgY3g9IjUyIiBjeT0iMTc4IiByeD0iMjIiIHJ5PSIxMSIgZmlsbD0iIzJCMkIyQiIvPjxwYXRoIGQ9Ik0gLTEzMiwyMCBRIC0xNzUsLTUgLTE3OCwtNTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJCMkIyQiIgc3Ryb2tlLXdpZHRoPSIxNS4wMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iLTE3OSIgY3k9Ii02MCIgcj0iMTMiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzJCMkIyQiIgc3Ryb2tlLXdpZHRoPSIxNS4wMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTSAxMzIsMzAgUSAxNjgsNTUgMTcyLDkyIiBmaWxsPSJub25lIiBzdHJva2U9IiMyQjJCMkIiIHN0cm9rZS13aWR0aD0iMTUuMDAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjE3MyIgY3k9IjEwMCIgcj0iMTMiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzJCMkIyQiIgc3Ryb2tlLXdpZHRoPSIxNS4wMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iMCIgY3k9IjAiIHI9IjEzOCIgZmlsbD0iI0ZGRTlBOCIgc3Ryb2tlPSIjMkIyQjJCIiBzdHJva2Utd2lkdGg9IjE1LjAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIwIiBjeT0iMCIgcj0iMTEyIiBmaWxsPSJub25lIiBzdHJva2U9IiMyQjJCMkIiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWRhc2hhcnJheT0iMiAxNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxwYXRoIGQ9Ik0gMC4wLC05Mi4wIEwgMjMuNSwtMjguNCBMIDkxLjMsLTI1LjcgTCAzOC4wLDE2LjQgTCA1Ni40LDgxLjcgTCAwLjAsNDQuMCBMIC01Ni40LDgxLjcgTCAtMzguMCwxNi40IEwgLTkxLjMsLTI1LjcgTCAtMjMuNSwtMjguNCBaIiBmaWxsPSIjRkZGN0Q2IiBzdHJva2U9IiNFMEI4NEEiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxlbGxpcHNlIGN4PSItMzUuMCIgY3k9Ii0yIiByeD0iOCIgcnk9IjExIiBmaWxsPSIjMkIyQjJCIi8+PGVsbGlwc2UgY3g9IjM1LjAiIGN5PSItMiIgcng9IjgiIHJ5PSIxMSIgZmlsbD0iIzJCMkIyQiIvPjxlbGxpcHNlIGN4PSItNzIiIGN5PSIzMCIgcng9IjE3IiByeT0iMTAiIGZpbGw9IiNGRkIzQzYiLz48ZWxsaXBzZSBjeD0iNzIiIGN5PSIzMCIgcng9IjE3IiByeT0iMTAiIGZpbGw9IiNGRkIzQzYiLz48cGF0aCBkPSJNIC0xNCwyMSBRIDAsMzYgMTQsMjEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJCMkIyQiIgc3Ryb2tlLXdpZHRoPSIxNS4wMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPjwvc3ZnPg==","crown":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDEwMDAiIHdpZHRoPSI0MDAiIGhlaWdodD0iNDAwIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MDAsNTgwKSBzY2FsZSgxLjkpIj48cGF0aCBkPSJNIC00MCwxMzAgTCAtNDQsMTcyIiBmaWxsPSJub25lIiBzdHJva2U9IiMyQjJCMkIiIHN0cm9rZS13aWR0aD0iMTUuNzkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0gNDAsMTMwIEwgNDQsMTcyIiBmaWxsPSJub25lIiBzdHJva2U9IiMyQjJCMkIiIHN0cm9rZS13aWR0aD0iMTUuNzkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxlbGxpcHNlIGN4PSItNTIiIGN5PSIxNzgiIHJ4PSIyMiIgcnk9IjExIiBmaWxsPSIjMkIyQjJCIi8+PGVsbGlwc2UgY3g9IjUyIiBjeT0iMTc4IiByeD0iMjIiIHJ5PSIxMSIgZmlsbD0iIzJCMkIyQiIvPjxwYXRoIGQ9Ik0gLTEzMiwyMCBRIC0xNzUsLTUgLTE3OCwtNTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJCMkIyQiIgc3Ryb2tlLXdpZHRoPSIxNS43OSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iLTE3OSIgY3k9Ii02MCIgcj0iMTMiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzJCMkIyQiIgc3Ryb2tlLXdpZHRoPSIxNS43OSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTSAxMzIsMzAgUSAxNjgsNTUgMTcyLDkyIiBmaWxsPSJub25lIiBzdHJva2U9IiMyQjJCMkIiIHN0cm9rZS13aWR0aD0iMTUuNzkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjE3MyIgY3k9IjEwMCIgcj0iMTMiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzJCMkIyQiIgc3Ryb2tlLXdpZHRoPSIxNS43OSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iMCIgY3k9IjAiIHI9IjEzOCIgZmlsbD0iI0Y1Q0Y1QiIgc3Ryb2tlPSIjMkIyQjJCIiBzdHJva2Utd2lkdGg9IjE1Ljc5IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIwIiBjeT0iMCIgcj0iMTEyIiBmaWxsPSJub25lIiBzdHJva2U9IiMyQjJCMkIiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWRhc2hhcnJheT0iMiAxNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxwYXRoIGQ9Ik0gMC4wLC05Mi4wIEwgMjMuNSwtMjguNCBMIDkxLjMsLTI1LjcgTCAzOC4wLDE2LjQgTCA1Ni40LDgxLjcgTCAwLjAsNDQuMCBMIC01Ni40LDgxLjcgTCAtMzguMCwxNi40IEwgLTkxLjMsLTI1LjcgTCAtMjMuNSwtMjguNCBaIiBmaWxsPSIjRkZGMEIwIiBzdHJva2U9IiNDOTk2MUYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxlbGxpcHNlIGN4PSItMzUuMCIgY3k9Ii0yIiByeD0iOCIgcnk9IjExIiBmaWxsPSIjMkIyQjJCIi8+PGVsbGlwc2UgY3g9IjM1LjAiIGN5PSItMiIgcng9IjgiIHJ5PSIxMSIgZmlsbD0iIzJCMkIyQiIvPjxlbGxpcHNlIGN4PSItNzIiIGN5PSIzMCIgcng9IjE3IiByeT0iMTAiIGZpbGw9IiNGRkIzQzYiLz48ZWxsaXBzZSBjeD0iNzIiIGN5PSIzMCIgcng9IjE3IiByeT0iMTAiIGZpbGw9IiNGRkIzQzYiLz48cGF0aCBkPSJNIC0xNCwyMSBRIDAsMzYgMTQsMjEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJCMkIyQiIgc3Ryb2tlLXdpZHRoPSIxNS43OSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPjxwYXRoIGQ9Ik0gNDAwLDM0NSBMIDQxNSwyNTAgTCA0NTUsMjk1IEwgNTAwLDIyNSBMIDU0NSwyOTUgTCA1ODUsMjUwIEwgNjAwLDM0NSBaIiBmaWxsPSIjRkZEODZCIiBzdHJva2U9IiMyQjJCMkIiIHN0cm9rZS13aWR0aD0iMzAuMDAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==","star":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDEwMDAiIHdpZHRoPSI0MDAiIGhlaWdodD0iNDAwIj48cGF0aCBkPSJNIDUwMC4wLDEwMC4wIEwgNjIwLjUsMzY0LjIgTCA5MDkuMCwzOTcuMSBMIDY5NS4wLDU5My4zIEwgNzUyLjcsODc3LjkgTCA1MDAuMCw3MzUuMCBMIDI0Ny4zLDg3Ny45IEwgMzA1LjAsNTkzLjMgTCA5MS4wLDM5Ny4xIEwgMzc5LjUsMzY0LjIgWiIgZmlsbD0iI0ZGRTM3QSIgc3Ryb2tlPSIjMkIyQjJCIiBzdHJva2Utd2lkdGg9IjMwLjAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MDAsNTIwKSBzY2FsZSgyKSI+PGVsbGlwc2UgY3g9Ii0zMS41IiBjeT0iMTUiIHJ4PSI4IiByeT0iMTEiIGZpbGw9IiMyQjJCMkIiLz48ZWxsaXBzZSBjeD0iMzEuNSIgY3k9IjE1IiByeD0iOCIgcnk9IjExIiBmaWxsPSIjMkIyQjJCIi8+PGVsbGlwc2UgY3g9Ii01NC4wIiBjeT0iNDIiIHJ4PSIxNyIgcnk9IjEwIiBmaWxsPSIjRkZCM0M2Ii8+PGVsbGlwc2UgY3g9IjU0LjAiIGN5PSI0MiIgcng9IjE3IiByeT0iMTAiIGZpbGw9IiNGRkIzQzYiLz48cGF0aCBkPSJNIC0xNCwzOCBRIDAsNTMgMTQsMzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJCMkIyQiIgc3Ryb2tlLXdpZHRoPSIzMC4wMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPjwvc3ZnPg==","book":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDEwMDAiIHdpZHRoPSI0MDAiIGhlaWdodD0iNDAwIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MDAsNjQwKSI+PHBhdGggZD0iTSAwLDEyMCBDIC0xMDAsNjYgLTIzMCw2NiAtMzUwLDEwMCBMIC0zNTAsLTEyMCBDIC0yMzAsLTE1NCAtMTAwLC0xNTQgMCwtMTAwIFoiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzJCMkIyQiIgc3Ryb2tlLXdpZHRoPSIzMC4wMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTSAwLDEyMCBDIDEwMCw2NiAyMzAsNjYgMzUwLDEwMCBMIDM1MCwtMTIwIEMgMjMwLC0xNTQgMTAwLC0xNTQgMCwtMTAwIFoiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzJCMkIyQiIgc3Ryb2tlLXdpZHRoPSIzMC4wMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMzMCwzODApIHNjYWxlKDIpIHJvdGF0ZSgtOCkiPjxlbGxpcHNlIGN4PSIwIiBjeT0iMCIgcng9IjE3IiByeT0iMTMiIGZpbGw9IiMyQjJCMkIiIHRyYW5zZm9ybT0icm90YXRlKC0yMCkiLz48cGF0aCBkPSJNIDE1LC00IEwgMTUsLTcwIFEgNDAsLTU1IDQyLC0zNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMkIyQjJCIiBzdHJva2Utd2lkdGg9IjMwLjAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTYwLDI5MCkgc2NhbGUoMi40KSByb3RhdGUoLTgpIj48ZWxsaXBzZSBjeD0iMCIgY3k9IjAiIHJ4PSIxNyIgcnk9IjEzIiBmaWxsPSIjMkIyQjJCIiB0cmFuc2Zvcm09InJvdGF0ZSgtMjApIi8+PHBhdGggZD0iTSAxNSwtNCBMIDE1LC03MCBRIDQwLC01NSA0MiwtMzUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJCMkIyQiIgc3Ryb2tlLXdpZHRoPSIzMC4wMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcyMCw0MjApIHNjYWxlKDEuNykgcm90YXRlKC04KSI+PGVsbGlwc2UgY3g9IjAiIGN5PSIwIiByeD0iMTciIHJ5PSIxMyIgZmlsbD0iIzJCMkIyQiIgdHJhbnNmb3JtPSJyb3RhdGUoLTIwKSIvPjxwYXRoIGQ9Ik0gMTUsLTQgTCAxNSwtNzAgUSA0MCwtNTUgNDIsLTM1IiBmaWxsPSJub25lIiBzdHJva2U9IiMyQjJCMkIiIHN0cm9rZS13aWR0aD0iMzAuMDAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvZz48L3N2Zz4=","heart":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDEwMDAiIHdpZHRoPSI0MDAiIGhlaWdodD0iNDAwIj48cGF0aCBkPSJNIDUwMCwzMzAgQyA0NDAsMjMwIDI4MCwyNTAgMjgwLDM3MCBDIDI4MCw0OTAgNDQwLDU2MCA1MDAsNjQwIEMgNTYwLDU2MCA3MjAsNDkwIDcyMCwzNzAgQyA3MjAsMjUwIDU2MCwyMzAgNTAwLDMzMCBaIiBmaWxsPSIjRkZCM0M2IiBzdHJva2U9IiMyQjJCMkIiIHN0cm9rZS13aWR0aD0iMzAuMDAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==","mic":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDEwMDAiIHdpZHRoPSI0MDAiIGhlaWdodD0iNDAwIj48cGF0aCBkPSJNIDUwMCw2MjAgTCA1MDAsODQwIiBmaWxsPSJub25lIiBzdHJva2U9IiMyQjJCMkIiIHN0cm9rZS13aWR0aD0iMzAuMDAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxlbGxpcHNlIGN4PSI1MDAiIGN5PSI4NTAiIHJ4PSIxMjAiIHJ5PSIyNiIgZmlsbD0iIzJCMkIyQiIvPjxwYXRoIGQ9Ik0gMzgwLDYwMCBRIDUwMCw2OTAgNjIwLDYwMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMkIyQjJCIiBzdHJva2Utd2lkdGg9IjMwLjAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cmVjdCB4PSIzNzAiIHk9IjE4MCIgd2lkdGg9IjI2MCIgaGVpZ2h0PSIzODAiIHJ4PSIxMzAiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzJCMkIyQiIgc3Ryb2tlLXdpZHRoPSIzMC4wMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iNDQwIiBjeT0iMjQwIiByPSI5IiBmaWxsPSIjMkIyQjJCIi8+PGNpcmNsZSBjeD0iNDQwIiBjeT0iMjkwIiByPSI5IiBmaWxsPSIjMkIyQjJCIi8+PGNpcmNsZSBjeD0iNTAwIiBjeT0iMjQwIiByPSI5IiBmaWxsPSIjMkIyQjJCIi8+PGNpcmNsZSBjeD0iNTAwIiBjeT0iMjkwIiByPSI5IiBmaWxsPSIjMkIyQjJCIi8+PGNpcmNsZSBjeD0iNTYwIiBjeT0iMjQwIiByPSI5IiBmaWxsPSIjMkIyQjJCIi8+PGNpcmNsZSBjeD0iNTYwIiBjeT0iMjkwIiByPSI5IiBmaWxsPSIjMkIyQjJCIi8+PGVsbGlwc2UgY3g9IjQ1MCIgY3k9IjQxMCIgcng9IjE2IiByeT0iMjIiIGZpbGw9IiMyQjJCMkIiLz48ZWxsaXBzZSBjeD0iNTUwIiBjeT0iNDEwIiByeD0iMTYiIHJ5PSIyMiIgZmlsbD0iIzJCMkIyQiIvPjxlbGxpcHNlIGN4PSI0MTUiIGN5PSI0NjAiIHJ4PSIyOCIgcnk9IjE3IiBmaWxsPSIjRkZCM0M2Ii8+PGVsbGlwc2UgY3g9IjU4NSIgY3k9IjQ2MCIgcng9IjI4IiByeT0iMTciIGZpbGw9IiNGRkIzQzYiLz48cGF0aCBkPSJNIDQ3NSw0NTUgUSA1MDAsNDgwIDUyNSw0NTUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJCMkIyQiIgc3Ryb2tlLXdpZHRoPSIzMC4wMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+"}).map(([k,u])=>new Promise(r=>{const i=new Image();i.onload=()=>{IMG[k]=i;r();};i.onerror=r;i.src=u;})));
+
+
+// ===== v5 라인아트 프레임 공용 =====
+const INKC='#2B2B2B';
+function ch(g,k,x,y,d){if(IMG[k])g.drawImage(IMG[k],x-d/2,y-d/2,d,d);}
+function spk(g,x,y,r,c){if(!/^#FF/i.test(c))c='#FFB3C6';note(g,x-r*.3,y-r*.4,r*.95,c);} // v9.5 반짝이 → 작은 음표
+function blobc(g,x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+function base(g,bg,acc,title,sub,icon){
+ g.fillStyle=bg;g.fillRect(0,0,CW,CH);
+ g.strokeStyle=INKC;g.lineWidth=4;rr(g,14,14,CW-28,CH-28,30);g.stroke();
+ blobc(g,96,92,58,acc);ch(g,icon,96,92,118);
+ g.textAlign='center';g.fillStyle=INKC;let fs=54;g.font=fs+'px Jua';while(g.measureText(title).width>380&&fs>30){fs-=2;g.font=fs+'px Jua';}g.fillText(title,330,98);
+ g.font='700 30px Gaegu';g.fillStyle='#777';g.fillText(sub,330,138);}
+function cutL(g,img,i,r=24,lw=4,c=INKC){const y=CUT.y0+i*CUT.dy;g.save();rr(g,CUT.x,y,CUT.w,CUT.h,r);g.clip();cover(g,img,CUT.x,y,CUT.w,CUT.h);g.restore();
+ g.strokeStyle=c;g.lineWidth=lw;rr(g,CUT.x,y,CUT.w,CUT.h,r);g.stroke();return y;}
+function footer(g,team,acc,tag,icon){
+ g.textAlign='center';g.fillStyle=INKC;g.font='40px Jua';g.fillText(team||'새싹 엔터 · 2027 겨울수련회',300,1622);
+ g.font='700 28px Gaegu';g.fillStyle='#777';g.fillText('2027.1.24–26 · 안산빛나교회 중등부',300,1664);
+ g.fillStyle=acc;rr(g,170,1712,260,46,23);g.fill();g.strokeStyle=INKC;g.lineWidth=3;rr(g,170,1712,260,46,23);g.stroke();
+ g.fillStyle=INKC;g.font='26px Jua';g.fillText(tag,300,1745);
+ ch(g,icon,500,1700,110);spk(g,92,1700,18,'#FFD86B');}
+// 1 새싹이 (민트)
+function f1(g,s,team){base(g,'#FFFFFF','#D7F2E5','새싹 엔터','우리들의 네 컷',`head`);
+ for(let i=0;i<4;i++){const y=cutL(g,s[i],i,24,i===2?8:4,i===2?'#7FCFAE':INKC);}
+ ch(g,'kidwave',520,CUT.y0+2*CUT.dy+CUT.h-30,120);spk(g,560,150,20,'#FFD86B');spk(g,44,700,14,'#BDEBD7');
+ footer(g,team,'#BDEBD7','SPROUT 4-CUT','head');}
+// 2 도니와 친구들 (버터)
+function f2(g,s,team){base(g,'#FFFEF8','#FFF1B8','도니와 친구들','반짝반짝 네 컷','doni');
+ for(let i=0;i<4;i++)cutL(g,s[i],i,24);
+ ch(g,'doni',70,CUT.y0+CUT.dy+40,110);ch(g,'doni',530,CUT.y0+3*CUT.dy+CUT.h-40,110);
+ spk(g,560,160,20,'#FFB3C6');spk(g,40,1150,16,'#FFD86B');
+ footer(g,team,'#FFE37A','DONI & FRIENDS','doni');}
+// 3 말씀 앨범 (라일락)
+function f3(g,s,team){base(g,'#FFFFFF','#E6DEFF','말씀 앨범','크게 찬양할 것이라 · 시 145:3','book');
+ for(let i=0;i<4;i++)cutL(g,s[i],i,24);
+ ch(g,'book',520,CUT.y0+CUT.h-10,120);spk(g,46,CUT.y0+2*CUT.dy+20,16,'#CBBBFF');spk(g,560,150,18,'#FFD86B');
+ footer(g,team,'#CBBBFF','WORD ALBUM','book');}
+// 4 ON STAGE (하늘 · 조명)
+function f4(g,s,team){base(g,'#FFFFFF','#D9ECFF','ON STAGE!','일상이 무대다','mic');
+ g.save();g.globalAlpha=.55;g.fillStyle='#FFF1B8';g.beginPath();g.moveTo(250,150);g.lineTo(350,150);g.lineTo(560,1580);g.lineTo(40,1580);g.fill();g.restore();
+ for(let i=0;i<4;i++)cutL(g,s[i],i,24,i===2?8:4,i===2?'#7DB7F0':INKC);
+ ch(g,'star',80,CUT.y0+2*CUT.dy+10,100);ch(g,'mic',525,CUT.y0+3*CUT.dy+CUT.h-30,110);spk(g,560,160,18,'#FFD86B');
+ footer(g,team,'#A9D3FF','ON STAGE','star');}
+// 5 우리는 한 팀 (핑크)
+function f5(g,s,team){base(g,'#FFFFFF','#FFE0E8','우리는 한 팀','VOLUME UP! TOGETHER','heart');
+ for(let i=0;i<4;i++)cutL(g,s[i],i,24);
+ ch(g,'kidup',70,CUT.y0+CUT.dy+CUT.h-40,110);ch(g,'kidwave',530,CUT.y0+3*CUT.dy+CUT.h-40,110);ch(g,'heart',520,CUT.y0+10,80);
+ spk(g,44,600,16,'#FFD86B');footer(g,team,'#FFC3DC','ONE TEAM','heart');}
+// 6 금색 도니 한정판 (크림 · 금 점선)
+function f6(g,s,team){base(g,'#FFFBEF','#FFF0C4','리미티드 에디션','금색 도니와 함께','crown');
+ g.save();g.setLineDash([2,16]);g.lineCap='round';g.strokeStyle='#D4A934';g.lineWidth=7;rr(g,30,30,CW-60,CH-60,24);g.stroke();g.restore();
+ for(let i=0;i<4;i++)cutL(g,s[i],i,24,i===2?8:4,i===2?'#D4A934':INKC);
+ ch(g,'crown',520,CUT.y0+2*CUT.dy+CUT.h-20,120);spk(g,560,150,20,'#FFD86B');spk(g,44,1000,16,'#FFD86B');
+ footer(g,team,'#FFE37A','GOLDEN DONI','crown');}
+const FRAMES=[['새싹이',f1],['도니와 친구들',f2],['말씀 앨범',f3],['ON STAGE',f4],['우리는 한 팀',f5],['금색 도니 한정판',f6]];
+
+function compose(){
+ const tm=document.getElementById('team').value.trim()||(/^\d+$/.test(teamNo)?teamNo+'팀 · 새싹 엔터':'');
+ const four=sel.map(ix=>shots[ix]);
+ x.clearRect(0,0,1200,1800);
+ for(let col=0;col<2;col++){x.save();x.translate(col*600,0);FRAMES[theme][1](x,four,tm);x.restore();}
+ x.strokeStyle='rgba(130,140,160,.9)';x.setLineDash([10,10]);x.lineWidth=2;
+ x.beginPath();x.moveTo(600,0);x.lineTo(600,1800);x.stroke();x.setLineDash([]);
+}
+async function buildThumbs(){
+ await IMGREADY;
+ try{await document.fonts.load('54px Jua');await document.fonts.load('700 30px Gaegu');await document.fonts.load('900 56px "Noto Sans KR"');await document.fonts.load('56px Anton');await document.fonts.ready;}catch(e){}
+ const box=document.getElementById('fthumbs');box.innerHTML='';const FACC=['#BDEBD7','#FFE37A','#CBBBFF','#A9D3FF','#FFC3DC','#FFD86B'];
+ const ph=[0,1,2,3].map(sample);
+ FRAMES.forEach(([name,fn],idx)=>{
+  const off=document.createElement('canvas');off.width=CW;off.height=CH;
+  fn(off.getContext('2d'),ph,'');
+  const th=document.createElement('canvas');th.width=300;th.height=190;
+  th.getContext('2d').drawImage(off,0,0,600,380,0,0,300,190);
+  const card=document.createElement('div');card.className='fc'+(idx===theme?' on':'');card.title=name;
+  const lb=document.createElement('b');lb.textContent=(idx+1)+' · '+name;lb.style.background=FACC[idx];
+  card.appendChild(th);card.appendChild(lb);card.onclick=()=>setTheme(idx);
+  box.appendChild(card);});
+}
+buildThumbs();
+// v9.3 팀 번호 (선택): 고르면 파일 이름에 붙고, 안 고르면 예전처럼 날짜만
+let teamNo='';try{teamNo=localStorage.getItem('boothTeamNo')||'';}catch(e){}
+function buildTno(){const b=document.getElementById('tno');b.innerHTML='<span>팀 번호 (선택)</span>';
+ ['없음','1','2','3','4','5','6','7','8','9','10','자유'].forEach(k=>{const val=k==='없음'?'':k;
+  const o=document.createElement('button');o.textContent=k;o.className=val===teamNo?'on':'';
+  o.onclick=()=>{teamNo=val;try{localStorage.setItem('boothTeamNo',val);}catch(e){}buildTno();};b.appendChild(o);});}
+buildTno();
+function tnoTag(){return teamNo===''?'':(teamNo==='자유'?'자유_':teamNo.padStart(2,'0')+'팀_');}
+async function pickDir(){try{dirHandle=await window.showDirectoryPicker({mode:'readwrite'});say('저장 폴더 설정 완료!');}catch(e){}}
+async function saveFiles(){
+  const t=new Date();
+  const name='네컷_'+tnoTag()+t.getFullYear()+String(t.getMonth()+1).padStart(2,'0')+String(t.getDate()).padStart(2,'0')+'_'+String(t.getHours()).padStart(2,'0')+String(t.getMinutes()).padStart(2,'0')+String(t.getSeconds()).padStart(2,'0');
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+  if(dirHandle){try{
+    const f=await dirHandle.getFileHandle(name+'.png',{create:true});
+    const w=await f.createWritable();await w.write(blob);await w.close();
+    for(let i=0;i<4;i++){
+      const b2=await new Promise(r=>shots[sel[i]].toBlob(r,'image/jpeg',.92));
+      const f2=await dirHandle.getFileHandle(name+'_컷'+(i+1)+'.jpg',{create:true});
+      const w2=await f2.createWritable();await w2.write(b2);await w2.close();}
+    return;}catch(e){}}
+  const a=document.createElement('a');a.download=name+'.png';a.href=URL.createObjectURL(blob);a.click();
+}
+async function doPrint(){
+  if(sel.length!==4||printing)return;
+  printing=true;
+  if(!dirHandle){try{await pickDir();}catch(e){}}
+  compose();
+  await saveFiles();
+  document.getElementById('pimg').src=c.toDataURL('image/png');
+  copiesLeft=copies;
+  setTimeout(()=>window.print(),250);
+}
+window.onafterprint=()=>{copiesLeft--;if(copiesLeft>0){setTimeout(()=>window.print(),600);}else{printing=false;setTimeout(reset,800);}};
+function reset(){shots=[];sel=[];pgrid.innerHTML='';mode='idle';printing=false;copies=1;copiesLeft=0;buildCopies();
+  selbox.style.display='none';idlebox.style.display='flex';updatePick();document.getElementById('team').value='';}
+function say(t){toast.textContent=t;toast.style.display='block';setTimeout(()=>toast.style.display='none',2600);}
+function setTheme(t){theme=t;[...document.querySelectorAll('#fthumbs .fc')].forEach((el,i)=>el.classList.toggle('on',i===t));}
+function toggleMirror(){mirror=!mirror;v.classList.toggle('mir',mirror);}
+let escT=0;
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){const n=Date.now();if(n-escT<1500){window.close();}escT=n;return;}
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'){if(e.code==='Enter')e.target.blur();return;}
+  if(e.code==='Space'||e.code==='Enter'){
+    e.preventDefault();
+    if(mode==='idle')startShoot();
+    else if(mode==='select'&&sel.length===4)doPrint();
+  }
+  else if(e.key==='r'||e.key==='R')reset();
+  else if(e.key==='m'||e.key==='M')toggleMirror();
+  else if(e.key>='1'&&e.key<='6')setTheme(+e.key-1);
+});
+</script>
+</body>
+</html>
