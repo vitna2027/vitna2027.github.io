@@ -19,6 +19,15 @@ video.mir{transform:scaleX(-1)}
 #gear{position:absolute;left:14px;bottom:14px;width:34px;height:34px;border-radius:50%;background:rgba(16,32,79,.6);border:0;color:#9BD8FF;font-size:16px;cursor:pointer}
 #panel{position:absolute;left:14px;bottom:56px;background:#10204F;border:1px solid #2A3A6E;border-radius:12px;padding:12px;display:none;flex-direction:column;gap:8px;width:270px;font-size:13px;z-index:9}
 #panel.show{display:flex}
+#panel{max-height:calc(100% - 80px);overflow:auto}
+#tok{position:absolute;right:16px;top:14px;display:flex;align-items:center;gap:10px;background:#FFF6D6;border:3px solid #2B2B2B;border-radius:16px;padding:6px 16px 6px 8px;font-family:'Jua',sans-serif;font-size:30px;color:#2B2B2B;z-index:8}
+#tok i{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFFFFF,#C9CED8 60%,#9AA1AE);border:2px solid #2B2B2B;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:22px;color:#2B2B2B}
+#tok.zero{background:#FFE0E8}
+#tok.bump{animation:bump .35s}
+@keyframes bump{40%{transform:scale(1.18)}}
+#tokwait{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(255,246,214,.96);border:4px solid #2B2B2B;border-radius:22px;padding:22px 34px;font-family:'Jua',sans-serif;font-size:34px;color:#2B2B2B;text-align:center;display:none;z-index:7;line-height:1.35}
+#tokalert{position:absolute;left:16px;right:16px;bottom:14px;background:#FFE0E8;border:3px solid #2B2B2B;border-radius:14px;padding:10px 14px;font-size:18px;font-weight:900;color:#2B2B2B;display:none;z-index:8}
+#copies button.off{opacity:.28;cursor:not-allowed}
 #panel select,#panel button{width:100%;padding:8px;border-radius:8px;border:1px solid #2A3A6E;background:#1E2C5C;color:#fff;font-size:13px;cursor:pointer}
 /* 사이드 패널 (v1 형식) */
 #side{width:400px;flex:none;height:calc(100vh - 44px);display:flex;flex-direction:column;gap:12px}
@@ -85,14 +94,21 @@ input{border:3px solid #2B2B2B}
   <div id="cam">
     <video id="v" class="mir" autoplay playsinline muted></video>
     <div id="flash"></div><div id="count" class="an"></div><div id="shot" class="an"></div>
+    <div id="tok"><i>★</i><span id="tokn">토큰 0</span></div><div id="tokwait">토큰을 내면 시작돼요<br><span style="font-size:22px">1장 = 토큰 1개 · 선생님께 토큰을 드리세요</span></div><div id="tokalert"></div>
     <button id="gear" onclick="panel.classList.toggle('show')">⚙</button>
     <div id="panel">
       <b style="color:#fff">설정 (운영자)</b>
-      <select id="cams" onchange="openCam(this.value)"></select>
+      <div style="display:flex;gap:6px"><button onclick="pickKind('laptop')">💻 노트북 카메라</button><button onclick="pickKind('phone')">📱 휴대폰 카메라</button></div>
+      <select id="cams" onchange="openCam(this.value,true)"></select>
+      <div id="camNow" style="font-size:12px;color:#BFD0FF;line-height:1.4"></div>
       <button onclick="listCams(true)">🔄 카메라 다시 찾기</button>
       <div id="camMsg" style="font-size:13px;line-height:1.45;color:#FFD3DC;font-weight:700;max-width:260px"></div>
       <button onclick="pickDir()">📁 저장 폴더 지정</button>
       <button onclick="toggleMirror()">↔ 좌우 반전 (M)</button>
+      <b style="color:#fff;margin-top:6px">토큰</b>
+      <label style="display:flex;gap:6px;align-items:center;color:#fff"><input type="checkbox" id="tokOn" style="width:18px;height:18px;flex:none;margin:0" onchange="setTokOn(this.checked)"> 토큰 모드 (토큰만큼만 인쇄)</label>
+      <div style="display:flex;gap:6px"><button onclick="addTok(1)">＋1</button><button onclick="addTok(-1)">－1</button><button onclick="setTok(0)">0으로</button></div>
+      <div style="font-size:12px;color:#BFD0FF;line-height:1.5">· 무선 숫자 키패드: <b>+</b> 토큰 1개 받음 · <b>−</b> 잘못 눌렀을 때<br>· 토큰 투입구(코인 셀렉터)는 토큰 1개마다 <b>F9</b> 신호 (F10 = 빼기)<br>· 1장 = 토큰 1개 · 남은 토큰은 다음 사람에게 넘어가니 2분 지나면 알림</div>
     </div>
   </div>
   <div id="side">
@@ -109,7 +125,7 @@ input{border:3px solid #2B2B2B}
     <div id="selbox">
       <h3 id="selmsg">마음에 드는 <span>4장</span>을 눌러 주세요 <span id="picked" style="font-size:14px;color:#9BD8FF"></span></h3>
       <div id="pgrid"></div>
-      <div style="display:flex;align-items:center;gap:8px"><span style="font-size:14px;color:#777">몇 장 뽑을까요? <b style="color:#2B2B2B">1장 = 두 줄 = 2명분</b></span>
+      <div style="display:flex;align-items:center;gap:8px"><span style="font-size:14px;color:#777">몇 장 뽑을까요? <b style="color:#2B2B2B">1장 = 토큰 1개 = 두 줄(2명분)</b></span>
         <div id="copies" style="display:flex;gap:6px"></div></div>
       <div id="btnrow">
         <button class="big go" id="btnPrint" onclick="doPrint()">💾 저장 · 인쇄 — SPACE</button>
@@ -128,39 +144,75 @@ btnPrint=document.getElementById('btnPrint'),
 c=document.getElementById('c'),x=c.getContext('2d');
 let shots=[],sel=[],mode='idle',theme=0,mirror=true,stream=null,dirHandle=null,printing=false,copies=1,copiesLeft=0;
 
-const PHONE=/camo|iphone|continuity|연속성/i;
-const BAD=/galaxy|virtual|link|iriun|droid|연결된|휴대폰/i;
-const GOOD=/integrated|built|internal|내장|hd camera|facetime|webcam/i;
-const CAMERR={NotAllowedError:'카메라 권한이 막혀 있어요. 주소창 왼쪽 아이콘 → 카메라 "허용" 후 새로고침. 윈도우는 설정 → 개인 정보 → 카메라 → "데스크톱 앱이 카메라에 액세스" 켜기.',
+// v19.3 카메라: 노트북(윈도우·맥) / 휴대폰(갤럭시 휴대폰과 연결·아이폰 연속성) 둘 다
+const PHONE=/camo|iphone|continuity|연속성|virtual|link to windows|phone link|휴대폰|연결된|galaxy s|galaxy z|droid|iriun|epoccam/i;
+const LAPTOP=/integrated|built|internal|내장|hd camera|hd webcam|facetime|webcam|user facing|front|realtek|usb video|uvc/i;
+const CAMERR={NotAllowedError:'카메라 권한이 막혀 있어요. 주소창 왼쪽 아이콘 → 카메라 "허용" 후 새로고침. 윈도우는 설정 → 개인 정보 → 카메라 → "카메라 액세스"와 "데스크톱 앱이 카메라에 액세스" 켜기.',
  NotReadableError:'다른 프로그램(줌·카메라 앱·팀즈 등)이 카메라를 쓰고 있어요. 그 프로그램을 끄고 "카메라 다시 찾기".',
- NotFoundError:'카메라를 찾지 못했어요. 카메라(또는 아이폰)를 연결한 뒤 "카메라 다시 찾기".',
+ NotFoundError:'카메라를 찾지 못했어요. 카메라(또는 휴대폰)를 연결한 뒤 "카메라 다시 찾기".',
  OverconstrainedError:'이 카메라가 요청한 화질을 지원하지 않아요. "카메라 다시 찾기"를 눌러 주세요.'};
+const BLACK='화면이 검게 나와요. ① 노트북 카메라 렌즈 옆 가림막(슬라이드)을 열어 주세요 ② 삼성 노트북은 카메라 끄기 키(F10 또는 Fn+F10, 렌즈 그림 키)를 한 번 눌러 보세요 ③ 위의 💻·📱 버튼이나 목록에서 다른 카메라를 골라 보세요';
+const PHONEHELP='휴대폰 카메라가 목록에 없어요. 갤럭시+윈도우: 작업표시줄 "휴대폰과 연결" → 설정 → 모바일 장치 → 내 휴대폰 "연결된 카메라로 사용" 켜기 → "카메라 다시 찾기". 아이폰+맥: 같은 애플 계정·와이파이·블루투스 켜고 휴대폰을 가로로 고정하면 목록에 나와요.';
+let devs=[],camTry=0,watchT=0;
+const kindOf=d=>PHONE.test(d.label)?'phone':'laptop';
 function camErr(m){const el=document.getElementById('camMsg');el.textContent=m||'';if(m){panel.classList.add('show');say('카메라 확인 필요 — ⚙ 설정을 보세요');}}
 async function listCams(manual){
   camErr('');
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){camErr('이 화면에서는 카메라를 쓸 수 없어요. 파일을 내려받아 크롬이나 엣지로 직접 열어 주세요 (미리보기 화면·사파리·카톡 브라우저 X).');return;}
   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
-  try{stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}catch(e){camErr(CAMERR[e.name]||('카메라를 열지 못했어요 ('+e.name+')'));}
-  const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+  try{const t=await navigator.mediaDevices.getUserMedia({video:true,audio:false});t.getTracks().forEach(k=>k.stop());}
+  catch(e){camErr(CAMERR[e.name]||('카메라를 열지 못했어요 ('+e.name+')'));}
+  devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
   const s=document.getElementById('cams');s.innerHTML='';
-  ds.forEach((d,i)=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||('카메라 '+(i+1));s.appendChild(o);});
+  devs.forEach((d,i)=>{const o=document.createElement('option');o.value=d.deviceId;
+    o.textContent=(kindOf(d)==='phone'?'📱 ':'💻 ')+(d.label||('카메라 '+(i+1)));s.appendChild(o);});
+  if(!devs.length){if(!document.getElementById('camMsg').textContent)camErr(CAMERR.NotFoundError);return;}
   let want=null;
   const saved=localStorage.getItem('boothCam');
-  if(saved&&ds.some(d=>d.deviceId===saved))want=saved;                 // 기억해 둔 카메라
-  if(!want){const ph=ds.find(d=>PHONE.test(d.label));if(ph)want=ph.deviceId;}  // 아이폰(Camo) 우선
-  if(!want){const g=ds.find(d=>GOOD.test(d.label)&&!BAD.test(d.label));if(g)want=g.deviceId;}
-  if(!want){const n=ds.find(d=>!BAD.test(d.label));if(n)want=n.deviceId;}                      // 폰·가상 제외
-  if(!want&&ds.length)want=ds[0].deviceId;
-  if(!ds.length&&!document.getElementById('camMsg').textContent)camErr(CAMERR.NotFoundError);
-  if(want){s.value=want;openCam(want);}
-  if(manual&&ds.length)say('카메라 '+ds.length+'개 찾음');
+  if(saved&&devs.some(d=>d.deviceId===saved))want=saved;                       // 기억해 둔 카메라
+  if(!want){const g=devs.find(d=>LAPTOP.test(d.label)&&!PHONE.test(d.label));if(g)want=g.deviceId;}  // 노트북 내장
+  if(!want){const n=devs.find(d=>!PHONE.test(d.label));if(n)want=n.deviceId;}
+  if(!want)want=devs[0].deviceId;
+  camTry=0;s.value=want;openCam(want,!!manual);
+  if(manual)say('카메라 '+devs.length+'개 찾음');
+}
+function pickKind(k){
+  if(!devs.length){listCams(true);return;}
+  const d=devs.find(x=>kindOf(x)===k&&(k==='phone'||LAPTOP.test(x.label)))||devs.find(x=>kindOf(x)===k);
+  if(!d){camErr(k==='phone'?PHONEHELP:'노트북 카메라를 찾지 못했어요. "카메라 다시 찾기"를 눌러 주세요.');return;}
+  document.getElementById('cams').value=d.deviceId;openCam(d.deviceId,true);
 }
 // v9.4 카메라를 꽂거나 뺄 때 자동으로 다시 찾기
 let dcT=0;if(navigator.mediaDevices)navigator.mediaDevices.addEventListener('devicechange',()=>{clearTimeout(dcT);dcT=setTimeout(()=>listCams(),800);});
-async function openCam(id){
+async function openCam(id,manual){
   if(stream)stream.getTracks().forEach(t=>t.stop());
-  try{stream=await navigator.mediaDevices.getUserMedia({video:{deviceId:{exact:id},width:{ideal:1920},height:{ideal:1440}},audio:false});
-  v.srcObject=stream;localStorage.setItem('boothCam',id);camErr('');}catch(e){camErr(CAMERR[e.name]||('카메라를 열지 못했어요 ('+e.name+')'));}
+  clearTimeout(watchT);
+  const d=devs.find(x=>x.deviceId===id);
+  try{
+    const vc=id?{deviceId:{exact:id},width:{ideal:1920},height:{ideal:1440}}:{width:{ideal:1920},height:{ideal:1440}};
+    stream=await navigator.mediaDevices.getUserMedia({video:vc,audio:false});
+    v.srcObject=stream;localStorage.setItem('boothCam',id);camErr('');
+    document.getElementById('camNow').textContent='지금: '+(d?((kindOf(d)==='phone'?'📱 ':'💻 ')+(d.label||'카메라')):'카메라');
+    watchT=setTimeout(()=>checkBlack(id,manual),2500);
+  }catch(e){camErr(CAMERR[e.name]||('카메라를 열지 못했어요 ('+e.name+')'));if(!manual)nextCam(id);}
+}
+// 검은 화면 감지 — 자동 선택이면 다음 카메라로, 직접 고른 거면 안내
+function isBlack(){
+  if(!v.videoWidth)return true;
+  const k=document.createElement('canvas');k.width=32;k.height=24;const g=k.getContext('2d');
+  g.drawImage(v,0,0,32,24);const a=g.getImageData(0,0,32,24).data;let t=0;
+  for(let i=0;i<a.length;i+=4)t+=a[i]+a[i+1]+a[i+2];return t/(a.length/4*3)<10;
+}
+function checkBlack(id,manual){
+  if(document.getElementById('cams').value!==id||!isBlack())return;
+  if(!manual&&nextCam(id))return;
+  camErr(BLACK);
+}
+function nextCam(id){
+  camTry++;if(camTry>=devs.length)return false;
+  const i=devs.findIndex(x=>x.deviceId===id);const n=devs[(i+1)%devs.length];
+  if(!n||n.deviceId===id)return false;
+  document.getElementById('cams').value=n.deviceId;openCam(n.deviceId,false);return true;
 }
 listCams();
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -169,6 +221,8 @@ function grab(){const k=document.createElement('canvas');k.width=v.videoWidth||1
 
 async function startShoot(){
   if(mode==='shoot')return;
+  if(tokOn&&tokens<1){waitShown=true;tokUI();say('토큰을 먼저 내 주세요');return;}
+  waitShown=false;document.getElementById('tokwait').style.display='none';
   mode='shoot';shots=[];sel=[];pgrid.innerHTML='';updatePick();
   idlebox.style.display='flex';selbox.style.display='none';
   document.documentElement.requestFullscreen?.().catch?.(()=>{});
@@ -200,7 +254,22 @@ function toggle(i,d){
   });
   updatePick();
 }
-function buildCopies(){const b=document.getElementById('copies');b.innerHTML='';for(let n=1;n<=5;n++){const o=document.createElement('button');o.textContent=n;o.className=n===copies?'on':'';o.onclick=()=>{copies=n;buildCopies();};b.appendChild(o);}}
+function buildCopies(){const b=document.getElementById('copies');b.innerHTML='';const mx=tokOn?Math.min(5,tokens):5;if(tokOn&&copies>Math.max(1,mx))copies=Math.max(1,mx);for(let n=1;n<=5;n++){const o=document.createElement('button');o.textContent=n;const off=tokOn&&n>tokens;o.className=(n===copies&&!off?'on':'')+(off?' off':'');o.onclick=()=>{if(off){say('토큰이 '+tokens+'개라 '+n+'장은 안 돼요');return;}copies=n;buildCopies();};b.appendChild(o);}}
+// v19.3 토큰 — 토큰 1개 = 1장 · 무선 키패드(+/−) · 투입구(F9/F10) · 선생님 버튼
+let tokOn=true,tokens=0,lastAct=Date.now();
+try{const a=localStorage.getItem('boothTokOn');if(a!==null)tokOn=a==='1';tokens=Math.max(0,parseInt(localStorage.getItem('boothTokens')||'0')||0);}catch(e){}
+function tokSave(){try{localStorage.setItem('boothTokOn',tokOn?'1':'0');localStorage.setItem('boothTokens',String(tokens));}catch(e){}}
+function tokUI(){const t=document.getElementById('tok');t.style.display=tokOn?'flex':'none';document.getElementById('tokn').textContent='토큰 '+tokens;t.classList.toggle('zero',tokens===0);
+  document.getElementById('tokOn').checked=tokOn;document.getElementById('tokwait').style.display=(tokOn&&tokens<1&&mode==='idle'&&waitShown)?'block':'none';
+  if(tokens===0)document.getElementById('tokalert').style.display='none';buildCopies();}
+let waitShown=false;
+function setTok(n){tokens=Math.max(0,n);lastAct=Date.now();tokSave();if(tokens>0)waitShown=false;tokUI();}
+function addTok(d){setTok(tokens+d);const t=document.getElementById('tok');t.classList.remove('bump');void t.offsetWidth;t.classList.add('bump');if(d>0)say('토큰 '+tokens+'개 — '+(mode==='idle'?'SPACE로 촬영 시작!':'장수를 골라 주세요'));}
+function setTokOn(on){tokOn=on;tokSave();tokUI();}
+setInterval(()=>{const al=document.getElementById('tokalert');
+  if(tokOn&&tokens>0&&mode==='idle'&&!printing&&Date.now()-lastAct>120000){al.textContent='남은 토큰 '+tokens+'개 — 2분째 아무도 쓰지 않았어요. 선생님 확인: 다음 사람 것이 아니면 − 로 줄이거나 ⚙ → 0으로';al.style.display='block';}
+  else al.style.display='none';},3000);
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now();},true));
 buildCopies();
 function updatePick(){
   const m=document.getElementById('selmsg');
@@ -385,7 +454,9 @@ async function saveFiles(){
 }
 async function doPrint(){
   if(sel.length!==4||printing)return;
+  if(tokOn&&copies>tokens){say(tokens?('토큰 '+tokens+'개 — '+tokens+'장까지 뽑을 수 있어요'):'토큰이 없어요 — 선생님께 토큰을 드리세요');buildCopies();return;}
   printing=true;
+  if(tokOn){tokens-=copies;tokSave();tokUI();}
   if(!dirHandle){try{await pickDir();}catch(e){}}
   compose();
   await saveFiles();
@@ -395,13 +466,15 @@ async function doPrint(){
 }
 window.onafterprint=()=>{copiesLeft--;if(copiesLeft>0){setTimeout(()=>window.print(),600);}else{printing=false;setTimeout(reset,800);}};
 function reset(){shots=[];sel=[];pgrid.innerHTML='';mode='idle';printing=false;copies=1;copiesLeft=0;buildCopies();
-  selbox.style.display='none';idlebox.style.display='flex';updatePick();document.getElementById('team').value='';}
+  selbox.style.display='none';idlebox.style.display='flex';updatePick();document.getElementById('team').value='';tokUI();}
 function say(t){toast.textContent=t;toast.style.display='block';setTimeout(()=>toast.style.display='none',2600);}
 function setTheme(t){theme=t;[...document.querySelectorAll('#fthumbs .fc')].forEach((el,i)=>el.classList.toggle('on',i===t));}
 function toggleMirror(){mirror=!mirror;v.classList.toggle('mir',mirror);}
 let escT=0;
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){const n=Date.now();if(n-escT<1500){window.close();}escT=n;return;}
+  if(e.code==='NumpadAdd'||e.code==='F9'){e.preventDefault();addTok(1);return;}   // 숫자패드 + 와 투입구(F9)만 — 아이들 키보드의 + 는 안 먹힘
+  if(e.code==='NumpadSubtract'||e.code==='F10'){e.preventDefault();addTok(-1);return;}
   if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'){if(e.code==='Enter')e.target.blur();return;}
   if(e.code==='Space'||e.code==='Enter'){
     e.preventDefault();
@@ -412,6 +485,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='m'||e.key==='M')toggleMirror();
   else if(e.key>='1'&&e.key<='6')setTheme(+e.key-1);
 });
+tokUI();
 </script>
 </body>
 </html>
