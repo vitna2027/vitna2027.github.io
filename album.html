@@ -19,7 +19,7 @@ body{background:#F1ECE1 url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAA
 .ctl{display:flex;gap:10px;justify-content:center;margin:18px 0 6px}
 .ctl button{font-family:Jua;font-size:19px;border:2px solid #2B2B2B;border-radius:14px;background:#FBF8F1;padding:10px 15px;cursor:pointer;color:#2B2B2B}
 .ctl .pp{background:var(--d);color:#F3EEE3;min-width:120px}
-.sk{padding:12px 2px 6px;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}.bar{position:relative;height:6px;background:rgba(43,43,43,.15);border-radius:3px}.bar i{display:block;height:100%;width:0;background:var(--d);border-radius:3px}.bar b{position:absolute;top:50%;left:0;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--d);border:2px solid #FBF8F1;box-shadow:0 1px 3px rgba(0,0,0,.3)}.tm{display:flex;justify-content:space-between;font-family:'Noto Sans KR',sans-serif;font-size:12px;color:#6B655A;margin:0 2px 4px}
+.sk{padding:16px 2px 10px;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}.bar{position:relative;height:6px;background:rgba(43,43,43,.15);border-radius:3px}.bar i{display:block;height:100%;width:0;background:var(--d);border-radius:3px}.bar b{position:absolute;top:50%;left:0;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--d);border:2px solid #FBF8F1;box-shadow:0 1px 3px rgba(0,0,0,.3)}.tm{display:flex;justify-content:space-between;font-family:'Noto Sans KR',sans-serif;font-size:12px;color:#6B655A;margin:0 2px 4px}
 .now{text-align:center;font-size:15px;min-height:22px}
 .tl{margin-top:12px;background:#FBF8F1;border:1.5px solid #2B2B2B;border-radius:14px;overflow:hidden}
 .tr{display:flex;align-items:baseline;gap:10px;padding:11px 14px;border-bottom:1px solid #E2DED5;cursor:pointer;font-family:'Noto Sans KR',sans-serif;font-size:15px}
@@ -62,13 +62,17 @@ else{
   $('nx').onclick=()=>go((cur+1)%Q.length); $('pv').onclick=()=>go((Math.max(cur,0)-1+Q.length)%Q.length);
   a.onplay=()=>state(true);a.onpause=()=>state(false);a.onended=()=>go(cur+1<Q.length?cur+1:0);
   a.ontimeupdate=()=>prog(a);a.onloadedmetadata=()=>prog(a);
-  let drag=false;const seekTo=e=>{const m=media();if(!m||!isFinite(m.duration)||!m.duration)return;const r=$('br').getBoundingClientRect();const f=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));m.currentTime=f*m.duration;prog(m);};
-  $('sk').addEventListener('pointerdown',e=>{drag=true;try{$('sk').setPointerCapture(e.pointerId)}catch(_){};seekTo(e);});
-  $('sk').addEventListener('pointermove',e=>{if(drag)seekTo(e);});
-  ['pointerup','pointercancel'].forEach(t=>$('sk').addEventListener(t,()=>{drag=false;}));
+  let df=0,dm=null;const frac=e=>{const r=$('br').getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));};
+  const vis=f=>{$('pg').style.width=f*100+'%';$('kn').style.left=f*100+'%';$('t0').textContent=tfmt(f*(dm?dm.duration:0));};
+  const sk=$('sk');
+  sk.addEventListener('pointerdown',e=>{const m=media();if(!m||!isFinite(m.duration)||!m.duration)return;dm=m;DRAG=true;try{sk.setPointerCapture(e.pointerId)}catch(_){};df=frac(e);vis(df);e.preventDefault();});
+  sk.addEventListener('pointermove',e=>{if(!DRAG)return;df=frac(e);vis(df);e.preventDefault();});
+  const end=()=>{if(!DRAG)return;DRAG=false;if(dm){dm.currentTime=df*dm.duration;}};
+  sk.addEventListener('pointerup',end);sk.addEventListener('pointercancel',end);sk.addEventListener('lostpointercapture',end);
 }
 function tfmt(x){x=Math.max(0,Math.floor(x||0));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0');}
-function prog(m){const d=isFinite(m.duration)?m.duration:0,p=d?m.currentTime/d*100:0;$('pg').style.width=p+'%';$('kn').style.left=p+'%';$('t0').textContent=tfmt(m.currentTime);$('t1').textContent=tfmt(d);}
+let DRAG=false;
+function prog(m){if(DRAG)return;const d=isFinite(m.duration)?m.duration:0,p=d?m.currentTime/d*100:0;$('pg').style.width=p+'%';$('kn').style.left=p+'%';$('t0').textContent=tfmt(m.currentTime);$('t1').textContent=tfmt(d);}
 function media(){const v=document.querySelector('#md video');return Q[cur]&&Q[cur].k==='song'?a:v;}
 function state(on){$('pp').textContent=on?'❚❚ 멈춤':'▶ 듣기';$('cv').classList.toggle('on',on);}
 function list(){const n=S.length;$('tl').innerHTML=Q.map((x,k)=>{
