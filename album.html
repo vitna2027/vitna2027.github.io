@@ -19,7 +19,7 @@ body{background:#F1ECE1 url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAA
 .ctl{display:flex;gap:10px;justify-content:center;margin:18px 0 6px}
 .ctl button{font-family:Jua;font-size:19px;border:2px solid #2B2B2B;border-radius:14px;background:#FBF8F1;padding:10px 15px;cursor:pointer;color:#2B2B2B}
 .ctl .pp{background:var(--d);color:#F3EEE3;min-width:120px}
-.bar{height:6px;background:rgba(43,43,43,.15);border-radius:3px;overflow:hidden;margin:6px 2px 4px}.bar i{display:block;height:100%;width:0;background:var(--d)}
+.sk{padding:12px 2px 6px;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}.bar{position:relative;height:6px;background:rgba(43,43,43,.15);border-radius:3px}.bar i{display:block;height:100%;width:0;background:var(--d);border-radius:3px}.bar b{position:absolute;top:50%;left:0;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--d);border:2px solid #FBF8F1;box-shadow:0 1px 3px rgba(0,0,0,.3)}.tm{display:flex;justify-content:space-between;font-family:'Noto Sans KR',sans-serif;font-size:12px;color:#6B655A;margin:0 2px 4px}
 .now{text-align:center;font-size:15px;min-height:22px}
 .tl{margin-top:12px;background:#FBF8F1;border:1.5px solid #2B2B2B;border-radius:14px;overflow:hidden}
 .tr{display:flex;align-items:baseline;gap:10px;padding:11px 14px;border-bottom:1px solid #E2DED5;cursor:pointer;font-family:'Noto Sans KR',sans-serif;font-size:15px}
@@ -54,15 +54,21 @@ else{
   $('w').innerHTML='<div class="ev">2027 안산빛나교회 중등부 겨울수련회</div><div class="cv" id="cv">'+art+'</div><div class="md" id="md"></div>'+
    '<div class="rule"><div class="vs">여호와는 위대하시니 크게 찬양할 것이라<i>시편 145:3</i></div><div class="nr"><div class="tn">'+esc(name||t+'팀')+'</div><div class="ts">새싹 엔터 · '+t+'팀 1집</div></div></div>'+
    '<div class="ctl"><button id="pv">◀ 이전</button><button class="pp" id="pp">▶ 듣기</button><button id="nx">다음 ▶</button></div>'+
-   '<div class="bar"><i id="pg"></i></div><div class="now" id="now"></div><div class="tl" id="tl"></div>'+
+   '<div class="sk" id="sk"><div class="bar" id="br"><i id="pg"></i><b id="kn"></b></div></div><div class="tm"><span id="t0">0:00</span><span id="t1">0:00</span></div><div class="now" id="now"></div><div class="tl" id="tl"></div>'+
    '<div class="msg">인트로 · 타이틀곡부터 '+S.length+'곡 · 엔딩 크레딧을 차례로 들어요 · 곡을 누르면 그 곡부터<br>너희 몸을 하나님이 기뻐하시는 거룩한 산 제물로 드리라 이는 너희가 드릴 영적 예배니라 · 롬 12:1</div>';
   list();
   fetch('album.json?t='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>j||fetch(RAW+'main/album.json?t='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null)).then(j=>{if(j){CFG=Object.assign(CFG,j);list();}});
   $('pp').onclick=()=>{ if(cur<0){go(0);return;} const m=media(); if(m){ if(m.paused)m.play().catch(()=>{}); else m.pause(); } };
   $('nx').onclick=()=>go((cur+1)%Q.length); $('pv').onclick=()=>go((Math.max(cur,0)-1+Q.length)%Q.length);
   a.onplay=()=>state(true);a.onpause=()=>state(false);a.onended=()=>go(cur+1<Q.length?cur+1:0);
-  a.ontimeupdate=()=>{$('pg').style.width=(a.currentTime/a.duration*100||0)+'%';};
+  a.ontimeupdate=()=>prog(a);a.onloadedmetadata=()=>prog(a);
+  let drag=false;const seekTo=e=>{const m=media();if(!m||!isFinite(m.duration)||!m.duration)return;const r=$('br').getBoundingClientRect();const f=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));m.currentTime=f*m.duration;prog(m);};
+  $('sk').addEventListener('pointerdown',e=>{drag=true;try{$('sk').setPointerCapture(e.pointerId)}catch(_){};seekTo(e);});
+  $('sk').addEventListener('pointermove',e=>{if(drag)seekTo(e);});
+  ['pointerup','pointercancel'].forEach(t=>$('sk').addEventListener(t,()=>{drag=false;}));
 }
+function tfmt(x){x=Math.max(0,Math.floor(x||0));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0');}
+function prog(m){const d=isFinite(m.duration)?m.duration:0,p=d?m.currentTime/d*100:0;$('pg').style.width=p+'%';$('kn').style.left=p+'%';$('t0').textContent=tfmt(m.currentTime);$('t1').textContent=tfmt(d);}
 function media(){const v=document.querySelector('#md video');return Q[cur]&&Q[cur].k==='song'?a:v;}
 function state(on){$('pp').textContent=on?'❚❚ 멈춤':'▶ 듣기';$('cv').classList.toggle('on',on);}
 function list(){const n=S.length;$('tl').innerHTML=Q.map((x,k)=>{
@@ -71,11 +77,11 @@ function list(){const n=S.length;$('tl').innerHTML=Q.map((x,k)=>{
   const w=W[x.v-1];return '<div class="tr" data-i="'+k+'"><b>'+String(k).padStart(2,'0')+'</b><span class="no">'+fmt(x.n)+'번</span><span class="vt">'+(w?esc(w[0])+'<i>'+esc(w[1])+'</i>':'')+'</span>'+(k===1?'<em>타이틀</em>':'')+'</div>';}).join('');
   document.querySelectorAll('.tr').forEach(r=>r.onclick=()=>go(+r.dataset.i));mark();}
 function mark(){document.querySelectorAll('.tr').forEach((r,k)=>r.classList.toggle('cur',k===cur));}
-function go(i){cur=i;mark();a.pause();const md=$('md');md.innerHTML='';md.classList.remove('show');$('cv').style.display='';$('pg').style.width='0';const x=Q[i];
+function go(i){cur=i;mark();a.pause();const md=$('md');md.innerHTML='';md.classList.remove('show');$('cv').style.display='';$('pg').style.width='0';$('kn').style.left='0';$('t0').textContent='0:00';$('t1').textContent='0:00';const x=Q[i];
   if(x.k==='intro'){const srcs=[CFG.intro,RAW+'main/'+CFG.intro,RAW+'master/'+CFG.intro];let k=0;
     md.innerHTML='<video playsinline controls autoplay></video>';md.classList.add('show');$('cv').style.display='none';const v=md.querySelector('video');
     v.onerror=()=>{k++;if(k<srcs.length)v.src=srcs[k];else{$('now').textContent='인트로를 아직 불러올 수 없어요';}};
-    v.onplay=()=>state(true);v.onpause=()=>state(false);v.onended=()=>go(1);v.ontimeupdate=()=>{$('pg').style.width=(v.currentTime/v.duration*100||0)+'%';};
+    v.onplay=()=>state(true);v.onpause=()=>state(false);v.onended=()=>go(1);v.ontimeupdate=()=>prog(v);
     v.src=srcs[0];v.play().catch(()=>{});$('now').textContent='00 · 인트로';return;}
   if(x.k==='credits'){state(false);if(!CFG.credits){$('now').textContent='엔딩 크레딧은 수련회가 끝난 뒤 열려요';return;}
     const pv=drive(CFG.credits);$('now').textContent='엔딩 크레딧';
