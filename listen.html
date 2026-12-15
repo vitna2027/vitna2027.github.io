@@ -10,7 +10,7 @@ h1{margin:0;font-size:30px;color:#FFF3C4}.sub{color:#9CA6CF;margin:6px 0 14px}
 .k button{font-size:34px;padding:16px 0;border-radius:16px;border:0;background:#2A2652;color:#fff;font-weight:800}
 .k .go{background:#9FE0A8;color:#141235}.k .del{background:#4A4778}
 .pl{display:none}.big{font-size:84px;font-weight:800;color:#9FE0A8;margin:10px 0}
-.bar{height:12px;background:#2A2652;border-radius:6px;overflow:hidden;margin:14px 6px}.bar i{display:block;height:100%;width:0;background:#FF9FD0}
+.sk{padding:10px 6px;cursor:pointer;touch-action:none}.bar{position:relative;height:12px;background:#2A2652;border-radius:6px}.bar i{display:block;height:100%;width:0;background:#FF9FD0;border-radius:6px}.bar b{position:absolute;top:50%;left:0;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#FF9FD0;border:3px solid #141235}
 .btns{display:flex;gap:10px;justify-content:center;margin-top:16px}
 .btns button{font-size:24px;padding:14px 22px;border-radius:16px;border:0;font-weight:800}
 .msg{margin-top:14px;font-size:20px;color:#FFD86B;min-height:28px}
@@ -19,7 +19,7 @@ h1{margin:0;font-size:30px;color:#FFF3C4}.sub{color:#9CA6CF;margin:6px 0 14px}
 <div class="scr" id="scr"></div>
 <div class="k" id="k"></div><div class="msg" id="m1"></div></div>
 <div class="pl" id="pl"><h1>새싹 엔터 싱글</h1><div class="big" id="big"></div>
-<div class="bar"><i id="pg"></i></div>
+<div class="sk" id="sk"><div class="bar" id="br"><i id="pg"></i><b id="kn"></b></div></div>
 <div class="btns"><button id="pp" style="background:#FF9FD0">잠깐 멈춤</button><button id="again" style="background:#FFD86B">처음부터</button></div>
 <div class="btns"><button id="back" style="background:#9CA6CF">다 들었어요 · 다른 번호</button></div>
 <div class="msg">계속 반복해서 나와요. 다 들으면 청음 코너 선생님께 QR 스티커를 받아요!</div></div>
@@ -46,7 +46,14 @@ function home(){ a.pause(); a.removeAttribute('src'); a.load(); s=''; $('scr').t
 $('pp').onclick=()=>{ if(a.paused){a.play();$('pp').textContent='잠깐 멈춤';} else {a.pause();$('pp').textContent='다시 듣기';} };
 $('again').onclick=()=>{ a.currentTime=0; a.play(); $('pp').textContent='잠깐 멈춤'; };
 $('back').onclick=home;
-a.ontimeupdate=()=>{ $('pg').style.width=(a.currentTime/a.duration*100||0)+'%'; };
+let DRAG=false,df=0;
+const setp=f=>{$('pg').style.width=f*100+'%';$('kn').style.left=f*100+'%';};
+a.ontimeupdate=()=>{ if(!DRAG) setp((a.currentTime/a.duration)||0); };
+(()=>{const sk=$('sk');const frac=e=>{const r=$('br').getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));};
+sk.addEventListener('pointerdown',e=>{if(!isFinite(a.duration)||!a.duration)return;DRAG=true;try{sk.setPointerCapture(e.pointerId)}catch(_){};df=frac(e);setp(df);e.preventDefault();});
+sk.addEventListener('pointermove',e=>{if(!DRAG)return;df=frac(e);setp(df);e.preventDefault();});
+const end=()=>{if(!DRAG)return;DRAG=false;a.currentTime=df*a.duration;};
+sk.addEventListener('pointerup',end);sk.addEventListener('pointercancel',end);sk.addEventListener('lostpointercapture',end);})();
 // 10분 동안 아무도 안 누르면 처음 화면으로(다음 친구를 위해)
 document.addEventListener('pointerdown',()=>{ clearTimeout(idle); idle=setTimeout(home,600000); });
 </script><script>/* 화면 꺼짐 방지 */let _wl=null;async function keepOn(){try{if('wakeLock' in navigator&&!_wl){_wl=await navigator.wakeLock.request('screen');_wl.addEventListener('release',()=>{_wl=null;});}}catch(e){}}
