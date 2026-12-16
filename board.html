@@ -4,10 +4,13 @@
 html,body{margin:0;height:100%;background:#141235;color:#fff;font-family:"Noto Sans KR",system-ui,sans-serif;overflow:hidden}
 .top{display:flex;justify-content:space-between;align-items:flex-end;padding:2vh 3vw 1vh}
 h1{margin:0;font-size:5.2vh;color:#FFF3C4}.leg{font-size:2.4vh;color:#9CA6CF}
-.leg b{display:inline-block;width:2.2vh;height:2.2vh;border-radius:.5vh;vertical-align:-.3vh;margin:0 .6vh 0 1.6vh}
+.lg2{display:flex;gap:2.4vw;margin:0 3vw 1.2vh;padding:1.2vh 2vw;border-radius:1.6vh;background:#0C0B24;font-size:3.1vh;font-weight:700;align-items:center;justify-content:space-between}
+.lg2>div{display:flex;align-items:center;gap:1vw;white-space:nowrap}.lg2 em{font-style:normal;font-weight:900}
+.sw{display:inline-block;min-width:5.6vh;padding:.7vh 0;border-radius:1vh;text-align:center;font-size:3vh;font-weight:900}
 .new{margin:0 3vw;padding:1.4vh 2vw;border-radius:1.6vh;background:#1E1C3E;font-size:3.6vh;min-height:5vh}
 .new span{display:inline-block;margin-right:2vw;color:#9FE0A8;font-weight:800}
-.g{display:grid;grid-template-columns:repeat(15,1fr);gap:.8vh;padding:1.6vh 3vw}
+.g{display:grid;grid-template-columns:repeat(15,1fr);gap:.9vh;padding:1.2vh 3vw}
+.lab{grid-column:1/-1;font-size:2.2vh;font-weight:800;color:#9CA6CF;padding:.6vh 0 0;letter-spacing:.02em}
 .c{border-radius:1vh;text-align:center;font-weight:800;font-size:var(--fs,3.2vh);padding:var(--pd,1.25vh) 0;background:#1E1C3E;color:#4A4778;transition:.4s}
 .c.w{background:#FFD86B;color:#141235}.c.l{background:#9FE0A8;color:#141235}
 .c.just{animation:p 1s ease 3}@keyframes p{50%{transform:scale(1.25)}}
@@ -18,7 +21,8 @@ h1{margin:0;font-size:5.2vh;color:#FFF3C4}.leg{font-size:2.4vh;color:#9CA6CF}
 #pn button{font-size:2.2vh;padding:.8vh 1.4vw;border-radius:.8vh;border:0;background:#FFD86B;font-weight:800;cursor:pointer;margin-left:.6vw}
 </style></head><body>
 <div class="top"><h1>새싹 레이블 · 발매 알림판</h1>
-<div class="leg"><b style="background:#FFD86B"></b>발매 완료 · 청음 코너에서 바로 듣기 <b style="background:#9FE0A8"></b>QR까지 준비 끝</div></div>
+</div>
+<div class="lg2"><div><b class="sw" style="background:#FFD86B;color:#141235">37</b><span><em style="color:#FFD86B">노란색</em> = 발매! 청음 코너에서 들어요</span></div><div><b class="sw" style="background:#9FE0A8;color:#141235">37</b><span><em style="color:#9FE0A8">초록색</em> = QR 준비 끝! 스티커 받아요</span></div><div><b class="sw" style="background:#1E1C3E;color:#4A4778">37</b><span>어두운 칸 = 만드는 중</span></div></div>
 <div class="new" id="new">방금 들을 수 있게 된 곡이 여기에 떠요</div>
 <div class="g" id="g"></div>
 <div class="ft"><span id="st">확인 중…</span><span><span class="set" id="set">⚙ 참가 인원 <b id="cnt"></b></span> · VOLUME UP! ON STAGE!</span></div>
@@ -28,24 +32,31 @@ h1{margin:0;font-size:5.2vh;color:#FFF3C4}.leg{font-size:2.4vh;color:#9CA6CF}
 const P=new URLSearchParams(location.search);
 const LSg=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, LSs=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const REPO=P.get('repo')||'vitna2027/vitna2027.github.io', FROM=+P.get('from')||1, TOK=P.get('token')||'';
-let TO=+P.get('to')||+LSg('bd_to')||120;
+let SV=+LSg('bd_to')||0; if(SV>199) SV=0;   // 예전에 선생님 곡 번호(201~)로 늘어나 저장된 값은 버림
+let TO=Math.min(199,+P.get('to')||SV||120);   // 아이 번호는 1~199 · 선생님 싱글은 201~222 따로
+const T1=201,T2=222;
 const fmt=n=>n<100?String(n).padStart(2,'0'):String(n);
 const g=document.getElementById('g'), cells={}, state={}, since={};
 // 칸 만들기 — 인원에 맞춰 줄 · 칸 크기 자동
+function cell(n){ if(!cells[n]){const d=document.createElement('div');d.className='c';d.textContent=fmt(n);cells[n]=d;} g.appendChild(cells[n]); if(state[n]) cells[n].className='c '+state[n]; }
+let lab=null;
 function build(){
-  const N=TO-FROM+1, cols=Math.max(6,Math.min(20,Math.ceil(Math.sqrt(N*2.2)))), rows=Math.ceil(N/cols);
-  const h=Math.min(11,62/rows); g.style.gridTemplateColumns='repeat('+cols+',1fr)';
-  g.style.setProperty('--fs',(h*0.42).toFixed(2)+'vh'); g.style.setProperty('--pd',(h*0.17).toFixed(2)+'vh');
-  for(let n=FROM;n<=TO;n++){ if(!cells[n]){const d=document.createElement('div');d.className='c';d.textContent=fmt(n);cells[n]=d;} g.appendChild(cells[n]); if(state[n]) cells[n].className='c '+state[n]; }
-  Object.keys(cells).map(Number).filter(n=>n>TO).forEach(n=>{if(!state[n]){cells[n].remove();delete cells[n];}});
+  // 화면에 다 들어가는 가장 큰 칸을 고름 (세로 약 55vh · 칸 너비에 세 자리 숫자가 들어가게)
+  const N=TO-FROM+1, NT=T2-T1+1, asp=innerWidth/innerHeight; let best=null;
+  for(let c=8;c<=24;c++){ const rows=Math.ceil(N/c); const hv=(57/rows-0.9)/0.92;
+    const cw=((94-0.9/asp*(c-1))/c)*asp; const h=Math.min(11,hv,cw*0.8); if(!best||h>best.h) best={c,h}; }
+  const cols=best.c, h=best.h; g.style.gridTemplateColumns='repeat('+cols+',1fr)';
+  g.style.setProperty('--fs',(h*0.5).toFixed(2)+'vh'); g.style.setProperty('--pd',(h*0.16).toFixed(2)+'vh');
+  Object.keys(cells).map(Number).filter(n=>n>TO&&n<T1).forEach(n=>{cells[n].remove();delete cells[n];});
+  for(let n=FROM;n<=TO;n++) cell(n);
   document.getElementById('cnt').textContent=TO+'명';
 }
-function grow(n){ if(n>TO){ TO=n; LSs('bd_to',TO); build(); } } // 범위 밖 번호가 발매되면 칸을 저절로 늘림
+function grow(n){ if(n>TO&&n<T1){ TO=Math.min(199,n); LSs('bd_to',TO); build(); } } // 범위 밖 번호가 발매되면 칸을 저절로 늘림
 
-build();
+build(); addEventListener('resize',()=>build());
 document.getElementById('set').onclick=()=>{const p=document.getElementById('pn');p.style.display=p.style.display==='block'?'none':'block';document.getElementById('pin').value=TO;document.getElementById('pin').focus();};
 document.getElementById('px').onclick=()=>document.getElementById('pn').style.display='none';
-function applyTo(){const v=parseInt(document.getElementById('pin').value,10);if(v>=FROM&&v<=299){const mx=Math.max(0,...Object.keys(state).map(Number));TO=Math.max(v,mx);LSs('bd_to',TO);build();document.getElementById('pn').style.display='none';}}
+function applyTo(){const v=parseInt(document.getElementById('pin').value,10);if(v>=FROM&&v<=199){const mx=Math.max(0,...Object.keys(state).map(Number).filter(n=>n<T1));TO=Math.max(v,mx);LSs('bd_to',TO);build();document.getElementById('pn').style.display='none';}}
 document.getElementById('pok').onclick=applyTo;document.getElementById('pin').onkeydown=e=>{if(e.key==='Enter')applyTo();};
 const recent=[]; // 노랑 = 저장소에 올라감(청음 코너 OK) · 초록 = 재생 페이지(QR)까지 OK
 function show(){document.getElementById('new').innerHTML=recent.length?recent.slice(-8).reverse().map(n=>'<span>▶ '+fmt(n)+'번</span>').join(''):'방금 발매된 곡이 여기에 떠요';}
@@ -53,8 +64,8 @@ async function listUploaded(){
   const h={'Accept':'application/vnd.github+json'}; if(TOK) h.Authorization='Bearer '+TOK;
   const r=await fetch('https://api.github.com/repos/'+REPO+'/contents/songs?t='+Date.now(),{headers:h});
   if(!r.ok) throw new Error('목록 '+r.status);
-  const ns=(await r.json()).map(f=>parseInt(f.name,10)).filter(n=>n>=FROM&&n<=299);
-  if(ns.length) grow(Math.max(...ns)); return ns;
+  const ns=(await r.json()).map(f=>parseInt(f.name,10)).filter(n=>n>=FROM&&n<T1);   // 아이 곡만 (선생님 싱글 201~222는 알림판에 안 보임)
+  const kid=ns.filter(n=>n<T1); if(kid.length) grow(Math.max(...kid)); return ns;
 }
 async function isLive(n){ // GitHub Pages에 실제로 올라왔는지
   try{const r=await fetch('songs/'+fmt(n)+'.mp3?t='+Date.now(),{method:'HEAD',cache:'no-store'});return r.ok;}catch(e){return false;}

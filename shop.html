@@ -1,0 +1,77 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>새싹 토큰샵 · 입력</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#F6F4EE;color:#10204F}
+.w{max-width:480px;margin:0 auto;padding:14px 16px 30px}
+.top{display:flex;justify-content:space-between;align-items:center}.top b{font-size:19px;font-weight:900}.top span{font-size:12px;color:#5A6684}
+.lab{font-size:14px;font-weight:800;margin:14px 0 6px;color:#5A6684}
+#num{width:100%;font-size:52px;font-weight:900;text-align:center;border:3px solid #10204F;border-radius:16px;padding:6px;color:#10204F;background:#fff}
+.tk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.tk button{font-size:30px;font-weight:900;height:64px;border-radius:14px;border:2.5px solid #10204F;background:#fff;color:#10204F}
+.tk button.on{background:#10204F;color:#fff}
+.bo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bo button{font-size:18px;font-weight:900;height:70px;border-radius:14px;border:2.5px solid #10204F;color:#10204F;line-height:1.2}
+.bo button small{display:block;font-size:12px;font-weight:600;opacity:.8}
+.bo button.on{outline:4px solid #E8452A;outline-offset:2px;border-color:#E8452A}
+#go{width:100%;margin-top:16px;font-size:24px;font-weight:900;height:66px;border-radius:16px;border:0;background:#E8452A;color:#fff}
+#go:disabled{background:#C9CFD8}
+.res{margin-top:14px;border-radius:14px;padding:12px 14px;font-size:17px;line-height:1.45;background:#F1F5FB;min-height:58px}
+.res.ok{background:#E3F6EA}.res.card{background:#FFF3C4}.res.warn{background:#FDE7E4}.res b.big{font-size:22px}
+.bar{display:flex;gap:8px;margin-top:10px}.bar button{flex:1;font-size:14px;font-weight:700;border:1.5px solid #10204F;background:#fff;border-radius:10px;padding:9px}
+.q{font-size:13px;color:#B23B1E;margin-top:8px}
+.set{background:#fff;border:2px dashed #10204F;border-radius:14px;padding:14px;margin-top:14px;font-size:15px;line-height:1.6}
+</style></head><body><div class="w">
+<div class="top"><b>새싹 토큰샵 · 입력</b><span id="who"></span></div>
+<div id="setup" class="set" hidden>이 폰은 아직 연결 전이에요.<br><b>관리자 화면의 [선생님용 QR]</b>을 이 폰 카메라로 찍어서 열어 주세요.</div>
+<div id="main" hidden>
+<div class="lab">① 명찰 번호</div><input id="num" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="번호">
+<div class="lab">② 토큰</div><div class="tk" id="tk"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button></div>
+<div class="lab">③ 코너 <small style="font-weight:600">(한 번 고르면 다음에도 그대로)</small></div>
+<div class="bo" id="bo">
+<button data-b="cut" style="background:#FFD9E8">볼륨업 네 컷<small>친구와의 우정</small></button>
+<button data-b="rec" style="background:#DDEBFF">레코드샵<small>친구의 찬양</small></button>
+<button data-b="don" style="background:#DFF5E8">도니의 기부<small>함께 나누는 마음</small></button>
+<button data-b="rb" style="background:#EBE3FF">볼륨업 랜덤볼<small>예수님을 알리는 브로치</small></button></div>
+<button id="go" disabled>완료</button>
+<div class="res" id="res">번호 → 토큰 → 코너 → 완료</div>
+<div class="q" id="q"></div>
+<div class="bar"><button id="undo">↶ 방금 것 취소</button></div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);
+const BN={cut:'볼륨업 네 컷',rec:'레코드샵',don:'도니의 기부',rb:'볼륨업 랜덤볼'};
+const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+// 연결 주소는 관리자 QR의 # 뒤에 담겨 와요 (#api=…&d=폰이름) — 서버로 보내지지 않고 이 폰에만 저장
+const H=new URLSearchParams(location.hash.slice(1));
+if(H.get('api')){LS.s('shop_api',H.get('api'));if(H.get('d'))LS.s('shop_dev',H.get('d'));history.replaceState(null,'',location.pathname);}
+const API=LS.g('shop_api')||''; let DEV=LS.g('shop_dev')||''; if(!DEV){DEV='폰'+Math.floor(Math.random()*900+100);LS.s('shop_dev',DEV);}
+$('who').textContent=DEV;
+if(!API){$('setup').hidden=false;} else {$('main').hidden=false;}
+let K=0,B=LS.g('shop_booth')||'',last=null;
+function sync(){[...$('tk').children].forEach(b=>b.classList.toggle('on',+b.dataset.k===K));[...$('bo').children].forEach(b=>b.classList.toggle('on',b.dataset.b===B));
+  const n=parseInt($('num').value,10);$('go').disabled=!(n>0&&K&&B);}
+$('tk').onclick=e=>{const b=e.target.closest('button');if(b){K=+b.dataset.k;sync();}};
+$('bo').onclick=e=>{const b=e.target.closest('button');if(b){B=b.dataset.b;LS.s('shop_booth',B);sync();}};
+$('num').oninput=sync;
+const fmt=n=>n<100?String(n).padStart(2,'0'):String(n);
+function q(){try{return JSON.parse(LS.g('shop_q')||'[]')}catch(e){return []}}
+function setq(a){LS.s('shop_q',JSON.stringify(a));$('q').textContent=a.length?'인터넷이 끊겨 이 폰에 보관 중 '+a.length+'건 — 연결되면 저절로 보내요':'';}
+async function call(p){const u=API+(API.includes('?')?'&':'?')+new URLSearchParams(p).toString();const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json();}
+async function flush(){const a=q();if(!a.length)return;const keep=[];for(const it of a){try{const j=await call(it);if(!j.ok&&j.err!=='bad')keep.push(it);}catch(e){keep.push(it);}}setq(keep);}
+$('go').onclick=async()=>{
+  const n=parseInt($('num').value,10);if(!(n>0&&K&&B))return;
+  const it={a:'add',n,k:K,b:B,d:DEV,id:DEV+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
+  $('go').disabled=true;$('res').className='res';$('res').textContent='보내는 중…';
+  let msg='<b class="big">'+fmt(n)+'번 · '+BN[B]+' '+K+'</b><br>';
+  try{const j=await call(it);
+    if(!j.ok)throw new Error('bad');
+    last=it.id;
+    if(B==='don'&&j.first){$('res').className='res card';msg+='🎟 <b>첫 기부! 기부 카드 1장</b> → 스티커 붙이고 뱃지 고르기';}
+    else if(B==='don'){$('res').className='res ok';msg+='기록됐어요 ✓ · 기부 카드는 이미 받았어요 → 스티커 · 뱃지';}
+    else{$('res').className='res ok';msg+='기록됐어요 ✓';}
+  }catch(e){setq(q().concat([it]));last=null;$('res').className='res warn';msg+='인터넷이 끊겨 이 폰에 보관했어요 — 연결되면 저절로 보내요'+(B==='don'?'<br>기부 카드는 관리자 화면에서 확인':'');}
+  $('res').innerHTML=msg;
+  $('num').value='';K=0;sync();$('num').focus();   // 완료 → 처음으로 (코너는 그대로)
+};
+$('undo').onclick=async()=>{if(!last){$('res').className='res';$('res').textContent='취소할 기록이 없어요';return;}
+  try{const j=await call({a:'del',id:last});$('res').className='res';$('res').textContent=j.del?'방금 것을 취소했어요 (첫 기부였다면 기부 카드 돌려받기)':'이미 지워졌어요';last=null;}catch(e){$('res').className='res warn';$('res').textContent='인터넷이 끊겨 취소하지 못했어요 — 관리자에게 말해 주세요';}};
+setq(q());sync();setInterval(flush,15000);flush();
+</script></body></html>

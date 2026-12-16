@@ -39,7 +39,7 @@ button.big{padding:16px;border:0;border-radius:12px;font-size:19px;font-weight:9
 .sub2{background:#1E2C5C;color:#fff}
 .theme{display:flex;gap:8px;align-items:center;font-size:14px}
 #fthumbs .fc{flex:1;min-width:0;border-radius:10px;border:3px solid #D5D5D0;cursor:pointer;background:#fff;overflow:hidden;display:flex;flex-direction:column}
-#fthumbs .fc canvas{width:100%;height:auto;display:block}
+#fthumbs .fc canvas{width:100%;flex:1;min-height:0;height:0;object-fit:contain;display:block;background:#F4F4EF}
 #fthumbs .fc b{display:block;font-size:13px;line-height:1.2;padding:5px 2px;text-align:center;color:#2B2B2B;word-break:keep-all}
 #fthumbs .fc.on{border-color:#2B2B2B;box-shadow:0 0 0 3px #FFC3DC;transform:translateY(-2px)}
 .tip{font-size:13px;color:#AFC0DD;line-height:1.75}
@@ -114,11 +114,11 @@ input{border:3px solid #2B2B2B}
   <div id="side">
     <div class="an ttl">4-CUT PHOTO BOOTH</div>
     <div class="sub">새싹 엔터 · VOLUME UP! ON STAGE! · 2027 중등부 겨울수련회</div>
-    <div id="idlebox" style="display:flex;flex-direction:column;gap:12px">
-      <input id="team" placeholder="팀 이름 (예: 새싹팀) — 사진에 들어가요">
-      <div id="tno"></div>
-      <div><div style="font-size:14px;color:#777;margin-bottom:5px">프레임 고르기 (1~6)</div>
-<div id="fthumbs" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div></div>
+    <div id="idlebox" style="display:flex;flex-direction:column;gap:12px;flex:1;min-height:0">
+      <input id="team" type="hidden" value="">
+      <div id="tno" style="display:none"></div>
+      <div style="flex:1;min-height:0;display:flex;flex-direction:column"><div style="font-size:15px;color:#777;margin-bottom:6px;font-weight:700">프레임 고르기 (1~6)</div>
+<div id="fthumbs" style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:10px"></div></div>
       <button class="big go" onclick="startShoot()">촬영 시작 — SPACE (3초 × 8컷)</button>
       <div class="tip">· 3초마다 한 컷, 모두 8컷! 매번 포즈를 바꿔 보세요<br>· 다 찍으면 이 자리에 사진 8장 — <b>4장</b> 고르고, 몇 장 뽑을지 정하고, 다시 <b>SPACE</b><br>· 4×6 한 장에 같은 네컷 두 줄 — 가운데를 잘라 두 사람이 나눠요</div>
     </div>
@@ -144,7 +144,7 @@ btnPrint=document.getElementById('btnPrint'),
 c=document.getElementById('c'),x=c.getContext('2d');
 let shots=[],sel=[],mode='idle',theme=0,mirror=true,stream=null,dirHandle=null,printing=false,copies=1,copiesLeft=0;
 
-// v20.15 카메라: 노트북(윈도우·맥) / 휴대폰(갤럭시 휴대폰과 연결·아이폰 연속성) 둘 다
+// v20.49 카메라: 노트북(윈도우·맥) / 휴대폰(갤럭시 휴대폰과 연결·아이폰 연속성) 둘 다
 const PHONE=/camo|iphone|continuity|연속성|virtual|link to windows|phone link|휴대폰|연결된|galaxy s|galaxy z|droid|iriun|epoccam/i;
 const LAPTOP=/integrated|built|internal|내장|hd camera|hd webcam|facetime|webcam|user facing|front|realtek|usb video|uvc/i;
 const CAMERR={NotAllowedError:'카메라 권한이 막혀 있어요. 주소창 왼쪽 아이콘 → 카메라 "허용" 후 새로고침. 윈도우는 설정 → 개인 정보 → 카메라 → "카메라 액세스"와 "데스크톱 앱이 카메라에 액세스" 켜기.',
@@ -255,7 +255,7 @@ function toggle(i,d){
   updatePick();
 }
 function buildCopies(){const b=document.getElementById('copies');b.innerHTML='';const mx=tokOn?Math.min(5,tokens):5;if(tokOn&&copies>Math.max(1,mx))copies=Math.max(1,mx);for(let n=1;n<=5;n++){const o=document.createElement('button');o.textContent=n;const off=tokOn&&n>tokens;o.className=(n===copies&&!off?'on':'')+(off?' off':'');o.onclick=()=>{if(off){say('토큰이 '+tokens+'개라 '+n+'장은 안 돼요');return;}copies=n;buildCopies();};b.appendChild(o);}}
-// v20.15 토큰 — 토큰 1개 = 1장 · 무선 키패드(+/−) · 투입구(F9/F10) · 선생님 버튼
+// v20.49 토큰 — 토큰 1개 = 1장 · 무선 키패드(+/−) · 투입구(F9/F10) · 선생님 버튼
 let tokOn=true,tokens=0,lastAct=Date.now();
 try{const a=localStorage.getItem('boothTokOn');if(a!==null)tokOn=a==='1';tokens=Math.max(0,parseInt(localStorage.getItem('boothTokens')||'0')||0);}catch(e){}
 function tokSave(){try{localStorage.setItem('boothTokOn',tokOn?'1':'0');localStorage.setItem('boothTokens',String(tokens));}catch(e){}}
@@ -421,8 +421,8 @@ async function buildThumbs(){
  FRAMES.forEach(([name,fn],idx)=>{
   const off=document.createElement('canvas');off.width=CW;off.height=CH;
   fn(off.getContext('2d'),ph,'');
-  const th=document.createElement('canvas');th.width=300;th.height=190;
-  th.getContext('2d').drawImage(off,0,0,600,380,0,0,300,190);
+  const th=document.createElement('canvas');th.width=300;th.height=900;   // 네 컷 한 줄 전체를 그대로
+  th.getContext('2d').drawImage(off,0,0,CW,CH,0,0,300,900);
   const card=document.createElement('div');card.className='fc'+(idx===theme?' on':'');card.title=name;
   const lb=document.createElement('b');lb.textContent=(idx+1)+' · '+name;lb.style.background=FACC[idx];
   card.appendChild(th);card.appendChild(lb);card.onclick=()=>setTheme(idx);
@@ -430,7 +430,7 @@ async function buildThumbs(){
 }
 buildThumbs();
 // v9.3 팀 번호 (선택): 고르면 파일 이름에 붙고, 안 고르면 예전처럼 날짜만
-let teamNo='';try{teamNo=localStorage.getItem('boothTeamNo')||'';}catch(e){}
+let teamNo='';   // v20.49: 팀 이름 · 팀 번호 입력 없앰 — 사진 아래는 늘 '새싹 엔터 · 2027 겨울수련회'
 function buildTno(){const b=document.getElementById('tno');b.innerHTML='<span>팀 번호 (선택)</span>';
  ['없음','1','2','3','4','5','6','7','8','9','10','자유'].forEach(k=>{const val=k==='없음'?'':k;
   const o=document.createElement('button');o.textContent=k;o.className=val===teamNo?'on':'';
