@@ -27,14 +27,14 @@ body.scr .w{display:none}#S{position:fixed;inset:0;background:#FFFDF6;color:#2B2
 .sf{display:flex;justify-content:space-between;font-size:1.9vh;color:#888;margin-top:1.4vh}.tabs span{white-space:nowrap;margin-right:.6vw;padding:.3vh .8vw;border-radius:1vh;border:.2vh solid #ccc}.tabs span.on{background:#2B2B2B;color:#fff;border-color:#2B2B2B}
 </style></head><body>
 <div class="w">
-<div class="top"><div><div class="k">SPROUT TOKEN SHOP · 관리자</div><h1>새싹 토큰샵 — 모든 코너 기록</h1></div><div class="r"><span id="sum"></span><br><span id="stat" class="st"></span><br><span style="font-size:11px">v20.65</span></div></div>
-<div class="card"><h2>팀별 — 함께한 횟수 <span class="note">(1 · 2일차 · 2일차 19:20 마감 · 시상 근거)</span></h2><div class="g4" id="boards"></div>
+<div class="top"><div><div class="k">SPROUT TOKEN SHOP · 관리자</div><h1>새싹 토큰샵 — 모든 코너 기록</h1></div><div class="r"><span id="sum"></span><br><span id="stat" class="st"></span><br><span style="font-size:11px">v20.73</span></div></div>
+<div class="card"><h2>팀별 — 함께한 횟수 <span class="note">(1 · 2일차 · 2일차 19:30 마감 · 시상 근거)</span></h2><div class="g4" id="boards"></div>
 <div class="row"><button id="scr">📺 시상용 화면</button><button id="cpt">방송실용 숫자 복사</button><button id="rf">지금 새로 받기</button></div></div>
 <details class="card" id="adm"><summary>🔒 관리자만 — 아이별 기록 (누가 어디에 몇 번) <span class="note" id="cnt"></span></summary>
 <p class="note">아이들 앞 화면에는 열지 않기 · 기부 카드 중복 확인 · 시상 근거</p>
 <div class="tw"><table><thead><tr><th>번호</th><th>이름</th><th>팀</th><th>네 컷</th><th>레코드샵</th><th>기부</th><th>랜덤볼</th><th>기부 카드</th><th>3일차 기부</th></tr></thead><tbody id="tb"></tbody></table></div>
 <div class="row"><button id="csv">표 복사 (엑셀에 붙여 넣기)</button><button id="bak">기록 파일로 저장 (백업)</button></div></details>
-<details class="card" id="aw"><summary>🏆 관리자만 — 상 배정 (3일차 아침 · 한 팀에 하나씩)</summary>
+<details class="card" id="aw"><summary>🏆 관리자만 — 상 배정 (2일차 19:30 마감 뒤 · 한 팀에 하나씩)</summary>
 <p class="note">결과 상 5개를 아래 순서대로, <b>아직 상이 없는 팀 중 기록이 가장 좋은 팀</b>에게 → 남은 다섯 팀 중 교사 상 4개(찬양 울림 · 말씀 새김 · 후배 배려 · 새싹 정신) → 마지막 남은 팀이 베스트 볼륨상</p>
 <table id="awin"><thead><tr><th>팀</th><th>베스트 팀워크상<br><span class="note">데뷔 트레이닝 합산 점수(점수판 · 클수록 좋음)</span></th><th>베스트 하모니상<br><span class="note">하모니룸 이긴 횟수</span></th><th>새싹 레이블상<br><span class="note">전원 발매 순서(1 = 가장 먼저)</span></th><th>찬양 나눔 · 도니<br><span class="note">토큰샵 기록(자동)</span></th></tr></thead><tbody></tbody></table>
 <div class="row"><button id="awgo">상 배정하기</button><span class="note">입력한 숫자는 이 노트북에만 저장</span></div>
@@ -122,7 +122,7 @@ if(typeof module!=='undefined')module.exports=QR;
 
 const $=id=>document.getElementById(id);
 const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-const CUT=new Date('2027-01-25T19:20:00+09:00').getTime();
+const CUT=new Date('2027-01-25T19:30:00+09:00').getTime();
 const SHOP='https://vitna2027.github.io/shop.html';
 const BO=[ // 순서 = 시상 화면 1 · 2 · 3 · 4
  {k:'don',n:'도니의 기부',t:'도니와 함께 마음을 가장 많이 나눈 팀',u:'번 나눴어요',c:'#1E9E62'},
@@ -196,7 +196,7 @@ function draw(){const b=BO[SB],T=MAN||tally(ROWS),m=T[b.k]||{};
   const cap=Math.max(20,Math.min(30,Math.ceil(mx/unit/5)*5)),sz=Math.min(3.4,70/cap-0.5);
   $('SR').innerHTML=Array.from({length:10},(_,i)=>{const v=m[String(i+1)]||0,f=Math.ceil(v/unit);let d='';for(let k=0;k<cap;k++)d+='<span class="d'+(k<f?' on':'')+'" style="width:'+sz+'vw;height:'+sz+'vw;'+(k<f?'background:'+TC[i]:'')+'"></span>';
     return '<div class="tr"><span class="tl" style="background:'+TC[i]+'">'+(i+1)+'팀</span><span class="dots">'+d+'</span><span class="tn">'+v+'번</span></div>';}).join('');
-  $('SC').textContent=(unit>1?'동그라미 1개 = '+unit+'번 · ':'')+(MAN?'최종 집계 (2일차 19:20 마감)':'2일차 19:20까지');}
+  $('SC').textContent=(unit>1?'동그라미 1개 = '+unit+'번 · ':'')+(MAN?'최종 집계 (2일차 19:30 마감)':'2일차 19:30까지');}
 $('cpt').onclick=()=>{const v=JSON.stringify(tally(ROWS));navigator.clipboard.writeText(v).then(()=>{$('cpt').textContent='복사 ✓';setTimeout(()=>$('cpt').textContent='방송실용 숫자 복사',1800);});};
 $('scr').onclick=()=>window.open(location.href.split('?')[0].split('#')[0]+'?screen=1','ts_screen');
 
