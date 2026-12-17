@@ -1,0 +1,149 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>하모니룸 집계 · 관리자</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;background:#F6F4FB;color:#222}
+header{background:#5B3E8F;color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center}header h1{margin:0;font-size:22px}
+header .r{font-size:13px;opacity:.9}
+.wrap{padding:14px 18px;display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+.card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+h2{font-size:16px;margin:0 0 10px}
+table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #eee;padding:6px 4px;text-align:center;font-size:14px}
+th{font-size:12px;color:#555}
+.m{display:flex;gap:4px;justify-content:center}.t{border-radius:8px;padding:6px 8px;font-weight:800;min-width:44px;cursor:pointer;border:2px solid transparent}
+.t.w{border-color:#222}.t.l{opacity:.3}
+.rk td{font-size:15px}.rk .tok{font-weight:900;color:#5B3E8F}
+.chip{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+input{width:100%;padding:8px;font-size:13px;border:1px solid #ccc;border-radius:8px}
+button.b{border:0;background:#5B3E8F;color:#fff;border-radius:8px;padding:8px 12px;font-size:13px;cursor:pointer}
+.qrs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}.qrs div{text-align:center;font-size:12px}
+.note{font-size:12px;color:#666;line-height:1.6;margin-top:8px}
+#big{position:fixed;inset:0;background:#141235;color:#fff;display:none;padding:4vh 6vw}#big h1{font-size:5vh;margin:0 0 3vh}
+#big .row{display:flex;align-items:center;gap:2vw;font-size:4vh;padding:1.2vh 0;border-bottom:1px solid rgba(255,255,255,.15)}
+#big .rank{width:8vw;font-weight:900}#big .nm{flex:1}#big .tk{font-weight:900;color:#FFE37A}
+.st{font-size:13px}.ok{color:#2E8B57;font-weight:700}.bad{color:#C0392B;font-weight:700}
+</style></head><body>
+<header><h1>하모니룸 집계 · 관리자</h1><div class="r"><span id="cnt"></span> · <span id="stt" class="st"></span> · <button class="b" onclick="bigOn()">결과 큰 화면</button></div></header>
+<div class="wrap">
+<div class="card"><h2>경기 결과 (방장 폰에서 저절로 들어와요 · 칸을 누르면 관리자가 직접 고칠 수도 있어요)</h2><table id="grid"></table>
+<div class="note">대진은 대진표(14)와 같아요 · 라운드마다 방 5곳 × 2팀 · 무승부 없음 · 방장이 [되돌리기]를 누르면 빈칸이 돼요</div></div>
+<div class="card"><h2>이긴 횟수 순위 → 팀 토큰</h2><table class="rk" id="rank"></table>
+<div class="note">토큰 8 · 6 · 6 · 6 · 5 · 5 · 5 · 5 · 4 · 4개 — 이긴 횟수가 같으면 같은 순위(많은 쪽으로) · 15:20 발표 뒤 바로 지급 · 베스트 하모니상 = 이긴 횟수 기록(상 배정은 관리자 시트에서)</div></div>
+<div class="card" style="grid-column:1/3"><h2>연결 · 방장 QR</h2>
+<div style="display:flex;gap:8px"><input id="api" placeholder="토큰샵과 같은 앱스스크립트 주소 (https://script.google.com/macros/s/…/exec)"><button class="b" style="white-space:nowrap" onclick="saveApi()">저장</button></div>
+<div class="qrs" id="qrs"></div>
+<div class="note">QR은 방장 선생님 5분만 찍게 해 주세요(단톡에 올리지 않기) · 시트에는 라운드 · 방 · 이긴 팀 번호만 들어가요(아이 이름 없음) · 인터넷이 끊겨도 방장 폰에 보관했다가 연결되면 저절로 보내요</div></div>
+</div>
+<div id="big" onclick="this.style.display='none'"></div>
+<script>
+/* 작은 QR 만들기 (바이트 모드 · 오류정정 M · 1~15형) — 새싹 엔터 앨범 인쇄기용 */
+var QR=(function(){
+var EC={1:[10,1,16],2:[16,1,28],3:[26,1,44],4:[18,2,32],5:[24,2,43],6:[16,4,27],7:[18,4,31],8:[22,2,38,2,39],9:[22,3,36,2,37],10:[26,4,43,1,44],11:[30,1,50,4,51],12:[22,6,36,2,37],13:[22,8,37,1,38],14:[24,4,40,5,41],15:[24,5,41,5,42]};
+var AL={1:[],2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34],7:[6,22,38],8:[6,24,42],9:[6,26,46],10:[6,28,50],11:[6,30,54],12:[6,32,58],13:[6,34,62],14:[6,26,46,66],15:[6,26,48,70]};
+var EXP=[],LOG=[];(function(){var x=1;for(var i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=0x11D;}for(i=255;i<512;i++)EXP[i]=EXP[i-255];})();
+function mul(a,b){return a&&b?EXP[LOG[a]+LOG[b]]:0;}
+function gen(n){var g=[1];for(var i=0;i<n;i++){var r=[];for(var j=0;j<=g.length;j++)r[j]=0;for(j=0;j<g.length;j++){r[j]^=g[j];r[j+1]^=mul(g[j],EXP[i]);}g=r;}return g;}
+function rs(d,n){var g=gen(n),r=d.concat(new Array(n).fill(0));for(var i=0;i<d.length;i++){var c=r[i];if(c)for(var j=0;j<g.length;j++)r[i+j]^=mul(g[j],c);}return r.slice(d.length);}
+function utf8(s){var b=[],e=unescape(encodeURIComponent(s));for(var i=0;i<e.length;i++)b.push(e.charCodeAt(i));return b;}
+function cap(v){var e=EC[v];return e[1]*e[2]+(e[3]?e[3]*e[4]:0);}
+function bch(v,poly,bits){var m=v<<bits;var deg=function(x){var d=0;while(x>>d)d++;return d;};var pd=deg(poly);while(deg(m)>=pd)m^=poly<<(deg(m)-pd);return (v<<bits)|m;}
+function make(text,forceMask){
+  var data=utf8(text),v=1;
+  for(;v<=15;v++){var cc=v<10?8:16;if(4+cc+data.length*8<=cap(v)*8)break;}
+  if(v>15)throw new Error('너무 긴 주소');
+  var cc=v<10?8:16,bits=[];function put(x,n){for(var i=n-1;i>=0;i--)bits.push((x>>i)&1);}
+  put(4,4);put(data.length,cc);data.forEach(function(b){put(b,8);});
+  var C=cap(v)*8;for(var i=0;i<4&&bits.length<C;i++)bits.push(0);while(bits.length%8)bits.push(0);
+  var cw=[];for(i=0;i<bits.length;i+=8){var x=0;for(var j=0;j<8;j++)x=(x<<1)|bits[i+j];cw.push(x);}
+  for(var p=0;cw.length<cap(v);p++)cw.push(p%2?0x11:0xEC);
+  var e=EC[v],blocks=[],ecs=[],k=0;
+  for(var g=0;g<(e[3]?2:1);g++){var nb=e[1+g*2],nd=e[2+g*2];for(var b=0;b<nb;b++){var d=cw.slice(k,k+nd);k+=nd;blocks.push(d);ecs.push(rs(d,e[0]));}}
+  var out=[],mx=0;blocks.forEach(function(b){mx=Math.max(mx,b.length);});
+  for(i=0;i<mx;i++)blocks.forEach(function(b){if(i<b.length)out.push(b[i]);});
+  for(i=0;i<e[0];i++)ecs.forEach(function(c){out.push(c[i]);});
+  var N=17+4*v,M=[],F=[];for(i=0;i<N;i++){M.push(new Array(N).fill(0));F.push(new Array(N).fill(false));}
+  function set(r,c,val){M[r][c]=val?1:0;F[r][c]=true;}
+  function finder(r,c){for(var y=-1;y<=7;y++)for(var x=-1;x<=7;x++){var R=r+y,Cc=c+x;if(R<0||Cc<0||R>=N||Cc>=N)continue;var on=(y>=0&&y<=6&&(x===0||x===6))||(x>=0&&x<=6&&(y===0||y===6))||(y>=2&&y<=4&&x>=2&&x<=4);set(R,Cc,on);}}
+  finder(0,0);finder(0,N-7);finder(N-7,0);
+  var A=AL[v];A.forEach(function(r){A.forEach(function(c){if(F[r][c])return;for(var y=-2;y<=2;y++)for(var x=-2;x<=2;x++)set(r+y,c+x,Math.max(Math.abs(x),Math.abs(y))!==1);});});
+  for(i=8;i<N-8;i++){if(!F[6][i])set(6,i,i%2===0);if(!F[i][6])set(i,6,i%2===0);}
+  set(N-8,8,1);
+  for(i=0;i<9;i++){F[8][i]=true;F[i][8]=true;}for(i=0;i<8;i++){F[8][N-1-i]=true;F[N-1-i][8]=true;}
+  if(v>=7){for(i=0;i<6;i++)for(j=0;j<3;j++){F[i][N-11+j]=true;F[N-11+j][i]=true;}}
+  var MF=[function(r,c){return (r+c)%2===0;},function(r){return r%2===0;},function(r,c){return c%3===0;},function(r,c){return (r+c)%3===0;},
+    function(r,c){return (Math.floor(r/2)+Math.floor(c/3))%2===0;},function(r,c){return (r*c)%2+(r*c)%3===0;},function(r,c){return ((r*c)%2+(r*c)%3)%2===0;},function(r,c){return ((r+c)%2+(r*c)%3)%2===0;}];
+  var bs=[];out.forEach(function(b){for(var i=7;i>=0;i--)bs.push((b>>i)&1);});
+  var base=M.map(function(r){return r.slice();});
+  var idx=0,up=true;
+  for(var c=N-1;c>0;c-=2){if(c===6)c--;for(var t=0;t<N;t++){var r=up?N-1-t:t;for(var dc=0;dc<2;dc++){var cx=c-dc;if(F[r][cx])continue;base[r][cx]=idx<bs.length?bs[idx]:0;idx++;}}up=!up;}
+  function place(mask){
+    var G=base.map(function(r){return r.slice();});
+    for(r=0;r<N;r++)for(c=0;c<N;c++)if(dataCell[r][c]&&MF[mask](r,c))G[r][c]^=1;
+    var f=bch((0<<3)|mask,0x537,10)^0x5412;
+    for(var i=0;i<15;i++){var b=(f>>i)&1;
+      if(i<6)G[i][8]=b;else if(i<8)G[i+1][8]=b;else G[N-15+i][8]=b;
+      if(i<8)G[8][N-1-i]=b;else if(i<9)G[8][15-i]=b;else G[8][15-i-1]=b;}
+    if(v>=7){var vb=bch(v,0x1F25,12);for(i=0;i<18;i++){var bb=(vb>>i)&1;G[Math.floor(i/3)][N-11+i%3]=bb;G[N-11+i%3][Math.floor(i/3)]=bb;}}
+    return G;}
+  var dataCell=[];for(var r2=0;r2<N;r2++){dataCell.push([]);for(var c2=0;c2<N;c2++)dataCell[r2].push(!F[r2][c2]);}
+  dataCell[N-8][8]=false;
+  function score(G){var s=0,r,c,i;
+    for(r=0;r<N;r++){var run=1;for(c=1;c<N;c++){if(G[r][c]===G[r][c-1]){run++;}else{if(run>=5)s+=run-2;run=1;}}if(run>=5)s+=run-2;}
+    for(c=0;c<N;c++){run=1;for(r=1;r<N;r++){if(G[r][c]===G[r-1][c]){run++;}else{if(run>=5)s+=run-2;run=1;}}if(run>=5)s+=run-2;}
+    for(r=0;r<N-1;r++)for(c=0;c<N-1;c++){var x=G[r][c];if(x===G[r][c+1]&&x===G[r+1][c]&&x===G[r+1][c+1])s+=3;}
+    var P1=[1,0,1,1,1,0,1,0,0,0,0],P2=[0,0,0,0,1,0,1,1,1,0,1];
+    for(r=0;r<N;r++)for(c=0;c<=N-11;c++){var a=true,b=true,a2=true,b2=true;for(i=0;i<11;i++){if(G[r][c+i]!==P1[i])a=false;if(G[r][c+i]!==P2[i])b=false;if(G[c+i][r]!==P1[i])a2=false;if(G[c+i][r]!==P2[i])b2=false;}if(a)s+=40;if(b)s+=40;if(a2)s+=40;if(b2)s+=40;}
+    var dk=0;for(r=0;r<N;r++)for(c=0;c<N;c++)dk+=G[r][c];s+=Math.floor(Math.abs(dk*20-N*N*10)/(N*N))*10;return s;}
+  var best=null,bs2=1e9;
+  for(var m=0;m<8;m++){if(forceMask!=null&&m!==forceMask)continue;var G=place(m),sc=score(G);if(sc<bs2){bs2=sc;best=G;}}
+  return best;}
+function svg(text,px){var G=make(text),N=G.length,q=4,p='';
+  for(var r=0;r<N;r++)for(var c=0;c<N;c++)if(G[r][c])p+='M'+(c+q)+' '+(r+q)+'h1v1h-1z';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(N+2*q)+' '+(N+2*q)+'" shape-rendering="crispEdges"'+(px?' width="'+px+'" height="'+px+'"':'')+'><rect width="100%" height="100%" fill="#fff"/><path d="'+p+'" fill="#000"/></svg>';}
+return {make:make,svg:svg};
+})();
+const $=id=>document.getElementById(id);
+const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const ROOMURL='https://vitna2027.github.io/room.html';
+const RN=['','표현의 방','호흡의 방','성량의 방','음정의 방','하모니의 방'];
+const TIME=['','13:40','14:00','14:20','14:40','15:00'];
+const TC=['','#FF8A8A','#FFB86B','#FFD86B','#9FE0A8','#7FD6C8','#8CC4FF','#9DA8FF','#C49BFF','#FF9FD0','#FFC3A0'];
+const TOK=[8,6,6,6,5,5,5,5,4,4];
+function pair(r,m){for(let i=1;i<=5;i++){if(((2*i+r-2)%5)+1===m)return [i,((i+r-2)%5)+6];}return null;}
+let API=LS.g('hra_api')||LS.g('ts_api')||'';let RES={};
+$('api').value=API;
+/* QR 카드 이미지로 저장 — 관리자 폰에 옮겨 보여 주기용 */
+function qrCard(svg,title,sub,note,fname,accent){
+  return new Promise(res=>{const W=720,H=960,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle=accent||'#5B3FA0';x.fillRect(0,0,W,150);
+  x.fillStyle='#fff';x.textAlign='center';x.font='bold 50px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';x.fillText(title,W/2,90);
+  x.font='28px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';x.fillText('새싹 엔터 · VOLUME UP! ON STAGE!',W/2,132);
+  x.fillStyle='#222';x.font='bold 40px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';x.fillText(sub,W/2,215);
+  const im=new Image();im.onload=()=>{x.drawImage(im,110,250,500,500);
+    x.fillStyle='#555';x.font='26px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+    (note||[]).forEach((t,i)=>x.fillText(t,W/2,810+i*40));
+    c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();res();},400);},'image/png');};
+  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});
+}
+
+function saveApi(){API=$('api').value.trim();LS.s('hra_api',API);LS.s('ts_api',API);qrs();pull();}
+function qrs(){if(!API){$('qrs').innerHTML='<div style="grid-column:1/6">주소를 저장하면 방 5개 QR이 나와요</div>';return;}
+  $('qrs').innerHTML=[1,2,3,4,5].map(m=>{const u=ROOMURL+'#api='+encodeURIComponent(API)+'&room='+m;return `<div>${QR.svg(u,150)}<br><b>${m}번 방</b> · ${RN[m]}<br><button class="b" style="margin-top:4px;font-size:12px;padding:3px 8px" onclick="roomCard(${m})">📱 저장</button></div>`}).join('')+'<div style="grid-column:1/6;text-align:center;margin-top:6px"><button class="b" onclick="allCards()">📱 방 QR 카드 5장 모두 이미지로 저장</button></div>';}
+function roomCard(m){const u=ROOMURL+'#api='+encodeURIComponent(API)+'&room='+m;return qrCard(QR.svg(u,600),'하모니룸 '+m+'번 방',RN[m]+' · 방장 입력 QR',['방장 선생님 폰 카메라로 한 번 찍기','경기가 끝나면 이긴 팀만 누르면 끝','단톡 · 다른 사람에게 보내지 않기 (관리자 폰에만)'],'하모니룸_'+m+'번방_QR.png','#5B3FA0');}
+async function allCards(){for(const m of [1,2,3,4,5]) await roomCard(m);}
+async function call(p){const u=API+(API.includes('?')?'&':'?')+new URLSearchParams(p).toString();const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json();}
+async function pull(){if(!API){draw();return;}try{const j=await call({a:'hrall'});RES={};(j.rows||[]).forEach(x=>{RES[x[0]+'-'+x[1]]=x[2];});
+  $('stt').innerHTML='<span class="ok">연결됨 '+new Date().toTimeString().slice(0,8)+'</span>';}catch(e){$('stt').innerHTML='<span class="bad">연결 안 됨 — 다시 시도 중</span>';}draw();}
+async function setW(r,m,w){const k=r+'-'+m;const cur=RES[k]||0;const nw=cur===w?0:w;RES[k]=nw;draw();try{await call({a:'hr',r:r,m:m,w:nw,d:'관리자'});}catch(e){} pull();}
+function tally(){const W={};for(let t=1;t<=10;t++)W[t]=0;let n=0;for(let r=1;r<=5;r++)for(let m=1;m<=5;m++){const w=RES[r+'-'+m];if(w){W[w]++;n++;}}
+  const order=Object.keys(W).map(Number).sort((a,b)=>W[b]-W[a]||a-b);const out=[];let pos=0;
+  order.forEach((t,i)=>{if(i>0&&W[t]!==W[order[i-1]])pos=i;out.push({t:t,w:W[t],rank:pos+1,tok:TOK[pos]});});return {out:out,n:n};}
+function draw(){let h='<tr><th></th>'+[1,2,3,4,5].map(m=>`<th>${m}번 방<br>${RN[m]}</th>`).join('')+'</tr>';
+  for(let r=1;r<=5;r++){h+=`<tr><th>R${r}<br>${TIME[r]}</th>`;for(let m=1;m<=5;m++){const [a,b]=pair(r,m);const w=RES[r+'-'+m]||0;
+    const c=t=>`<span class="t ${w?(w===t?'w':'l'):''}" style="background:${TC[t]}" onclick="setW(${r},${m},${t})">${t}팀</span>`;h+=`<td><div class="m">${c(a)}${c(b)}</div></td>`;}h+='</tr>';}
+  $('grid').innerHTML=h;const T=tally();$('cnt').textContent=`25경기 중 ${T.n}경기 입력`;
+  $('rank').innerHTML='<tr><th>순위</th><th>팀</th><th>이긴 횟수</th><th>팀 토큰</th></tr>'+T.out.map(x=>`<tr><td>${x.rank}</td><td style="text-align:left"><span class="chip" style="background:${TC[x.t]}"></span>${x.t}팀 ${x.t<=5?'(남)':'(여)'}</td><td>${x.w}</td><td class="tok">${x.tok}개</td></tr>`).join('');}
+function bigOn(){const T=tally();$('big').innerHTML='<h1>하모니룸 결과 · 팀 토큰</h1>'+T.out.map(x=>`<div class="row"><span class="rank">${x.rank}위</span><span class="nm"><span class="chip" style="background:${TC[x.t]};width:3vh;height:3vh"></span>${x.t}팀</span><span>${x.w}승</span><span class="tk">토큰 ${x.tok}개</span></div>`).join('')+'<div style="margin-top:3vh;font-size:2vh;opacity:.6">화면을 누르면 닫혀요</div>';$('big').style.display='block';}
+qrs();draw();pull();setInterval(pull,5000);
+</script>
+<div style="text-align:right;font-size:11px;color:#999;padding:0 18px 10px">새싹 엔터 · 하모니룸 집계 · v20.65</div>
+</body></html>

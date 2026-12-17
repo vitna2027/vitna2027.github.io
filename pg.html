@@ -1,0 +1,74 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>데뷔 트레이닝 점수판</title>
+<style>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;background:#F6F4EE;color:#10204F}
+.w{max-width:1200px;margin:0 auto;padding:18px 22px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #10204F;padding-bottom:8px}
+.top h1{margin:0;font-size:26px;font-weight:900}.top .k{font-size:12px;letter-spacing:.16em;color:#1767D6;font-weight:800}.top .r{font-size:13px;color:#5A6684;text-align:right}
+.card{background:#fff;border:1.5px solid #10204F;border-radius:14px;padding:14px 16px;margin-top:14px}
+h2{font-size:17px;margin:0 0 8px}.note{font-size:13px;color:#5A6684;line-height:1.6}
+.g4{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bd h3{margin:0 0 6px;font-size:16px}.bd .b{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:14px}.bd .b span:first-child{width:46px;font-weight:800}
+.bd .bar{height:14px;border-radius:7px;min-width:2px}.bd .v{font-weight:800}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}.row button{font-size:14px;border:1.5px solid #10204F;background:#fff;border-radius:9px;padding:7px 12px;cursor:pointer;font-weight:700}
+input[type=text],textarea{width:100%;font-size:14px;border:1.5px solid #10204F;border-radius:10px;padding:8px;font-family:inherit}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:5px 6px;border-bottom:1px solid #E3E7EE;text-align:left}th{border-bottom:2px solid #10204F;font-size:13px}
+.tw{max-height:360px;overflow:auto}details summary{cursor:pointer;font-weight:800;font-size:15px}
+#qrbox svg{width:220px;height:220px;border:1px solid #ccc;border-radius:8px}
+.st{font-size:13px}.ok{color:#1E9E62;font-weight:800}.bad{color:#E8452A;font-weight:800}
+#BIG{position:fixed;inset:0;background:#FFFDF6;display:none;flex-direction:column;padding:4vh 6vw;color:#2B2B2B}
+#BIG.on{display:flex}#BIG h1{font-size:5vh;margin:0 0 2vh;white-space:nowrap}#BR{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:1.4vh 4vw;align-content:start}
+#BR div{display:flex;align-items:center;gap:2vw;font-size:4vh;font-weight:900;border-bottom:.3vh dashed #ccc;padding:.8vh 0}#BR span.r{width:9vw;color:#E0307E}#BR span.p{margin-left:auto;color:#555;font-weight:700;font-size:3vh}
+#BIG .x{font-size:2vh;color:#888}
+select{font-size:16px;min-width:46px;height:36px;border:1.5px solid #10204F;border-radius:8px;background:#fff;text-align:center}select.on{background:#FFF2B8;font-weight:800}tr.gs td{border-top:2px solid #10204F}
+</style></head><body>
+<div class="w">
+<div class="top"><div><div class="k">VOLUME UP! ON STAGE! · 1일차 13:00 체육관</div><h1>데뷔 트레이닝 점수판</h1></div><div class="r">판이 끝날 때마다 순위 선택 → 합계 · 저녁 식사 순서가 바로 나와요<br><span style="font-size:11px">v20.65</span></div></div>
+<details class="card" id="pgc" open><summary>🏁 데뷔 트레이닝 점수 입력판 (1일차 13:00–14:45 · 체육관)</summary>
+<p class="note">판이 끝날 때마다 <b>순위</b>만 골라 넣으면 점수 · 합계 · 순위가 바로 계산돼요. <b>콜라보</b>(남녀 혼성 1·6 · 2·7 · 3·8 · 4·9 · 5·10팀) 3게임 × 5판 — 판마다 1~5위 = 5~1점(짝 두 팀 같은 점수) · <b>팀 트레이닝</b> 서바이벌 아일랜드 · 원팀 링 2판씩 + TOWER UP 단판 — 판마다 1~10위 = 10~1점 · 같은 순위는 같은 숫자로 · 동점이면 TOWER UP 순위가 높은 팀이 앞 · 이 기기에만 저장</p>
+<div class="tw" style="max-height:none"><table id="pgA"></table></div>
+<div class="tw" style="max-height:none;margin-top:10px"><table id="pgB"></table></div>
+<div class="tw" style="max-height:none;margin-top:10px"><table id="pgR"></table></div>
+<div class="row"><button id="pgcp">순위 복사 (사회자 · 단톡용)</button><button id="pgclr">모두 지우기</button><span class="note" id="pgmsg"></span></div></details>
+<div class="row"><button id="big">📺 순위 크게 보기 (1~3위 · 식사 순서 발표)</button><span class="note">합계 = 베스트 팀워크상 근거 — 같은 기기 · 같은 브라우저면 토큰샵 관리자 화면 🏆 상 배정 칸에 저절로 들어가요(안 들어가면 합계를 그 칸에 직접)</span></div>
+</div>
+<div id="BIG"><h1>데뷔 트<script>
+const $=id=>document.getElementById(id);
+const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let TOP3=false;
+function bigDraw(S,ord){const L=TOP3?ord.filter(t=>S[t].rk<=3):ord;$('BR').innerHTML=L.map(t=>'<div><span class="r">'+S[t].rk+'위</span><span>'+t+'팀</span><span class="p">'+S[t].sum+'점</span></div>').join('');}
+/* 판별 순위 저장: c[게임][판][짝] · t[게임][판][팀] · w[팀]=TOWER UP 순위 */
+const PGK='ts_pg2';let PG={c:{},t:{},w:{}};try{PG=Object.assign(PG,JSON.parse(LS.g(PGK)||'{}'))}catch(e){}
+const PCG=['① 퐁 바운스 컵','② 밴드 스택 컵','③ 버블 링'],PTG=['④ 서바이벌 아일랜드','⑤ 원팀 링'];
+const NC=5,NT=2,PAIR=[[1,6],[2,7],[3,8],[4,9],[5,10]];
+const gt=(o,a,b)=>((o[a]||{})[b]);
+const sel=(k,g,r,x,max,v)=>'<select data-k="'+k+'" data-g="'+g+'" data-r="'+r+'" data-x="'+x+'" class="'+(v?'on':'')+'"><option value="">–</option>'+Array.from({length:max},(_,i)=>'<option'+(+v===i+1?' selected':'')+'>'+(i+1)+'</option>').join('')+'</select>';
+function pgCalc(){const S={};for(let t=1;t<=10;t++)S[t]={c:[0,0,0],t:[0,0,0],sum:0};
+  PCG.forEach((_,g)=>{for(let r=1;r<=NC;r++)PAIR.forEach((pr,i)=>{const v=+gt(PG.c[g]||{},r,i);if(v>=1&&v<=5)pr.forEach(t=>S[t].c[g]+=6-v);});});
+  PTG.forEach((_,g)=>{for(let r=1;r<=NT;r++)for(let t=1;t<=10;t++){const v=+gt(PG.t[g]||{},r,t);if(v>=1&&v<=10)S[t].t[g]+=11-v;}});
+  for(let t=1;t<=10;t++){const v=+(PG.w[t]||0);if(v>=1&&v<=10)S[t].t[2]=11-v;S[t].sum=S[t].c.reduce((a,b)=>a+b,0)+S[t].t.reduce((a,b)=>a+b,0);}
+  const W=t=>{const v=+(PG.w[t]||0);return v?11-v:0;};const ord=Object.keys(S).map(Number).sort((a,b)=>S[b].sum-S[a].sum||W(b)-W(a)||a-b);
+  ord.forEach((t,i)=>{const p=ord[i-1];S[t].rk=(i&&S[p].sum===S[t].sum&&W(p)===W(t))?S[p].rk:i+1;});return {S,ord};}
+function pgDraw(){
+  $('pgA').innerHTML='<tr><th>콜라보 트레이닝 · 남녀 혼성<br><span class="note">판마다 순위 1~5</span></th>'+PAIR.map(p=>'<th>'+p[0]+'팀 + '+p[1]+'팀<br><span class="note">남 · 여</span></th>').join('')+'</tr>'
+   +PCG.map((n,g)=>Array.from({length:NC},(_,r)=>'<tr'+(r===0?' class="gs"':'')+'><td>'+(r===0?'<b>'+n+'</b> ':'')+'<span class="note">'+(r+1)+'판</span></td>'+PAIR.map((_,i)=>'<td>'+sel('c',g,r+1,i,5,gt(PG.c[g]||{},r+1,i))+'</td>').join('')+'</tr>').join('')).join('');
+  $('pgB').innerHTML='<tr><th>팀 트레이닝<br><span class="note">판마다 순위 1~10</span></th>'+Array.from({length:10},(_,i)=>'<th>'+(i+1)+'팀<br><span class="note">'+(i<5?'남':'여')+'</span></th>').join('')+'</tr>'
+   +PTG.map((n,g)=>Array.from({length:NT},(_,r)=>'<tr'+(r===0?' class="gs"':'')+'><td>'+(r===0?'<b>'+n+'</b> ':'')+'<span class="note">'+(r+1)+'판</span></td>'+Array.from({length:10},(_,i)=>'<td>'+sel('t',g,r+1,i+1,10,gt(PG.t[g]||{},r+1,i+1))+'</td>').join('')+'</tr>').join('')).join('')
+   +'<tr class="gs"><td><b>⑥ TOWER UP!</b> <span class="note">단판</span></td>'+Array.from({length:10},(_,i)=>'<td>'+sel('w',0,0,i+1,10,PG.w[i+1])+'</td>').join('')+'</tr>';
+  pgSum();}
+function pgSum(){const {S,ord}=pgCalc();
+  $('pgR').innerHTML='<tr><th>순위 = 저녁 식사 순서</th><th>팀</th><th>콜라보 ①②③</th><th>팀 트레이닝 ④⑤⑥</th><th>합계</th></tr>'+ord.map(t=>{const x=S[t];return '<tr><td><b>'+x.rk+'위</b></td><td><b>'+t+'팀</b></td><td>'+x.c.join(' · ')+'</td><td>'+x.t.join(' · ')+'</td><td><b>'+x.sum+'점</b></td></tr>';}).join('');
+  try{const A=JSON.parse(LS.g('ts_aw')||'{}');for(let t=1;t<=10;t++){if(S[t].sum){(A[t]=A[t]||{}).pg=S[t].sum;}}LS.s('ts_aw',JSON.stringify(A));}catch(e){}
+  bigDraw(S,ord);}
+$('pgc').addEventListener('change',e=>{const x=e.target;if(!x.dataset.k)return;const k=x.dataset.k,g=x.dataset.g,r=x.dataset.r,i=x.dataset.x,v=x.value===''?'':Number(x.value);
+  if(k==='w'){PG.w[i]=v;}else{const G=(PG[k][g]=PG[k][g]||{});(G[r]=G[r]||{})[i]=v;}x.className=v?'on':'';LS.s(PGK,JSON.stringify(PG));pgSum();});
+$('pgcp').onclick=()=>{const {S,ord}=pgCalc();const t='데뷔 트레이닝 순위 (= 저녁 식사 순서)\n'+ord.map(n=>S[n].rk+'위 '+n+'팀 · '+S[n].sum+'점').join('\n');navigator.clipboard.writeText(t).then(()=>{$('pgmsg').textContent='복사했어요 ✓';setTimeout(()=>$('pgmsg').textContent='',1500);});};
+$('pgclr').onclick=()=>{if(!confirm('데뷔 트레이닝 점수를 모두 지울까요?'))return;PG={c:{},t:{},w:{}};LS.s(PGK,JSON.stringify(PG));pgDraw();};
+$('big').onclick=()=>{$('BIG').classList.add('on');pgSum();};
+$('BIG').onclick=()=>$('BIG').classList.remove('on');
+addEventListener('keydown',e=>{if(e.key==='3'){TOP3=true;pgSum();}if(e.key==='a'||e.key==='A'){TOP3=false;pgSum();}if(e.key==='Escape')$('BIG').classList.remove('on');});
+pgDraw();
+</script>|e.key==='A'){TOP3=false;pgSum();}if(e.key==='Escape')$('BIG').classList.remove('on');});
+pgDraw();
+</script></body></html>
