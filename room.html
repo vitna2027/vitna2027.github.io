@@ -1,0 +1,58 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>하모니룸 · 방장 입력</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Noto Sans KR','Apple SD Gothic Neo',sans-serif;background:#F5F3FF;color:#222;-webkit-tap-highlight-color:transparent}
+header{background:#5B3E8F;color:#fff;padding:14px 16px 12px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;font-size:13px;opacity:.85}
+.wrap{padding:12px 12px 90px;max-width:560px;margin:0 auto}
+.rd{background:#fff;border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.rd.done{outline:3px solid #2E8B57}
+.rh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:800}.rh small{font-weight:500;color:#666}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.vs b{font-size:13px;color:#999;text-align:center}
+.tm{border:3px solid transparent;border-radius:12px;padding:16px 6px;font-size:24px;font-weight:900;color:#222;cursor:pointer;text-align:center}
+.tm small{display:block;font-size:12px;font-weight:600;opacity:.75;margin-top:2px}
+.tm.win{border-color:#222;box-shadow:0 0 0 3px #fff inset}.tm.win:after{content:' 승';font-size:16px}
+.tm.lose{opacity:.35}
+.st{font-size:12px;margin-top:8px;color:#666;display:flex;justify-content:space-between}.st button{border:0;background:#eee;border-radius:8px;padding:4px 10px;font-size:12px}
+.ok{color:#2E8B57;font-weight:800}.wait{color:#C0392B;font-weight:800}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#222;color:#fff;font-size:13px;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+#setup{padding:24px 16px}#setup h2{font-size:20px}.rooms{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}.rooms button{padding:14px 0;font-size:18px;font-weight:800;border-radius:10px;border:2px solid #5B3E8F;background:#fff;color:#5B3E8F}
+</style></head><body>
+<div id="setup" hidden><h2>하모니룸 방장 입력</h2><p>관리자 선생님이 보여 주는 <b>우리 방 QR</b>을 이 폰 카메라로 찍어 주세요. 한 번 찍으면 이 폰에 저장돼요.</p><p id="room-pick" hidden>방 번호를 골라 주세요</p><div class="rooms" id="rooms" hidden></div></div>
+<div id="main" hidden><header><h1 id="ttl"></h1><p id="sub"></p></header><div class="wrap" id="list"></div></div>
+<div id="bar">이긴 팀을 누르면 관리자에게 바로 가요 · 잘못 눌렀으면 다른 팀을 누르면 바뀌어요</div>
+<script>
+const $=id=>document.getElementById(id);
+const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+// 주소는 관리자 QR의 # 뒤에 담겨 와요(#api=…&room=3) — 이 폰에만 저장
+const H=new URLSearchParams(location.hash.slice(1));
+if(H.get('api')){LS.s('hr_api',H.get('api'));if(H.get('room'))LS.s('hr_room',H.get('room'));history.replaceState(null,'',location.pathname);}
+const API=LS.g('hr_api')||'';let ROOM=parseInt(LS.g('hr_room')||'0',10);
+let DEV=LS.g('hr_dev')||'';if(!DEV){DEV='방장'+Math.floor(Math.random()*900+100);LS.s('hr_dev',DEV);}
+const RN=['','표현의 방','호흡의 방','성량의 방','음정의 방','하모니의 방'];
+const HALL=['','씨앗홀','줄기홀','자람홀','영상예배실','조이홀'];
+const TIME=['','13:40','14:00','14:20','14:40','15:00'];
+const TC=['','#FF8A8A','#FFB86B','#FFD86B','#9FE0A8','#7FD6C8','#8CC4FF','#9DA8FF','#C49BFF','#FF9FD0','#FFC3A0'];
+function pair(r,m){for(let i=1;i<=5;i++){if(((2*i+r-2)%5)+1===m)return [i,((i+r-2)%5)+6];}return null;}
+let RES={};try{RES=JSON.parse(LS.g('hr_res')||'{}')}catch(e){}
+function q(){try{return JSON.parse(LS.g('hr_q')||'[]')}catch(e){return []}}
+function setq(a){LS.s('hr_q',JSON.stringify(a));render();}
+async function call(p){const u=API+(API.includes('?')?'&':'?')+new URLSearchParams(p).toString();const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json();}
+let busy=false;
+async function flush(){if(busy)return;busy=true;let a=q();
+  while(a.length){const it=a[0];try{const j=await call({a:'hr',r:it.r,m:it.m,w:it.w,d:DEV});if(!j.ok&&j.err==='bad'){a.shift();}else if(!j.ok){break;}else{a.shift();}}catch(e){break;}LS.s('hr_q',JSON.stringify(a));}
+  busy=false;render();}
+function pick(r,w){RES[r]=w;LS.s('hr_res',JSON.stringify(RES));const a=q().filter(x=>!(x.r===r));a.push({r:r,m:ROOM,w:w});setq(a);flush();}
+function render(){const pend=q();let h='';
+  for(let r=1;r<=5;r++){const [a,b]=pair(r,ROOM);const w=RES[r]||0;const pd=pend.some(x=>x.r===r);
+    const btn=t=>`<div class="tm ${w?(w===t?'win':'lose'):''}" style="background:${TC[t]}" onclick="pick(${r},${t})">${t}팀<small>${t<=5?'남':'여'}</small></div>`;
+    h+=`<div class="rd ${w&&!pd?'done':''}"><div class="rh"><span>${r}라운드</span><small>${TIME[r]}</small></div><div class="vs">${btn(a)}<b>vs</b>${btn(b)}</div>`+
+       `<div class="st"><span>${w?(pd?'<span class="wait">보내는 중… (인터넷 연결되면 저절로)</span>':'<span class="ok">✓ 관리자에게 보냄</span>'):'경기가 끝나면 이긴 팀을 눌러요'}</span>${w?`<button onclick="pick(${r},0)">되돌리기</button>`:''}</div></div>`;}
+  $('list').innerHTML=h;}
+function start(){$('ttl').textContent=`하모니룸 · ${ROOM}번 방`;$('sub').textContent=`${RN[ROOM]} · ${HALL[ROOM]} · ${DEV}`;$('main').hidden=false;render();flush();setInterval(flush,10000);}
+if(!API){$('setup').hidden=false;}
+else if(!(ROOM>=1&&ROOM<=5)){$('setup').hidden=false;$('room-pick').hidden=false;$('rooms').hidden=false;
+  $('rooms').innerHTML=[1,2,3,4,5].map(n=>`<button onclick="LS.s('hr_room','${n}');ROOM=${n};$('setup').hidden=true;start()">${n}</button>`).join('');}
+else start();
+window.addEventListener('online',flush);
+</script></body></html>
