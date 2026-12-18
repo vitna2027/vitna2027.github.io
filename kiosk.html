@@ -144,7 +144,7 @@ btnPrint=document.getElementById('btnPrint'),
 c=document.getElementById('c'),x=c.getContext('2d');
 let shots=[],sel=[],mode='idle',theme=0,mirror=true,stream=null,dirHandle=null,printing=false,copies=1,copiesLeft=0;
 
-// v20.73 카메라: 노트북(윈도우·맥) / 휴대폰(갤럭시 휴대폰과 연결·아이폰 연속성) 둘 다
+// v20.91 카메라: 노트북(윈도우·맥) / 휴대폰(갤럭시 휴대폰과 연결·아이폰 연속성) 둘 다
 const PHONE=/camo|iphone|continuity|연속성|virtual|link to windows|phone link|휴대폰|연결된|galaxy s|galaxy z|droid|iriun|epoccam/i;
 const LAPTOP=/integrated|built|internal|내장|hd camera|hd webcam|facetime|webcam|user facing|front|realtek|usb video|uvc/i;
 const CAMERR={NotAllowedError:'카메라 권한이 막혀 있어요. 주소창 왼쪽 아이콘 → 카메라 "허용" 후 새로고침. 윈도우는 설정 → 개인 정보 → 카메라 → "카메라 액세스"와 "데스크톱 앱이 카메라에 액세스" 켜기.',
@@ -255,7 +255,7 @@ function toggle(i,d){
   updatePick();
 }
 function buildCopies(){const b=document.getElementById('copies');b.innerHTML='';const mx=tokOn?Math.min(5,tokens):5;if(tokOn&&copies>Math.max(1,mx))copies=Math.max(1,mx);for(let n=1;n<=5;n++){const o=document.createElement('button');o.textContent=n;const off=tokOn&&n>tokens;o.className=(n===copies&&!off?'on':'')+(off?' off':'');o.onclick=()=>{if(off){say('토큰이 '+tokens+'개라 '+n+'장은 안 돼요');return;}copies=n;buildCopies();};b.appendChild(o);}}
-// v20.73 토큰 — 토큰 1개 = 1장 · 무선 키패드(+/−) · 투입구(F9/F10) · 선생님 버튼
+// v20.91 토큰 — 토큰 1개 = 1장 · 무선 키패드(+/−) · 투입구(F9/F10) · 선생님 버튼
 let tokOn=true,tokens=0,lastAct=Date.now();
 try{const a=localStorage.getItem('boothTokOn');if(a!==null)tokOn=a==='1';tokens=Math.max(0,parseInt(localStorage.getItem('boothTokens')||'0')||0);}catch(e){}
 function tokSave(){try{localStorage.setItem('boothTokOn',tokOn?'1':'0');localStorage.setItem('boothTokens',String(tokens));}catch(e){}}
@@ -430,7 +430,7 @@ async function buildThumbs(){
 }
 buildThumbs();
 // v9.3 팀 번호 (선택): 고르면 파일 이름에 붙고, 안 고르면 예전처럼 날짜만
-let teamNo='';   // v20.73: 팀 이름 · 팀 번호 입력 없앰 — 사진 아래는 늘 '새싹 엔터 · 2027 겨울수련회'
+let teamNo='';   // v20.91: 팀 이름 · 팀 번호 입력 없앰 — 사진 아래는 늘 '새싹 엔터 · 2027 겨울수련회'
 function buildTno(){const b=document.getElementById('tno');b.innerHTML='<span>팀 번호 (선택)</span>';
  ['없음','1','2','3','4','5','6','7','8','9','10','자유'].forEach(k=>{const val=k==='없음'?'':k;
   const o=document.createElement('button');o.textContent=k;o.className=val===teamNo?'on':'';

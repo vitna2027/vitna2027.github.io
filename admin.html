@@ -27,7 +27,7 @@ body.scr .w{display:none}#S{position:fixed;inset:0;background:#FFFDF6;color:#2B2
 .sf{display:flex;justify-content:space-between;font-size:1.9vh;color:#888;margin-top:1.4vh}.tabs span{white-space:nowrap;margin-right:.6vw;padding:.3vh .8vw;border-radius:1vh;border:.2vh solid #ccc}.tabs span.on{background:#2B2B2B;color:#fff;border-color:#2B2B2B}
 </style></head><body>
 <div class="w">
-<div class="top"><div><div class="k">SPROUT TOKEN SHOP · 관리자</div><h1>새싹 토큰샵 — 모든 코너 기록</h1></div><div class="r"><span id="sum"></span><br><span id="stat" class="st"></span><br><span style="font-size:11px">v20.73</span></div></div>
+<div class="top"><div><div class="k">SPROUT TOKEN SHOP · 관리자</div><h1>새싹 토큰샵 — 모든 코너 기록</h1></div><div class="r"><span id="sum"></span><br><span id="stat" class="st"></span><br><span style="font-size:11px">v20.91</span></div></div>
 <div class="card"><h2>팀별 — 함께한 횟수 <span class="note">(1 · 2일차 · 2일차 19:30 마감 · 시상 근거)</span></h2><div class="g4" id="boards"></div>
 <div class="row"><button id="scr">📺 시상용 화면</button><button id="cpt">방송실용 숫자 복사</button><button id="rf">지금 새로 받기</button></div></div>
 <details class="card" id="adm"><summary>🔒 관리자만 — 아이별 기록 (누가 어디에 몇 번) <span class="note" id="cnt"></span></summary>
@@ -36,9 +36,9 @@ body.scr .w{display:none}#S{position:fixed;inset:0;background:#FFFDF6;color:#2B2
 <div class="row"><button id="csv">표 복사 (엑셀에 붙여 넣기)</button><button id="bak">기록 파일로 저장 (백업)</button></div></details>
 <details class="card" id="aw"><summary>🏆 관리자만 — 상 배정 (2일차 19:30 마감 뒤 · 한 팀에 하나씩)</summary>
 <p class="note">결과 상 5개를 아래 순서대로, <b>아직 상이 없는 팀 중 기록이 가장 좋은 팀</b>에게 → 남은 다섯 팀 중 교사 상 4개(찬양 울림 · 말씀 새김 · 후배 배려 · 새싹 정신) → 마지막 남은 팀이 베스트 볼륨상</p>
-<table id="awin"><thead><tr><th>팀</th><th>베스트 팀워크상<br><span class="note">데뷔 트레이닝 합산 점수(점수판 · 클수록 좋음)</span></th><th>베스트 하모니상<br><span class="note">하모니룸 이긴 횟수</span></th><th>새싹 레이블상<br><span class="note">전원 발매 순서(1 = 가장 먼저)</span></th><th>찬양 나눔 · 도니<br><span class="note">토큰샵 기록(자동)</span></th></tr></thead><tbody></tbody></table>
-<div class="row"><button id="awgo">상 배정하기</button><span class="note">입력한 숫자는 이 노트북에만 저장</span></div>
-<div id="awres" style="margin-top:10px;font-size:15px;line-height:1.7"></div></details>
+<table id="awin"><thead><tr><th>팀</th><th>베스트 팀워크상<br><span class="note">데뷔 트레이닝 합산(점수판 · 자동)</span></th><th>베스트 하모니상<br><span class="note">하모니룸 이긴 횟수(자동)</span></th><th>새싹 레이블상<br><span class="note">전원 발매 순서(자동 · 1 = 가장 먼저)</span></th><th>찬양 나눔 · 도니<br><span class="note">토큰샵 기록(자동)</span></th></tr></thead><tbody></tbody></table>
+<div class="row"><button id="awauto">자동 집계 새로 받기</button><button id="awgo">상 배정하기</button><span class="note" id="awst">숫자는 모두 자동으로 채워져요 · 받기에 실패했을 때만 칸에 직접</span></div>
+<div id="awres" style="margin-top:10px;font-size:15px;line-height:1.7"></div><div id="awt" style="margin-top:10px"></div></details>
 <details class="card" id="set"><summary>⚙ 처음 한 번 — 연결 · 명단 · 선생님 QR</summary>
 <p class="note"><b>① 연결 주소</b> — 구글 시트의 Apps Script를 배포하고 받은 웹 앱 주소(https://script.google.com/macros/s/…/exec)를 붙여 넣기 · 만드는 법은 「토큰샵_입력_설정안내.txt」</p>
 <input type="text" id="api" placeholder="https://script.google.com/macros/s/…/exec"><div class="row"><button id="test">연결 확인</button><span id="tres" class="st"></span></div>
@@ -50,7 +50,7 @@ body.scr .w{display:none}#S{position:fixed;inset:0;background:#FFFDF6;color:#2B2
 <div id="qrbox" style="margin-top:8px"></div>
 </details>
 </div>
-<div id="S" hidden><div class="sw"><div class="sh"><div><div class="sk">새싹 토큰샵 · 함께한 시간</div><div class="stt" id="Stt"></div><div class="ss"><span id="Sss"></span> · <span id="SC"></span></div></div></div><div id="SR"></div><div class="sf"><span class="tabs" id="Stab"></span><span>1 · 2 · 3 · 4 키로 바꾸기 · 화면 클릭 = 숫자 붙여 넣기 · VOLUME UP! ON STAGE!</span></div></div></div>
+<div id="S" hidden><div class="sw"><div class="sh"><div><div class="sk">새싹 토큰샵 · 함께한 시간</div><div class="stt" id="Stt"></div><div class="ss"><span id="Sss"></span> · <span id="SC"></span></div></div></div><div id="SR"></div><div class="sf"><span class="tabs" id="Stab"></span><span>1 · 2 · 3 키로 바꾸기 (도니의 기부는 숫자 없이) · 화면 클릭 = 숫자 붙여 넣기 · VOLUME UP! ON STAGE!</span></div></div></div>
 <script>
 /* 작은 QR 만들기 (바이트 모드 · 오류정정 M · 1~15형) — 새싹 엔터 앨범 인쇄기용 */
 var QR=(function(){
@@ -125,10 +125,10 @@ const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v
 const CUT=new Date('2027-01-25T19:30:00+09:00').getTime();
 const SHOP='https://vitna2027.github.io/shop.html';
 const BO=[ // 순서 = 시상 화면 1 · 2 · 3 · 4
- {k:'don',n:'도니의 기부',t:'도니와 함께 마음을 가장 많이 나눈 팀',u:'번 나눴어요',c:'#1E9E62'},
- {k:'rec',n:'레코드샵',t:'친구의 찬양을 가장 많이 들어 준 팀',u:'번 들어 줬어요',c:'#1767D6'},
- {k:'rb',n:'볼륨업 랜덤볼',t:'깜짝 선물 캡슐을 가장 많이 연 팀',u:'번 열었어요',c:'#6A4CFF'},
- {k:'cut',n:'볼륨업 네 컷',t:'친구와 우정을 가장 많이 남긴 팀',u:'번 남겼어요',c:'#E0307E'}];
+ {k:'don',n:'도니의 기부',t:'도니와 함께 기쁘게 마음을 나눈 시간',u:'번 나눴어요',c:'#1E9E62'},
+ {k:'rec',n:'레코드샵',t:'친구의 찬양을 마음 다해 들어 준 시간',u:'번 들어 줬어요',c:'#1767D6'},
+ {k:'rb',n:'볼륨업 랜덤볼',t:'깜짝 선물로 기쁨을 나눈 시간',u:'번 열었어요',c:'#6A4CFF'},
+ {k:'cut',n:'볼륨업 네 컷',t:'친구와 웃으며 우정을 남긴 시간',u:'번 남겼어요',c:'#E0307E'}];
 const TC=['#FFC4C4','#FFD9A8','#FFEF9A','#CDEFC2','#BDE8E2','#C6DEFF','#FFE7A6','#D3EFC6','#C9D3FF','#E2D3FF'];
 let API=LS.g('ts_api')||LS.g('hra_api')||'', RS=LS.g('ts_roster')||'', ROWS=[];
 try{ROWS=JSON.parse(LS.g('ts_rows')||'[]')}catch(e){}
@@ -184,12 +184,12 @@ function qrCard(svg,title,sub,note,fname,accent){
 let SB=0, MAN=null;
 function screen(){document.body.classList.add('scr');$('S').hidden=false;
   try{MAN=JSON.parse(LS.g('ts_manual')||'null')}catch(e){}
-  $('Stab').innerHTML=BO.map((b,i)=>'<span data-i="'+i+'">'+(i+1)+' '+b.n+'</span>').join('');
+  const SBO=BO.filter(b=>b.k!=='don');$('Stab').innerHTML=SBO.map((b,i)=>'<span data-i="'+i+'">'+(i+1)+' '+b.n+'</span>').join('');
   $('Stab').onclick=e=>{const s=e.target.closest('span');if(s){e.stopPropagation();SB=+s.dataset.i;draw();}};
-  addEventListener('keydown',e=>{if(e.key>='1'&&e.key<='4'){SB=+e.key-1;draw();}});
+  addEventListener('keydown',e=>{if(e.key>='1'&&e.key<='3'){SB=+e.key-1;draw();}});
   $('S').onclick=()=>{const v=prompt('관리자 노트북의 [방송실용 숫자 복사] 값을 붙여 넣기 (비우면 이 노트북 기록으로)',MAN?JSON.stringify(MAN):'');if(v===null)return;try{MAN=v.trim()?JSON.parse(v):null;}catch(e){alert('숫자가 이상해요');return;}LS.s('ts_manual',JSON.stringify(MAN));draw();};
   draw();setInterval(()=>{pull().then(draw);},20000);}
-function draw(){const b=BO[SB],T=MAN||tally(ROWS),m=T[b.k]||{};
+function draw(){const b=BO.filter(x=>x.k!=='don')[SB],T=MAN||tally(ROWS),m=T[b.k]||{};
   [...$('Stab').children].forEach((s,i)=>s.classList.toggle('on',i===SB));
   $('Stt').textContent=b.t;$('Sss').textContent=b.n+' · 우리 팀이 함께한 횟수';
   const mx=Math.max(0,...Object.values(m));let unit=1;for(const u of [1,2,5,10,20]){unit=u;if(mx/u<=30)break;}
@@ -205,16 +205,64 @@ const AWK='ts_aw';let AWV={};try{AWV=JSON.parse(LS.g(AWK)||'{}')}catch(e){}
 function awTable(){const T=tally(ROWS);$('awin').querySelector('tbody').innerHTML=Array.from({length:10},(_,i)=>{const t=String(i+1),v=AWV[t]||{};
   return '<tr><td><b>'+t+'팀</b></td>'+['pg','sr','lb'].map(k=>'<td><input type="number" min="0" data-t="'+t+'" data-k="'+k+'" value="'+(v[k]??'')+'" style="width:80px;font-size:15px"></td>').join('')+'<td>'+((T.rec||{})[t]||0)+' · '+((T.don||{})[t]||0)+'</td></tr>';}).join('');}
 $('awin').addEventListener('input',e=>{const x=e.target;if(!x.dataset.t)return;(AWV[x.dataset.t]=AWV[x.dataset.t]||{})[x.dataset.k]=x.value===''?'':Number(x.value);LS.s(AWK,JSON.stringify(AWV));});
-$('awgo').onclick=()=>{const T=tally(ROWS),get=(t,k)=>{const v=(AWV[t]||{})[k];return v===''||v==null?null:v;};
+$('awgo').onclick=async()=>{$('awres').textContent='자동 집계 받는 중…';await autoAW();const T=tally(ROWS),get=(t,k)=>{const v=(AWV[t]||{})[k];return v===''||v==null?null:v;};
   const A=[['베스트 팀워크상',t=>get(t,'pg'),1],['베스트 하모니상',t=>get(t,'sr'),1],['새싹 레이블상',t=>get(t,'lb'),-1],['베스트 찬양 나눔상',t=>(T.rec||{})[t]||0,1],['도니의 미소상',t=>(T.don||{})[t]||0,1]];
-  const left=new Set(Array.from({length:10},(_,i)=>String(i+1)));let out='',warn=[];
-  for(const [n,f,dir] of A){const c=[...left].filter(t=>f(t)!=null);if(!c.length){out+='<div>'+n+' — <span class="bad">숫자가 없어요</span></div>';continue;}
-    const best=Math.max(...c.map(t=>dir*f(t)));const tie=c.filter(t=>dir*f(t)===best);const w=tie[0];left.delete(w);
+  const left=new Set(Array.from({length:10},(_,i)=>String(i+1)));let out='',warn=[];const RES_A={};let ai=-1;
+  for(const [n,f,dir] of A){ai++;const c=[...left].filter(t=>f(t)!=null);if(!c.length){out+='<div>'+n+' — <span class="bad">숫자가 없어요</span></div>';continue;}
+    const best=Math.max(...c.map(t=>dir*f(t)));const tie=c.filter(t=>dir*f(t)===best);const w=tie[0];left.delete(w);RES_A[ai]=w;
     out+='<div><b>'+n+'</b> → <b>'+w+'팀</b> <span class="note">(기록 '+f(w)+')</span>'+(tie.length>1?' <span class="bad">동점 '+tie.map(x=>x+'팀').join(' · ')+' — 번호 빠른 팀으로 임시 배정 · 선생님이 바꾸면 그다음 상도 다시 보기</span>':'')+'</div>';}
   out+='<div style="margin-top:8px"><b>남은 팀</b> '+[...left].map(t=>t+'팀').join(' · ')+'<br><span class="note">→ 교사 상 4개(찬양 울림상 · 말씀 새김상 · 후배 배려상 · 새싹 정신상) → 마지막 남은 팀 베스트 볼륨상</span></div>';
-  $('awres').innerHTML=out;};
+  $('awres').innerHTML=out;awTeach(RES_A);};
 
 if(!API) $('set').open=true;
 render();
-if(new URLSearchParams(location.search).get('screen')) screen(); else { pull(); setInterval(pull,20000); }
+
+// 자동 집계 — 하모니룸(시트) · 새싹 레이블(발매 기록) · 데뷔 트레이닝(같은 노트북 점수판)
+async function autoAW(){const st=[];try{AWV=Object.assign(JSON.parse(LS.g(AWK)||'{}'),{});}catch(e){}
+  const put=(t,k,v)=>{(AWV[t]=AWV[t]||{})[k]=v;};
+  if(API){try{const j=await call({a:'kvget',k:'pg'});if(j.v){const o=JSON.parse(j.v);Object.keys(o).forEach(t=>{if(o[t])put(t,'pg',+o[t]);});st.push('데뷔 트레이닝 ✓');}}catch(e){st.push('데뷔 트레이닝 받기 실패');}
+    try{const j=await call({a:'hrall'});const W={};for(let t=1;t<=10;t++)W[t]=0;(j.rows||[]).forEach(x=>{const w=+x[2];if(w>=1&&w<=10)W[w]++;});for(let t=1;t<=10;t++)put(String(t),'sr',W[t]);st.push('하모니룸 ✓');}catch(e){st.push('하모니룸 받기 실패');}}
+  try{const repo=LS.g('vk_repo')||'vitna2027/vitna2027.github.io',first={};
+    for(let pg=1;pg<=4;pg++){const r=await fetch('https://api.github.com/repos/'+repo+'/commits?path=songs&per_page=100&page='+pg,{cache:'no-store'});if(!r.ok)throw new Error(r.status);const a=await r.json();
+      a.forEach(c=>{const m=/발매\s*(\d+)/.exec(c.commit.message||'');if(!m)return;const n=+m[1],d=new Date(c.commit.author.date).getTime();if(d>=CUT)return;if(!(n in first)||d<first[n])first[n]=d;});if(a.length<100)break;}
+    const tm={};Object.keys(R).forEach(n=>{const t=R[n].team;if(!t)return;(tm[t]=tm[t]||[]).push(+n);});
+    const sc=Object.keys(tm).map(t=>{const ms=tm[t],got=ms.filter(n=>n in first);return {t,miss:ms.length-got.length,done:got.length?Math.max(...got.map(n=>first[n])):Infinity};}).sort((a,b)=>a.miss-b.miss||a.done-b.done);
+    sc.forEach((x,i)=>put(x.t,'lb',i+1));st.push(sc.length?'새싹 레이블 ✓':'명단이 없어 레이블 순서를 못 셌어요');}catch(e){st.push('발매 기록 받기 실패');}
+  LS.s(AWK,JSON.stringify(AWV));awTable();$('awst').textContent=st.join(' · ')+' · '+new Date().toLocaleTimeString('ko-KR');}
+$('awauto').onclick=autoAW;$('aw').addEventListener('toggle',()=>{if($('aw').open)autoAW();});
+
+// 상 10개 — 이름 · 설명 · 말씀(ON STAGE 화면과 같음)
+const AWD=[
+ ['베스트 팀워크상','수련회 기간 동안 서로를 붙들고 한 몸처럼 함께한 팀','두 사람이 한 사람보다 나음은 그들이 수고함으로 좋은 상을 얻을 것임이라','전도서 4:9'],
+ ['베스트 하모니상','수련회 기간 동안 서로 마음을 맞춰 아름다운 하모니를 이룬 팀','보라 형제가 연합하여 동거함이 어찌 그리 선하고 아름다운고','시편 133:1'],
+ ['새싹 레이블상','수련회 기간 동안 모두가 함께 하나님께 찬양을 올려 드린 팀','새 노래 곧 우리 하나님께 올릴 찬송을 내 입에 두셨으니','시편 40:3'],
+ ['베스트 찬양 나눔상','수련회 기간 동안 친구의 찬양에 귀 기울이며 함께 기뻐한 팀','즐거워하는 자들과 함께 즐거워하고','로마서 12:15'],
+ ['도니의 미소상','수련회 기간 동안 받은 은혜를 기쁘게 흘려보낸 팀','하나님은 즐겨 내는 자를 사랑하시느니라','고린도후서 9:7'],
+ ['찬양 울림상','수련회 기간 동안 마음 다해 찬양을 울린 팀','호흡이 있는 자마다 여호와를 찬양할지어다','시편 150:6'],
+ ['말씀 새김상','수련회 기간 동안 말씀에 귀 기울이고 마음에 새긴 팀','주의 말씀은 내 발에 등이요 내 길에 빛이니이다','시편 119:105'],
+ ['후배 배려상','수련회 기간 동안 1학년과 새친구를 따뜻하게 챙긴 팀','각각 자기 일을 돌볼뿐더러 또한 각각 다른 사람들의 일을 돌보아','빌립보서 2:4'],
+ ['새싹 정신상','수련회 기간 동안 끝까지 질서를 지키며 새싹답게 함께한 팀','모든 것을 품위 있게 하고 질서 있게 하라','고린도전서 14:40'],
+ ['베스트 볼륨상','수련회 기간 동안 찬양과 웃음으로 모두의 볼륨을 올려 준 팀','여호와는 위대하시니 크게 찬양할 것이라','시편 145:3']];
+const AMK='ts_awmap';let AM={map:{},order:''};try{AM=Object.assign(AM,JSON.parse(LS.g(AMK)||'{}'))}catch(e){}
+function awTeach(res){ // res: {상 번호: 팀}
+  const used=new Set(Object.values(res)),left=Array.from({length:10},(_,i)=>String(i+1)).filter(t=>!used.has(t));
+  Object.keys(res).forEach(a=>AM.map[res[a]]=+a);
+  let h='<div style="font-weight:800;margin-bottom:4px">교사 상 4개 — 남은 팀에서 고르기 (마지막 남은 팀 = 베스트 볼륨상)</div>';
+  [5,6,7,8].forEach(a=>{const cur=Object.keys(AM.map).find(t=>AM.map[t]===a&&left.includes(t))||'';h+='<div class="row" style="margin-top:4px"><span style="width:120px;font-weight:700">'+AWD[a][0]+'</span><select data-a="'+a+'" style="font-size:15px"><option value="">팀 고르기</option>'+left.map(t=>'<option'+(t===cur?' selected':'')+'>'+t+'</option>').join('')+'</select></div>';});
+  h+='<div class="row" style="margin-top:8px"><span style="font-weight:700">무대 순서(아침 추첨)</span><input type="text" id="awo" value="'+esc(AM.order||'')+'" placeholder="예: 3,7,1,10,5,2,8,4,9,6" style="max-width:320px"></div>';
+  h+='<div class="row"><button id="awsave">저장</button><button id="awscr">방송실로 상 보내기</button><span class="note" id="awchk"></span></div><p class="note">방송실 노트북 ON STAGE 화면(무대 화면 M 키) [설정] → [관리자 상 받기]를 누르면 열 팀 상 이름 · 무대 순서가 한 번에 들어가요(화면에는 상 이름 · 주제말씀만 · 설명과 팀은 사회자가)</p>';
+  $('awt').innerHTML=h;
+  const sync=()=>{Object.keys(AM.map).forEach(t=>{if(left.includes(t))delete AM.map[t];});
+    $('awt').querySelectorAll('select').forEach(x=>{if(x.value)AM.map[x.value]=+x.dataset.a;});
+    const rest=left.filter(t=>!(t in AM.map));if(rest.length===1)AM.map[rest[0]]=9;
+    AM.order=$('awo').value;LS.s(AMK,JSON.stringify(AM));
+    const pick=[...$('awt').querySelectorAll('select')].map(x=>x.value).filter(Boolean),dup=pick.filter((v,i)=>pick.indexOf(v)!==i);
+    const miss=Array.from({length:10},(_,i)=>String(i+1)).filter(t=>!(t in AM.map));
+    $('awchk').innerHTML=dup.length?'<span class="bad">'+dup[0]+'팀을 두 상에 골랐어요</span>':miss.length?'<span class="bad">아직 상이 없는 팀: '+miss.join(' · ')+'</span>':'<span class="ok">열 팀 모두 상 배정 ✓</span>';};
+  $('awt').addEventListener('change',sync);$('awsave').onclick=sync;sync();
+  $('awscr').onclick=()=>{sync();const o={};Object.keys(AM.map).forEach(t=>o[t]=AWD[AM.map[t]][0]);const v=JSON.stringify({aw:o,ord:AM.order||''});try{navigator.clipboard.writeText(v).catch(()=>{});}catch(e){}
+    if(!API){$('awchk').innerHTML='<span class="bad">연결 주소가 없어요 (⚙) · 복사만 됐어요</span>';return;}call({a:'kvset',k:'awmap',v:v}).then(()=>{$('awscr').textContent='보냄 ✓';setTimeout(()=>$('awscr').textContent='방송실로 상 보내기',1800);}).catch(()=>{$('awchk').innerHTML='<span class="bad">보내기 실패 · 복사는 됐어요(붙여 넣기로)</span>';});};}
+
+const QS=new URLSearchParams(location.search);
+if(QS.get('screen')) screen(); else { pull(); setInterval(pull,20000); }
 </script></body></html>
