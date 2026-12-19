@@ -33,7 +33,7 @@ const P=new URLSearchParams(location.search);
 const LSg=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, LSs=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const REPO=P.get('repo')||'vitna2027/vitna2027.github.io', FROM=+P.get('from')||1, TOK=P.get('token')||'';
 let SV=+LSg('bd_to')||0; if(SV>199) SV=0;   // 예전에 선생님 곡 번호(201~)로 늘어나 저장된 값은 버림
-let TO=Math.min(199,+P.get('to')||SV||120);   // 아이 번호는 1~199 · 선생님 싱글은 201~222 따로
+let TO=Math.min(199,+P.get('to')||SV||120);   // 학생 번호는 1~199 · 선생님 싱글은 201~222 따로
 const T1=201,T2=222;
 const fmt=n=>n<100?String(n).padStart(2,'0'):String(n);
 const g=document.getElementById('g'), cells={}, state={}, since={};
@@ -64,7 +64,7 @@ async function listUploaded(){
   const h={'Accept':'application/vnd.github+json'}; if(TOK) h.Authorization='Bearer '+TOK;
   const r=await fetch('https://api.github.com/repos/'+REPO+'/contents/songs?t='+Date.now(),{headers:h});
   if(!r.ok) throw new Error('목록 '+r.status);
-  const ns=(await r.json()).map(f=>parseInt(f.name,10)).filter(n=>n>=FROM&&n<T1);   // 아이 곡만 (선생님 싱글 201~222는 알림판에 안 보임)
+  const ns=(await r.json()).map(f=>parseInt(f.name,10)).filter(n=>n>=FROM&&n<T1);   // 학생 곡만 (선생님 싱글 201~222는 알림판에 안 보임)
   const kid=ns.filter(n=>n<T1); if(kid.length) grow(Math.max(...kid)); return ns;
 }
 async function isLive(n){ // GitHub Pages에 실제로 올라왔는지

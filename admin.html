@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>새싹 토큰샵 · 관리자</title>
+<title>새싹 백스테이지 · 관리자</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;background:#F6F4EE;color:#10204F}
 .w{max-width:1200px;margin:0 auto;padding:18px 22px}
@@ -27,20 +27,20 @@ body.scr .w{display:none}#S{position:fixed;inset:0;background:#FFFDF6;color:#2B2
 .sf{display:flex;justify-content:space-between;font-size:1.9vh;color:#888;margin-top:1.4vh}.tabs span{white-space:nowrap;margin-right:.6vw;padding:.3vh .8vw;border-radius:1vh;border:.2vh solid #ccc}.tabs span.on{background:#2B2B2B;color:#fff;border-color:#2B2B2B}
 </style></head><body>
 <div class="w">
-<div class="top"><div><div class="k">SPROUT TOKEN SHOP · 관리자</div><h1>새싹 토큰샵 — 모든 코너 기록</h1></div><div class="r"><span id="sum"></span><br><span id="stat" class="st"></span><br><span style="font-size:11px">v20.91</span></div></div>
+<div class="top"><div><div class="k">SPROUT BACKSTAGE · 관리자</div><h1>새싹 백스테이지 — 모든 코너 기록</h1></div><div class="r"><span id="sum"></span><br><span id="stat" class="st"></span><br><span style="font-size:11px">v21.50</span></div></div>
 <div class="card"><h2>팀별 — 함께한 횟수 <span class="note">(1 · 2일차 · 2일차 19:30 마감 · 시상 근거)</span></h2><div class="g4" id="boards"></div>
 <div class="row"><button id="scr">📺 시상용 화면</button><button id="cpt">방송실용 숫자 복사</button><button id="rf">지금 새로 받기</button></div></div>
-<details class="card" id="adm"><summary>🔒 관리자만 — 아이별 기록 (누가 어디에 몇 번) <span class="note" id="cnt"></span></summary>
-<p class="note">아이들 앞 화면에는 열지 않기 · 기부 카드 중복 확인 · 시상 근거</p>
+<details class="card" id="adm"><summary>🔒 관리자만 — 학생별 기록 (누가 어디에 몇 번) <span class="note" id="cnt"></span></summary>
+<p class="note">학생들 앞 화면에는 열지 않기 · 기부 카드 중복 확인 · 시상 근거</p>
 <div class="tw"><table><thead><tr><th>번호</th><th>이름</th><th>팀</th><th>네 컷</th><th>레코드샵</th><th>기부</th><th>랜덤볼</th><th>기부 카드</th><th>3일차 기부</th></tr></thead><tbody id="tb"></tbody></table></div>
 <div class="row"><button id="csv">표 복사 (엑셀에 붙여 넣기)</button><button id="bak">기록 파일로 저장 (백업)</button></div></details>
 <details class="card" id="aw"><summary>🏆 관리자만 — 상 배정 (2일차 19:30 마감 뒤 · 한 팀에 하나씩)</summary>
 <p class="note">결과 상 5개를 아래 순서대로, <b>아직 상이 없는 팀 중 기록이 가장 좋은 팀</b>에게 → 남은 다섯 팀 중 교사 상 4개(찬양 울림 · 말씀 새김 · 후배 배려 · 새싹 정신) → 마지막 남은 팀이 베스트 볼륨상</p>
-<table id="awin"><thead><tr><th>팀</th><th>베스트 팀워크상<br><span class="note">데뷔 트레이닝 합산(점수판 · 자동)</span></th><th>베스트 하모니상<br><span class="note">하모니룸 이긴 횟수(자동)</span></th><th>새싹 레이블상<br><span class="note">전원 발매 순서(자동 · 1 = 가장 먼저)</span></th><th>찬양 나눔 · 도니<br><span class="note">토큰샵 기록(자동)</span></th></tr></thead><tbody></tbody></table>
+<table id="awin"><thead><tr><th>팀</th><th>베스트 팀워크상<br><span class="note">데뷔 트레이닝 합산(점수판 · 자동)</span></th><th>베스트 하모니상<br><span class="note">하모니룸 이긴 횟수(자동)</span></th><th>새싹 레이블상<br><span class="note">전원 발매 순서(자동 · 1 = 가장 먼저)</span></th><th>찬양 나눔 · 도니<br><span class="note">백스테이지 기록(자동)</span></th></tr></thead><tbody></tbody></table>
 <div class="row"><button id="awauto">자동 집계 새로 받기</button><button id="awgo">상 배정하기</button><span class="note" id="awst">숫자는 모두 자동으로 채워져요 · 받기에 실패했을 때만 칸에 직접</span></div>
 <div id="awres" style="margin-top:10px;font-size:15px;line-height:1.7"></div><div id="awt" style="margin-top:10px"></div></details>
 <details class="card" id="set"><summary>⚙ 처음 한 번 — 연결 · 명단 · 선생님 QR</summary>
-<p class="note"><b>① 연결 주소</b> — 구글 시트의 Apps Script를 배포하고 받은 웹 앱 주소(https://script.google.com/macros/s/…/exec)를 붙여 넣기 · 만드는 법은 「토큰샵_입력_설정안내.txt」</p>
+<p class="note"><b>① 연결 주소</b> — 구글 시트의 Apps Script를 배포하고 받은 웹 앱 주소(https://script.google.com/macros/s/…/exec)를 붙여 넣기 · 만드는 법은 「백스테이지_입력_설정안내.txt」</p>
 <input type="text" id="api" placeholder="https://script.google.com/macros/s/…/exec"><div class="row"><button id="test">연결 확인</button><span id="tres" class="st"></span></div>
 <p class="note" style="margin-top:14px"><b>② 명단</b> — 번호, 이름, 팀 (한 줄에 한 명) · 이 노트북에만 저장돼요 (이름은 시트에 올라가지 않아요)</p>
 <textarea id="roster" rows="5" placeholder="01, 김새싹, 1&#10;37, 박찬양, 3"></textarea>
@@ -50,7 +50,7 @@ body.scr .w{display:none}#S{position:fixed;inset:0;background:#FFFDF6;color:#2B2
 <div id="qrbox" style="margin-top:8px"></div>
 </details>
 </div>
-<div id="S" hidden><div class="sw"><div class="sh"><div><div class="sk">새싹 토큰샵 · 함께한 시간</div><div class="stt" id="Stt"></div><div class="ss"><span id="Sss"></span> · <span id="SC"></span></div></div></div><div id="SR"></div><div class="sf"><span class="tabs" id="Stab"></span><span>1 · 2 · 3 키로 바꾸기 (도니의 기부는 숫자 없이) · 화면 클릭 = 숫자 붙여 넣기 · VOLUME UP! ON STAGE!</span></div></div></div>
+<div id="S" hidden><div class="sw"><div class="sh"><div><div class="sk">새싹 백스테이지 · 함께한 시간</div><div class="stt" id="Stt"></div><div class="ss"><span id="Sss"></span> · <span id="SC"></span></div></div></div><div id="SR"></div><div class="sf"><span class="tabs" id="Stab"></span><span>1 · 2 · 3 키로 바꾸기 (도니의 기부는 숫자 없이) · 화면 클릭 = 숫자 붙여 넣기 · VOLUME UP! ON STAGE!</span></div></div></div>
 <script>
 /* 작은 QR 만들기 (바이트 모드 · 오류정정 M · 1~15형) — 새싹 엔터 앨범 인쇄기용 */
 var QR=(function(){
@@ -151,13 +151,13 @@ function render(){
   const ns=Object.keys(P).map(Number).sort((a,b)=>a-b);
   $('tb').innerHTML=ns.map(n=>{const p=P[n],r=R[n]||{};return '<tr><td><b>'+fmt(n)+'</b></td><td>'+esc(r.name||'(명단에 없음)')+'</td><td>'+esc(r.team?r.team+'팀':'')+'</td><td>'+p.cut+'</td><td>'+p.rec+'</td><td>'+p.don+'</td><td>'+p.rb+'</td><td>'+((p.don+p.don3)?'✓':'')+'</td><td>'+p.don3+'</td></tr>';}).join('');
   const unk=ROWS.filter(r=>!R[r[2]]).length;
-  $('cnt').textContent='· 아이 '+ns.length+'명 · 기부 카드 '+ns.filter(n=>P[n].don+P[n].don3).length+'장'+(unk?' · 명단에 없는 번호 기록 '+unk+'건':'');
+  $('cnt').textContent='· 학생 '+ns.length+'명 · 기부 카드 '+ns.filter(n=>P[n].don+P[n].don3).length+'장'+(unk?' · 명단에 없는 번호 기록 '+unk+'건':'');
   if($('awin')&&!document.activeElement.closest?.('#awin'))awTable();
   $('sum').textContent='기록 '+ROWS.length+'건 · 명단 '+Object.keys(R).length+'명';
 }
 $('rf').onclick=pull;
 $('csv').onclick=()=>{const rows=[...$('tb').querySelectorAll('tr')].map(tr=>[...tr.children].map(td=>td.textContent).join('\t'));navigator.clipboard.writeText(['번호\t이름\t팀\t네 컷\t레코드샵\t기부\t랜덤볼\t기부 카드\t3일차 기부'].concat(rows).join('\n')).then(()=>{$('csv').textContent='복사했어요 ✓';setTimeout(()=>$('csv').textContent='표 복사 (엑셀에 붙여 넣기)',1500);});};
-$('bak').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({rows:ROWS},null,0)],{type:'application/json'}));a.download='토큰샵_기록_'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json';a.click();};
+$('bak').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({rows:ROWS},null,0)],{type:'application/json'}));a.download='백스테이지_기록_'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json';a.click();};
 $('api').value=API;$('api').onchange=()=>{API=$('api').value.trim();LS.s('ts_api',API);LS.s('hra_api',API);pull();};
 $('test').onclick=async()=>{API=$('api').value.trim();LS.s('ts_api',API);LS.s('hra_api',API);try{const j=await call({a:'ping'});$('tres').innerHTML=j.ok?'<span class="ok">연결됐어요 ✓</span>':'<span class="bad">응답이 이상해요</span>';pull();}catch(e){$('tres').innerHTML='<span class="bad">연결 실패 — 주소 · 배포 설정(모든 사용자)을 확인</span>';}};
 $('roster').value=RS;function setR(v){RS=v;LS.s('ts_roster',RS);R=roster();$('rRes').textContent=Object.keys(R).length+'명 읽었어요';render();}
@@ -165,7 +165,7 @@ $('roster').oninput=()=>setR($('roster').value);
 $('fromCast').onclick=()=>{try{const o=JSON.parse(LS.g('ssk_roster')||'null');if(o&&o.students){$('roster').value=o.students;setR(o.students);return;}}catch(e){}$('rRes').textContent='이 노트북에 명찰 양식 기록이 없어요 · 직접 붙여 넣어 주세요';};
 $('mkqr').onclick=()=>{if(!API){$('qrbox').innerHTML='<span class="bad">① 연결 주소부터</span>';return;}const d=$('dev').value.trim();const url=SHOP+'#api='+encodeURIComponent(API)+(d?'&d='+encodeURIComponent(d):'');
   try{$('qrbox').innerHTML=QR.svg(url)+'<div class="note">'+(d?esc(d)+' · ':'')+'이 QR은 선생님들끼리만 (단톡 공지 금지)</div><button id="qrsave" style="margin-top:8px">📱 QR 카드 이미지로 저장</button>';
-    $('qrsave').onclick=()=>qrCard(QR.svg(url,600),'새싹 토큰샵','부스 선생님 입력 QR'+(d?' · '+d:''),['선생님 폰 카메라로 찍으면 입력 화면이 열려요','처음 한 번 부스를 고르고 · 번호 → 토큰 → 완료','단톡 · 다른 사람에게 보내지 않기 (관리자 폰에만)'],'토큰샵_선생님_QR.png','#2E7D5B');}catch(e){$('qrbox').innerHTML='<span class="bad">QR을 만들 수 없어요 (주소가 너무 길어요)</span>';}};
+    $('qrsave').onclick=()=>qrCard(QR.svg(url,600),'새싹 백스테이지','부스 선생님 입력 QR'+(d?' · '+d:''),['선생님 폰 카메라로 찍으면 입력 화면이 열려요','처음 한 번 부스를 고르고 · 번호 → 토큰 → 완료','단톡 · 다른 사람에게 보내지 않기 (관리자 폰에만)'],'백스테이지_선생님_QR.png','#2E7D5B');}catch(e){$('qrbox').innerHTML='<span class="bad">QR을 만들 수 없어요 (주소가 너무 길어요)</span>';}};
 /* QR 카드 이미지로 저장 — 관리자 폰에 옮겨 보여 주기용 */
 function qrCard(svg,title,sub,note,fname,accent){
   return new Promise(res=>{const W=720,H=960,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');

@@ -37,7 +37,7 @@ html,body{margin:0;height:100%;background:#EDE8DD;overflow:hidden;font-family:Ju
 .w .verse{font-size:64px;line-height:1.5;margin-top:26px;word-break:keep-all;position:relative}
 .w .ref{font-size:40px;color:#7A7468;margin-top:20px}
 .w .kick{position:relative}
-/* 토큰샵 */
+/* 백스테이지 */
 .booths{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:26px}
 .bo{border:4px solid #2B2B2B;border-radius:24px;padding:18px 26px;min-height:118px;box-shadow:8px 8px 0 #2B2B2B}
 .bo h3{margin:0;font-size:44px;font-weight:400}.bo p{margin:6px 0 0;font-size:36px;color:#4A4A4A}
@@ -64,7 +64,7 @@ const TC = ['#FF8A8A', '#FFB86B', '#FFD86B', '#9FE0A8', '#7FD6C8', '#8CC4FF', '#
 const BOOTH = {
   cut: ['볼륨업 네 컷', '#FFE0E8'], rec: ['레코드샵', '#E4F1FF'], don: ['도니의 기부', '#E6F7EF'], rb: ['볼륨업 랜덤볼', '#EEE8FF']
 };
-// k: w(예배) · p(프로그램) · s(토큰샵) · r(쉼)   v: 샬롬 · 조이 · 미션
+// k: w(예배) · p(프로그램) · s(백스테이지) · r(쉼)   v: 샬롬 · 조이 · 미션
 const S = [
  { d: 1, f: '08:30', t: '10:50', v: '샬롬', k: 'w', kick: '1일차 · 캐스팅', ttl: '중등부 주일예배', sub: '오디션 없는 캐스팅 — 하나님이 먼저 부르셨다', verse: '여호와는 위대하시니 크게 찬양할 것이라', ref: '시편 145:3 · 주제 말씀' },
  { d: 1, f: '10:50', t: '11:30', v: '샬롬', k: 'p', art: 'kids', kick: '입소식 OT · 캐스팅', ttl: '새싹 엔터에<br>오신 걸 환영해요', steps: [['10:50', 'OT — 3일 약속 · 점심 안내'], ['11:00', '봉투 받기 — 아직 열지 않아요'], ['11:06', '다 같이 봉투 열기 · 카드 확인'], ['11:08', '내 팀 깃발 찾아가기 · 명찰'], ['11:22', '팀과 함께 6층 체육관으로 → 휴대폰 수거']] },
@@ -118,7 +118,7 @@ function html(x) {
   if (x.k === 'w') return `<div class="sun"></div>${topBar()}<div class="body"><div class="kick hand">${x.kick}</div><div class="ttl">${x.ttl}</div><div class="verse">${x.verse}</div><div class="ref hand">${x.ref}</div>${x.sub ? `<div class="sub hand" style="margin-top:24px">${sub}</div>` : ''}</div>${dots()}`;
   if (x.k === 's') {
     const bo = Object.keys(BOOTH).map(k => { const [n, c] = BOOTH[k], on = x.open[k]; return `<div class="bo${on ? '' : ' off'}" style="background:${c}"><h3>${n}</h3><p class="hand">${on || x.cutNote || '이번엔 쉬어요'}</p></div>`; }).join('');
-    return `${topBar()}<div class="r"><div class="body"><div class="kick hand">새싹 토큰샵 ${x.no}차 · 미션홀 로비 · 모든 부스 토큰 1개</div><div class="ttl" style="font-size:104px">받은 은혜를 나눠요!</div><div class="cd" data-cd="${x.close}"></div><div class="booths">${bo}</div></div>${album(x, 'shop')}</div>${nextB(x)}${dots()}`;
+    return `${topBar()}<div class="r"><div class="body"><div class="kick hand">새싹 백스테이지 ${x.no}차 · 미션홀 로비 · 모든 부스 토큰 1개</div><div class="ttl" style="font-size:104px">받은 은혜를 나눠요!</div><div class="cd" data-cd="${x.close}"></div><div class="booths">${bo}</div></div>${album(x, 'shop')}</div>${nextB(x)}${dots()}`;
   }
   const steps = x.steps ? `<div class="steps">${x.steps.map(s => `<div class="st" data-t="${x.plain ? '' : s[0]}"><b>${s[0]}</b>${s[1]}</div>`).join('')}</div><div class="cd" data-next></div>` : '';
   const pl = `<div class="place">${VN[x.v]}</div>`;
@@ -159,7 +159,7 @@ function tick() {
 // 조작판
 Object.entries(VN).forEach(([k, n]) => { const b = document.createElement('button'); b.textContent = n; b.dataset.v = k; b.onclick = () => { venue = k; try { localStorage.setItem('vu_scr_venue', k); } catch (e) {} fillPick(); vb(); show(pickAuto()); }; $('venues').appendChild(b); });
 const vb = () => [...$('venues').children].forEach(b => b.classList.toggle('on', b.dataset.v === venue));
-function fillPick() { $('pick').innerHTML = list().map(i => `<option value="${i}">${S[i].d}일차 ${S[i].f} · ${(S[i].ttl || '토큰샵 ' + S[i].no + '차').replace(/<br>/g, ' ')}</option>`).join(''); }
+function fillPick() { $('pick').innerHTML = list().map(i => `<option value="${i}">${S[i].d}일차 ${S[i].f} · ${(S[i].ttl || '백스테이지 ' + S[i].no + '차').replace(/<br>/g, ' ')}</option>`).join(''); }
 const setAuto = a => { auto = a; $('auto').classList.toggle('on', a); if (a) show(pickAuto()); };
 $('auto').onclick = () => setAuto(!auto);
 function step(dir) { const L = list(), j = L.indexOf(cur); setAuto(false); show(L[(j + dir + L.length) % L.length] ?? L[0]); }
