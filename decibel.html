@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>방4 음정 · 데시벨 미터</title>
+<style>
+:root{--y:#FFD86B;--p:#FFB3C6;--bg:#17121F;--card:#231B2E;--ink:#fff;--mut:rgba(255,255,255,.6)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Jua','Noto Sans KR','Apple SD Gothic Neo',sans-serif;-webkit-user-select:none;user-select:none}
+.wrap{display:flex;flex-direction:column;height:100%;padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ttl{font-size:clamp(15px,2.4vh,22px);color:var(--y)}
+.tabs{display:flex;gap:6px;margin-top:10px}
+.tabs button{flex:1;font:inherit;font-size:clamp(14px,2.2vh,20px);padding:10px 4px;border-radius:12px;border:2px solid rgba(255,255,255,.18);background:var(--card);color:var(--ink)}
+.tabs button.on{background:var(--p);color:#2A1830;border-color:var(--p)}
+.big{text-align:center;margin-top:1.5vh}
+.big .n{font-size:clamp(70px,17vh,190px);line-height:1;font-variant-numeric:tabular-nums}
+.big .n small{font-size:.32em;color:var(--mut);margin-left:.15em}
+.big .s{font-size:clamp(14px,2.2vh,20px);color:var(--mut);margin-top:.6vh;min-height:1.4em}
+.res{display:flex;gap:8px;margin-top:1.4vh}
+.res div{flex:1;background:var(--card);border-radius:12px;padding:8px 6px;text-align:center}
+.res b{display:block;font-size:clamp(22px,4.2vh,40px);color:var(--y);font-variant-numeric:tabular-nums}
+.res span{font-size:clamp(12px,1.8vh,16px);color:var(--mut)}
+.gwrap{flex:1;min-height:140px;margin-top:1.4vh;background:var(--card);border-radius:14px;position:relative;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctrl{display:flex;gap:8px;margin-top:1.4vh;align-items:center}
+.go{flex:1;font:inherit;font-size:clamp(20px,3.4vh,30px);padding:14px;border-radius:16px;border:0;background:var(--y);color:#2A1830}
+.go:disabled{opacity:.5}
+.sm{font:inherit;font-size:clamp(14px,2.1vh,18px);padding:12px 12px;border-radius:12px;border:2px solid rgba(255,255,255,.2);background:var(--card);color:var(--ink)}
+.cd{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font-size:40vh;color:var(--y);background:rgba(23,18,31,.75);z-index:5}
+.set{position:fixed;inset:0;display:none;background:rgba(0,0,0,.7);z-index:6;align-items:center;justify-content:center}
+.set .box{background:var(--card);border-radius:16px;padding:18px;width:min(92vw,460px);font-size:16px;line-height:1.6}
+.set label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}
+.set input,.set select{font:inherit;font-size:16px;width:46%;padding:6px;border-radius:8px;border:1px solid #555;background:#17121F;color:#fff}
+.note{font-size:13px;color:var(--mut)}
+.err{color:var(--p);text-align:center;margin-top:8px;font-size:15px}
+</style></head><body>
+<div class="wrap">
+ <div class="top"><a href="room.html" style="color:var(--mut);text-decoration:none;font-size:clamp(13px,1.9vh,17px)">← 방장 화면</a><div class="ttl">방4 · 음정 — 크게 찬양할 것이라</div><button class="sm" id="bSet">설정</button></div>
+ <div class="tabs"><button data-r="1" class="on">① 최대 볼륨</button><button data-r="2">② 목표 맞추기</button><button data-r="3">③ 크레셴도</button></div>
+ <div class="big"><div class="n"><span id="nNow">--</span><small>dB</small></div><div class="s" id="sInfo">시작을 누르면 3 · 2 · 1 뒤 5초 동안 재요</div></div>
+ <div class="res"><div><b id="rAvg">-</b><span>평균</span></div><div><b id="rMax">-</b><span>최고</span></div><div><b id="rX">-</b><span id="rXl">-</span></div></div>
+ <div class="gwrap"><canvas id="cv"></canvas></div>
+ <div class="ctrl"><button class="sm" id="bMinus">목표 −</button><button class="go" id="bGo">시작</button><button class="sm" id="bPlus">목표 +</button></div>
+ <div class="err" id="err"></div>
+</div>
+<div class="cd" id="cd"></div>
+<div class="set" id="set"><div class="box">
+ <div style="font-size:19px;color:var(--y)">설정</div>
+ <label>마이크 <select id="sMic"></select></label>
+ <label>잴 시간(초) · ①② <input id="sSec" type="number" min="3" max="15" step="1"></label>
+ <label>크레셴도 계단(dB) <input id="sSteps" type="text"></label>
+ <label>크레셴도 한 계단(초) <input id="sStepSec" type="number" min="1" max="5" step="0.5"></label>
+ <label>목표 맞추기 허용 범위(±dB) <input id="sTol" type="number" min="1" max="10" step="1"></label>
+ <label>보정(더하기 dB) <input id="sOff" type="number" step="1"></label>
+ <div class="note">휴대폰 마이크는 기기마다 달라요. 숫자가 이상하면 '보정'을 바꿔 맞춰요(예: 데시벨 앱과 같은 소리에서 숫자를 비교). 같은 기기로 모든 팀을 재면 판정은 공정해요.</div>
+ <div style="text-align:right;margin-top:10px"><button class="sm" id="bClose">닫기</button></div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);
+const LS={g(k,d){try{const v=localStorage.getItem('db_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},s(k,v){try{localStorage.setItem('db_'+k,JSON.stringify(v))}catch(e){}}};
+let cfg={sec:LS.g('sec',5),steps:LS.g('steps',[60,70,80,90]),stepSec:LS.g('stepSec',2),tol:LS.g('tol',3),off:LS.g('off',100),target:LS.g('target',75),mic:LS.g('mic','')};
+let round=1,ctx=null,an=null,stream=null,buf=null,cur=-1,hist=[],rec=null,phase='idle',t0=0,dur=5,wake=null;
+// 라운드 표시
+function setRound(r){round=r;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',+b.dataset.r===r));
+ $('bMinus').style.visibility=$('bPlus').style.visibility=r===2?'visible':'hidden';rec=null;clearRes();info();draw();}
+function info(){const t={1:`가장 크게! ${cfg.sec}초 동안 재요`,2:`목표 ${cfg.target}dB를 ${cfg.sec}초 동안 유지 (±${cfg.tol})`,3:`${cfg.steps.join(' → ')}dB 계단 · 한 계단 ${cfg.stepSec}초`}[round];$('sInfo').textContent=t;
+ $('rXl').textContent={1:'—',2:'목표 안 유지',3:'계단 성공'}[round];}
+function clearRes(){$('rAvg').textContent=$('rMax').textContent=$('rX').textContent='-';}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(phase==='idle'||phase==='done')setRound(+b.dataset.r)});
+// 마이크
+async function mics(){try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput');$('sMic').innerHTML=ds.map((d,i)=>`<option value="${d.deviceId}" ${d.deviceId===cfg.mic?'selected':''}>${d.label||('마이크 '+(i+1))}</option>`).join('')}catch(e){}}
+async function startMic(){
+ try{if(stream)stream.getTracks().forEach(t=>t.stop());if(ctx)ctx.close()}catch(e){}
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:{deviceId:cfg.mic?{exact:cfg.mic}:undefined,echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+ catch(e){$('err').textContent='마이크를 쓸 수 없어요 — 브라우저에서 마이크를 허용해 주세요';return false}
+ ctx=new (window.AudioContext||window.webkitAudioContext)();const src=ctx.createMediaStreamSource(stream);an=ctx.createAnalyser();an.fftSize=2048;buf=new Float32Array(an.fftSize);src.connect(an);
+ $('err').textContent='';mics();try{if('wakeLock' in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){}return true}
+function readDb(){an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];const r=Math.sqrt(s/buf.length);return Math.max(0,(r>0?20*Math.log10(r):-100)+cfg.off)}
+// 측정 루프 (약 20번/초)
+let lastT=0;
+function tick(ts){requestAnimationFrame(tick);if(!an)return;if(ts-lastT<50)return;lastT=ts;
+ const d=readDb();cur=cur<0?d:(d>cur?cur*0.4+d*0.6:cur*0.75+d*0.25);
+ $('nNow').textContent=Math.round(cur);
+ const now=performance.now();
+ if(phase==='run'){const t=(now-t0)/1000;rec.push([t,cur]);if(t>=dur){finish()}}
+ else{hist.push([now/1000,cur]);while(hist.length&&now/1000-hist[0][0]>dur)hist.shift()}
+ draw();}
+// 시작
+$('bGo').onclick=async()=>{if(phase==='count'||phase==='run')return;if(!an){if(!await startMic())return;requestAnimationFrame(tick)}
+ dur=round===3?cfg.steps.length*cfg.stepSec:cfg.sec;rec=[];clearRes();phase='count';$('bGo').disabled=true;
+ const c=$('cd');c.style.display='flex';let n=3;c.textContent=n;
+ const iv=setInterval(()=>{n--;if(n>0)c.textContent=n;else{clearInterval(iv);c.textContent='시작!';setTimeout(()=>{c.style.display='none';t0=performance.now();phase='run'},350)}},800);};
+function finish(){phase='done';$('bGo').disabled=false;$('bGo').textContent='다시';
+ const v=rec.map(x=>x[1]);const avg=v.reduce((a,b)=>a+b,0)/v.length,mx=Math.max(...v);
+ $('rAvg').textContent=avg.toFixed(1);$('rMax').textContent=mx.toFixed(1);
+ if(round===2){const ok=v.filter(x=>Math.abs(x-cfg.target)<=cfg.tol).length;$('rX').textContent=Math.round(ok/v.length*100)+'%';}
+ else if(round===3){let good=0;const per=cfg.steps.map((g,i)=>{const s=rec.filter(x=>x[0]>=i*cfg.stepSec&&x[0]<(i+1)*cfg.stepSec).map(x=>x[1]);const a=s.length?s.reduce((p,q)=>p+q,0)/s.length:0;if(Math.abs(a-g)<=cfg.tol+1)good++;return Math.round(a)});
+  $('rX').textContent=good+' / '+cfg.steps.length;$('sInfo').textContent='계단별 평균: '+per.map((a,i)=>`${cfg.steps[i]}→${a}`).join(' · ');}
+ else $('rX').textContent='—';
+ draw();}
+// 그래프
+function draw(){const cv=$('cv'),r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(cv.width!==Math.round(r.width*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
+ const g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+ const L=44*dpr,R=12*dpr,T=14*dpr,B=26*dpr,lo=40,hi=110,D=round===3?cfg.steps.length*cfg.stepSec:cfg.sec;
+ const X=t=>L+(W-L-R)*Math.min(1,Math.max(0,t/D)),Y=d=>T+(H-T-B)*(1-(Math.min(hi,Math.max(lo,d))-lo)/(hi-lo));
+ g.font=`${12*dpr}px sans-serif`;g.fillStyle='rgba(255,255,255,.45)';g.strokeStyle='rgba(255,255,255,.08)';g.lineWidth=1*dpr;
+ for(let d=lo;d<=hi;d+=10){g.beginPath();g.moveTo(L,Y(d));g.lineTo(W-R,Y(d));g.stroke();g.fillText(d,6*dpr,Y(d)+4*dpr)}
+ for(let s=0;s<=D;s++){g.fillText(s+'초',X(s)-8*dpr,H-8*dpr)}
+ // 목표 띠 · 계단
+ g.fillStyle='rgba(255,216,107,.18)';
+ if(round===2){g.fillRect(L,Y(cfg.target+cfg.tol),W-L-R,Y(cfg.target-cfg.tol)-Y(cfg.target+cfg.tol));g.strokeStyle='#FFD86B';g.setLineDash([6*dpr,5*dpr]);g.beginPath();g.moveTo(L,Y(cfg.target));g.lineTo(W-R,Y(cfg.target));g.stroke();g.setLineDash([])}
+ if(round===3){cfg.steps.forEach((s,i)=>{const x1=X(i*cfg.stepSec),x2=X((i+1)*cfg.stepSec);g.fillRect(x1,Y(s+cfg.tol+1),x2-x1,Y(s-cfg.tol-1)-Y(s+cfg.tol+1));g.fillStyle='rgba(255,216,107,.8)';g.fillText(s,x1+4*dpr,Y(s+cfg.tol+1)-4*dpr);g.fillStyle='rgba(255,216,107,.18)'})}
+ // 선
+ const pts=(phase==='run'||phase==='done')&&rec?rec:hist.map(([t,d])=>[t-(hist.length?hist[0][0]:0),d]);
+ if(pts.length>1){g.strokeStyle='#FFB3C6';g.lineWidth=3*dpr;g.lineJoin='round';g.beginPath();pts.forEach(([t,d],i)=>{i?g.lineTo(X(t),Y(d)):g.moveTo(X(t),Y(d))});g.stroke()}
+ // 평균선
+ if(phase==='done'&&rec&&rec.length){const a=rec.reduce((p,q)=>p+q[1],0)/rec.length;g.strokeStyle='#fff';g.lineWidth=2*dpr;g.setLineDash([3*dpr,4*dpr]);g.beginPath();g.moveTo(L,Y(a));g.lineTo(W-R,Y(a));g.stroke();g.setLineDash([]);g.fillStyle='#fff';g.fillText('평균 '+a.toFixed(1),W-R-70*dpr,Y(a)-6*dpr)}}
+addEventListener('resize',draw);
+// 목표 ±
+$('bMinus').onclick=()=>{cfg.target=Math.max(50,cfg.target-1);LS.s('target',cfg.target);info();draw()};
+$('bPlus').onclick=()=>{cfg.target=Math.min(105,cfg.target+1);LS.s('target',cfg.target);info();draw()};
+// 설정
+$('bSet').onclick=()=>{$('sSec').value=cfg.sec;$('sSteps').value=cfg.steps.join(',');$('sStepSec').value=cfg.stepSec;$('sTol').value=cfg.tol;$('sOff').value=cfg.off;mics();$('set').style.display='flex'};
+$('bClose').onclick=()=>{cfg.sec=Math.min(15,Math.max(3,+$('sSec').value||5));const st=$('sSteps').value.split(/[^0-9]+/).map(Number).filter(n=>n>=40&&n<=110);if(st.length>=2)cfg.steps=st;cfg.stepSec=Math.min(5,Math.max(1,+$('sStepSec').value||2));cfg.tol=Math.min(10,Math.max(1,+$('sTol').value||3));cfg.off=+$('sOff').value||100;
+ const m=$('sMic').value;const ch=m!==cfg.mic;cfg.mic=m;for(const k of ['sec','steps','stepSec','tol','off','mic'])LS.s(k,cfg[k]);$('set').style.display='none';info();draw();if(ch&&an)startMic()};
+// 키보드(노트북 · TV) — Space 시작 · 1 2 3 라운드 · ↑↓ 목표
+addEventListener('keydown',e=>{if($('set').style.display==='flex')return;if(e.key===' '||e.key==='Enter'){e.preventDefault();$('bGo').click()}else if(['1','2','3'].includes(e.key)){if(phase!=='count'&&phase!=='run')setRound(+e.key)}else if(e.key==='ArrowUp')$('bPlus').click();else if(e.key==='ArrowDown')$('bMinus').click()});
+setRound(1);
+</script></body></html>

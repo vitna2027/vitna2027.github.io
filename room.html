@@ -49,10 +49,10 @@ function render(){const pend=q();let h='';
     h+=`<div class="rd ${w&&!pd?'done':''}"><div class="rh"><span>${r}라운드</span><small>${TIME[r]}</small></div><div class="vs">${btn(a)}<b>vs</b>${btn(b)}</div>`+
        `<div class="st"><span>${w?(pd?'<span class="wait">보내는 중… (인터넷 연결되면 저절로)</span>':'<span class="ok">✓ 관리자에게 보냄</span>'):'경기가 끝나면 이긴 팀을 눌러요'}</span>${w?`<button onclick="pick(${r},0)">되돌리기</button>`:''}</div></div>`;}
   $('list').innerHTML=h;}
-function start(){$('ttl').textContent=`하모니룸 · ${ROOM}번 방`;$('sub').textContent=`${RN[ROOM]} · ${HALL[ROOM]} · ${DEV}`;$('main').hidden=false;render();flush();setInterval(flush,10000);}
+function start(){$('ttl').textContent=`하모니룸 · ${ROOM}번 방`;$('sub').textContent=`${RN[ROOM]} · ${HALL[ROOM]} · ${DEV}`;if(ROOM===4&&!$('dbBtn')){const x=document.createElement('a');x.id='dbBtn';x.href='decibel.html';x.textContent='데시벨 미터 열기 →';x.style.cssText='display:block;margin:10px 0 0;padding:12px;border-radius:12px;background:#FFD86B;color:#2A1830;font-weight:900;font-size:18px;text-align:center;text-decoration:none';$('sub').after(x);}$('main').hidden=false;render();flush();setInterval(flush,10000);}
 if(!API){$('setup').hidden=false;}
 else if(!(ROOM>=1&&ROOM<=5)){$('setup').hidden=false;$('room-pick').hidden=false;$('rooms').hidden=false;
   $('rooms').innerHTML=[1,2,3,4,5].map(n=>`<button onclick="LS.s('hr_room','${n}');ROOM=${n};$('setup').hidden=true;start()">${n}</button>`).join('');}
 else start();
 window.addEventListener('online',flush);
-</script></body></html>
+</script><!-- 방4(음정의 방)은 위 버튼으로 같은 주소의 decibel.html을 엶 — 판정 뒤 뒤로 가기로 돌아와 이긴 팀 누르기 --></body></html>

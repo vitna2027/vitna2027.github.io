@@ -27,12 +27,12 @@ body.scr .w{display:none}#S{position:fixed;inset:0;background:#FFFDF6;color:#2B2
 .sf{display:flex;justify-content:space-between;font-size:1.9vh;color:#888;margin-top:1.4vh}.tabs span{white-space:nowrap;margin-right:.6vw;padding:.3vh .8vw;border-radius:1vh;border:.2vh solid #ccc}.tabs span.on{background:#2B2B2B;color:#fff;border-color:#2B2B2B}
 </style></head><body>
 <div class="w">
-<div class="top"><div><div class="k">SPROUT BACKSTAGE · 관리자</div><h1>새싹 백스테이지 — 모든 코너 기록</h1></div><div class="r"><span id="sum"></span><br><span id="stat" class="st"></span><br><span style="font-size:11px">v21.50</span></div></div>
+<div class="top"><div><div class="k">관리자 화면</div><h1>새싹 백스테이지 — 모든 코너 기록</h1></div><div class="r"><span id="sum"></span><br><span id="stat" class="st"></span><br><span style="font-size:11px">v21.62</span></div></div>
 <div class="card"><h2>팀별 — 함께한 횟수 <span class="note">(1 · 2일차 · 2일차 19:30 마감 · 시상 근거)</span></h2><div class="g4" id="boards"></div>
 <div class="row"><button id="scr">📺 시상용 화면</button><button id="cpt">방송실용 숫자 복사</button><button id="rf">지금 새로 받기</button></div></div>
 <details class="card" id="adm"><summary>🔒 관리자만 — 학생별 기록 (누가 어디에 몇 번) <span class="note" id="cnt"></span></summary>
 <p class="note">학생들 앞 화면에는 열지 않기 · 기부 카드 중복 확인 · 시상 근거</p>
-<div class="tw"><table><thead><tr><th>번호</th><th>이름</th><th>팀</th><th>네 컷</th><th>레코드샵</th><th>기부</th><th>랜덤볼</th><th>기부 카드</th><th>3일차 기부</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="tw"><table><thead><tr><th>번호</th><th>이름</th><th>팀</th><th>네 컷</th><th>나눔 싱글</th><th>기부</th><th>나눔볼</th><th>기부 카드</th><th>3일차 기부</th></tr></thead><tbody id="tb"></tbody></table></div>
 <div class="row"><button id="csv">표 복사 (엑셀에 붙여 넣기)</button><button id="bak">기록 파일로 저장 (백업)</button></div></details>
 <details class="card" id="aw"><summary>🏆 관리자만 — 상 배정 (2일차 19:30 마감 뒤 · 한 팀에 하나씩)</summary>
 <p class="note">결과 상 5개를 아래 순서대로, <b>아직 상이 없는 팀 중 기록이 가장 좋은 팀</b>에게 → 남은 다섯 팀 중 교사 상 4개(찬양 울림 · 말씀 새김 · 후배 배려 · 새싹 정신) → 마지막 남은 팀이 베스트 볼륨상</p>
@@ -126,9 +126,9 @@ const CUT=new Date('2027-01-25T19:30:00+09:00').getTime();
 const SHOP='https://vitna2027.github.io/shop.html';
 const BO=[ // 순서 = 시상 화면 1 · 2 · 3 · 4
  {k:'don',n:'도니의 기부',t:'도니와 함께 기쁘게 마음을 나눈 시간',u:'번 나눴어요',c:'#1E9E62'},
- {k:'rec',n:'레코드샵',t:'친구의 찬양을 마음 다해 들어 준 시간',u:'번 들어 줬어요',c:'#1767D6'},
- {k:'rb',n:'볼륨업 랜덤볼',t:'깜짝 선물로 기쁨을 나눈 시간',u:'번 열었어요',c:'#6A4CFF'},
- {k:'cut',n:'볼륨업 네 컷',t:'친구와 웃으며 우정을 남긴 시간',u:'번 남겼어요',c:'#E0307E'}];
+ {k:'rec',n:'나눔 싱글',t:'친구의 찬양을 마음 다해 들어 준 시간',u:'번 들어 줬어요',c:'#1767D6'},
+ {k:'rb',n:'나눔볼',t:'깜짝 선물로 기쁨을 나눈 시간',u:'번 열었어요',c:'#6A4CFF'},
+ {k:'cut',n:'나눔 네 컷',t:'친구와 웃으며 우정을 남긴 시간',u:'번 남겼어요',c:'#E0307E'}];
 const TC=['#FFC4C4','#FFD9A8','#FFEF9A','#CDEFC2','#BDE8E2','#C6DEFF','#FFE7A6','#D3EFC6','#C9D3FF','#E2D3FF'];
 let API=LS.g('ts_api')||LS.g('hra_api')||'', RS=LS.g('ts_roster')||'', ROWS=[];
 try{ROWS=JSON.parse(LS.g('ts_rows')||'[]')}catch(e){}
@@ -156,7 +156,7 @@ function render(){
   $('sum').textContent='기록 '+ROWS.length+'건 · 명단 '+Object.keys(R).length+'명';
 }
 $('rf').onclick=pull;
-$('csv').onclick=()=>{const rows=[...$('tb').querySelectorAll('tr')].map(tr=>[...tr.children].map(td=>td.textContent).join('\t'));navigator.clipboard.writeText(['번호\t이름\t팀\t네 컷\t레코드샵\t기부\t랜덤볼\t기부 카드\t3일차 기부'].concat(rows).join('\n')).then(()=>{$('csv').textContent='복사했어요 ✓';setTimeout(()=>$('csv').textContent='표 복사 (엑셀에 붙여 넣기)',1500);});};
+$('csv').onclick=()=>{const rows=[...$('tb').querySelectorAll('tr')].map(tr=>[...tr.children].map(td=>td.textContent).join('\t'));navigator.clipboard.writeText(['번호\t이름\t팀\t네 컷\t나눔 싱글\t기부\t나눔볼\t기부 카드\t3일차 기부'].concat(rows).join('\n')).then(()=>{$('csv').textContent='복사했어요 ✓';setTimeout(()=>$('csv').textContent='표 복사 (엑셀에 붙여 넣기)',1500);});};
 $('bak').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({rows:ROWS},null,0)],{type:'application/json'}));a.download='백스테이지_기록_'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json';a.click();};
 $('api').value=API;$('api').onchange=()=>{API=$('api').value.trim();LS.s('ts_api',API);LS.s('hra_api',API);pull();};
 $('test').onclick=async()=>{API=$('api').value.trim();LS.s('ts_api',API);LS.s('hra_api',API);try{const j=await call({a:'ping'});$('tres').innerHTML=j.ok?'<span class="ok">연결됐어요 ✓</span>':'<span class="bad">응답이 이상해요</span>';pull();}catch(e){$('tres').innerHTML='<span class="bad">연결 실패 — 주소 · 배포 설정(모든 사용자)을 확인</span>';}};
