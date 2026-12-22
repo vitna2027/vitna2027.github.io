@@ -49,6 +49,9 @@ body.scr .w{display:none}#S{position:fixed;inset:0;background:#FFFDF6;color:#2B2
 <p class="note" style="margin-top:14px"><b>③ 선생님용 QR</b> — 부스 선생님 폰 카메라로 찍으면 입력 화면(shop.html)이 이 시트에 연결돼서 열려요 · 폰 이름을 넣으면 기록에 남아요(선택)</p>
 <div class="row"><input type="text" id="dev" placeholder="폰 이름 (예: 네컷 김선생)" style="max-width:280px"><button id="mkqr">QR 만들기</button><button id="mkqrp">📷 사진 촬영 선생님 QR</button></div>
 <div id="qrbox" style="margin-top:8px"></div>
+<p class="note" style="margin-top:18px"><b>④ 초기화</b> — 리허설 · 시험 기록을 모두 지우고 새로 시작 (수련회 첫날 전에 한 번) · 기록 · 사진 목록 · 하모니룸 · 데뷔 트레이닝 합계 · 상 배정이 지워지고 사진은 휴지통으로 · 비밀번호는 구글 시트 메뉴 <b>새싹 → 초기화 비밀번호 정하기</b>에서 정해요</p>
+<div class="row"><input type="password" id="rcode" placeholder="초기화 비밀번호" style="max-width:200px" autocomplete="off"><label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="rok" style="width:18px;height:18px"> 시험 기록을 모두 지우는 것을 확인했어요</label><button id="rbtn" style="background:#C2261E;color:#fff;border-color:#C2261E">모든 기록 초기화</button></div>
+<div class="note" id="rres"></div>
 </details>
 </div>
 <div id="S" hidden><div class="sw"><div class="sh"><div><div class="sk">새싹 백스테이지 · 함께한 시간</div><div class="stt" id="Stt"></div><div class="ss"><span id="Sss"></span> · <span id="SC"></span></div></div></div><div id="SR"></div><div class="sf"><span class="tabs" id="Stab"></span><span>1 · 2 · 3 · 4 키로 바꾸기 (도니의 기부는 숫자 없이) · 화면 클릭 = 숫자 붙여 넣기 · VOLUME UP! ON STAGE!</span></div></div></div>
@@ -279,6 +282,16 @@ $('phRf').onclick=phPull;
 $('phTb').onclick=async e=>{const b=e.target.closest('button[data-ph]');if(!b)return;b.disabled=true;try{const g=await call({a:'jobimg',id:b.dataset.ph});if(!g.ok)throw 0;
   const a=document.createElement('a');a.href='data:image/jpeg;base64,'+g.img;a.download='사진촬영_'+b.dataset.ph+'.jpg';a.click();}catch(x){alert('사진을 받지 못했어요');}b.disabled=false;};
 setInterval(phPull,30000);setTimeout(phPull,1500);
+$('rbtn').onclick=async()=>{const c=$('rcode').value.trim();
+  if(!API){$('rres').textContent='먼저 ① 연결 주소를 넣어 주세요';return;}
+  if(!$('rok').checked){$('rres').textContent='확인 칸을 체크해 주세요';return;}
+  if(c.length<4){$('rres').textContent='초기화 비밀번호를 넣어 주세요';return;}
+  $('rbtn').disabled=true;$('rres').textContent='지우는 중…';
+  try{const j=await call({a:'reset',code:c});
+    if(j.ok){ROWS=[];LS.s('ts_rows','[]');$('rcode').value='';$('rok').checked=false;$('rres').innerHTML='<span class="ok">초기화했어요 ✓ '+new Date().toLocaleTimeString('ko-KR')+'</span> · 키오스크 토큰은 키오스크 설정(*)에서 0으로 · 부스 폰에 보관 중인 기록이 있으면 먼저 보내졌는지 확인';render();pull();phPull();}
+    else $('rres').innerHTML='<span class="bad">'+(j.err==='nocode'?'아직 비밀번호가 없어요 — 구글 시트 메뉴 새싹 → 초기화 비밀번호 정하기':j.err==='code'?'비밀번호가 달라요':'초기화하지 못했어요')+'</span>';
+  }catch(e){$('rres').innerHTML='<span class="bad">연결 실패 — 인터넷 · 앱스 스크립트 새 버전 배포 확인</span>';}
+  $('rbtn').disabled=false;};
 $('mkqrp').onclick=()=>{if(!API){$('qrbox').innerHTML='<span class="bad">① 연결 주소부터</span>';return;}const d=$('dev').value.trim()||'사진 촬영';const url=PHOTO+'#api='+encodeURIComponent(API)+'&d='+encodeURIComponent(d);
   try{$('qrbox').innerHTML=QR.svg(url)+'<div class="note">'+esc(d)+' · 사진 촬영 선생님용 · 이 QR은 선생님들끼리만 (단톡 공지 금지)</div><button id="qrsavep" style="margin-top:8px">📱 QR 카드 이미지로 저장</button>';
     $('qrsavep').onclick=()=>qrCard(QR.svg(url,600),'새싹 백스테이지','사진 촬영 선생님 QR · '+d,['선생님 폰 카메라로 찍으면 사진 촬영 화면이 열려요','번호 → 촬영 → 인쇄 · 한 명 = 토큰 1개 = 1장','키오스크 맥북이 받아 바로 인쇄해요'],'사진촬영_QR','#E0307E');}
