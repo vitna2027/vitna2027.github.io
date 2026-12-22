@@ -35,6 +35,7 @@ header h1{margin:0;font-size:20px}header small{font-size:12px;font-weight:700}
   <div class="lab">① 찍을 학생 명찰 번호 — 한 명 = 토큰 1개 = 사진 1장</div>
   <div class="numrow"><input id="num" type="tel" inputmode="numeric" maxlength="3" placeholder="번호"><button class="btn add" id="add">+ 추가</button></div>
   <div class="chips" id="chips"></div>
+  <button class="btn" id="clr" style="display:none;background:#fff;border:3px solid #2B2B2B;color:#2B2B2B;margin-bottom:10px">번호 모두 지우기</button>
   <button class="btn y" id="toCam" disabled>② 촬영하기</button>
   <div class="note">두 명이 함께 찍으면 번호 두 개 → 토큰 2개 · 사진 2장. 번호를 누르면 빠져요.<br>들고 찍는 프레임을 든 모습을 세로로 찍어요.</div>
 </div>
@@ -66,10 +67,11 @@ if(!API){$('setup').style.display='block';$('s1').classList.remove('on');}
 let NUMS=[],stream=null,img='';
 const fmt=n=>n<100?String(n).padStart(2,'0'):String(n);
 function go(n){['s1','s2','s3'].forEach(s=>$(s).classList.toggle('on',s===n));window.scrollTo(0,0);}
-function chips(){$('chips').innerHTML=NUMS.map((n,i)=>`<span class="chip" data-i="${i}">${fmt(n)}번<b>×</b></span>`).join('');$('toCam').disabled=!NUMS.length;
+function chips(){$('chips').innerHTML=NUMS.map((n,i)=>`<span class="chip" data-i="${i}">${fmt(n)}번<b>×</b></span>`).join('');$('toCam').disabled=!NUMS.length;$('clr').style.display=NUMS.length?'block':'none';
   $('toCam').textContent=NUMS.length?`② 촬영하기 · ${NUMS.length}장`:'② 촬영하기';}
 function addNum(){const n=parseInt($('num').value,10);if(n>0&&n<1000&&NUMS.length<8&&!NUMS.includes(n))NUMS.push(n);$('num').value='';chips();$('num').focus();}
 $('add').onclick=addNum;$('num').onkeydown=e=>{if(e.key==='Enter')addNum();};
+$('clr').onclick=()=>{NUMS=[];$('num').value='';chips();$('num').focus();};
 $('chips').onclick=e=>{const c=e.target.closest('.chip');if(c){NUMS.splice(+c.dataset.i,1);chips();}};
 async function cam(){if(stream)return;try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}}});$('v').srcObject=stream;}
   catch(e){alert('카메라를 켤 수 없어요 — 브라우저의 카메라 허용을 확인해 주세요');}}
