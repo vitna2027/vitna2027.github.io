@@ -2376,8 +2376,8 @@ input{border:3px solid #2B2B2B}
       <input id="phoApi" placeholder="연결 주소 (관리자 화면 ⚙ ①의 주소)" style="font-size:12px;padding:6px;border-radius:8px;border:0;width:260px" onchange="setPhoApi(this.value)">
       <div id="phoSt" style="font-size:12px;color:#BFD0FF;line-height:1.4">꺼짐 — 주소를 넣으면 선생님 폰 사진을 받아 바로 인쇄해요 (인터넷 필요)</div>
       <b style="color:#fff;margin-top:6px">토큰</b>
-      <label style="display:flex;gap:6px;align-items:center;color:#fff"><input type="checkbox" id="tokOn" style="width:18px;height:18px;flex:none;margin:0" onchange="setTokOn(this.checked)"> 토큰 모드 (토큰만큼만 인쇄)</label>
-      <div style="display:flex;gap:6px"><button onclick="addTok(1)">＋1</button><button onclick="addTok(-1)">－1</button><button onclick="setTok(0)">0으로</button></div>
+      <label style="display:flex;gap:6px;align-items:center;color:#fff"><input type="checkbox" id="tokOn" style="width:18px;height:18px;flex:none;margin:0" onchange="setTokOn(this.checked)"> 토큰 모드 (토큰만큼만 인쇄 · 부스 선생님 폰 '나눔 네 컷' 입력이 저절로 충전)</label>
+      <div style="display:flex;gap:6px"><button onclick="addTok(1)">＋1</button><button onclick="addTok(-1)">－1</button><button onclick="setTok(0);tkReset()">0으로</button></div>
       <div style="font-size:12px;color:#BFD0FF;line-height:1.5">· 무선 숫자 키패드: <b>+</b> 토큰 1개 받음 · <b>−</b> 잘못 눌렀을 때<br>· 토큰 투입구(코인 셀렉터)는 토큰 1개마다 <b>F9</b> 신호 (F10 = 빼기)<br>· 1장 = 토큰 1개 · 남은 토큰은 다음 사람에게 넘어가니 2분 지나면 알림</div>
     </div>
   </div>
@@ -2513,7 +2513,7 @@ async function startShoot(){
 function addThumb(k,i){
   const d=document.createElement('div');d.className='cell';d.dataset.i=i;
   const im=document.createElement('img');im.src=k.toDataURL('image/jpeg',.7);d.appendChild(im);
-  d.onclick=()=>toggle(i,d);pgrid.appendChild(d);
+  d.onclick=ev=>{ev.stopPropagation();if(mode!=='select'||stage!=='pick')return;lastAct=Date.now();cur=[...pgrid.children].indexOf(d);curPaint();btnOk();};pgrid.appendChild(d);
 }
 function toggle(i,d){
   const p=sel.indexOf(i);
@@ -2540,7 +2540,7 @@ function tokUI(){const t=document.getElementById('tok');t.style.display=tokOn?'f
 let waitShown=false;
 function setTok(n){tokens=Math.max(0,n);lastAct=Date.now();tokSave();if(tokens>0)waitShown=false;tokUI();}
 function addTok(d){setTok(tokens+d);const t=document.getElementById('tok');t.classList.remove('bump');void t.offsetWidth;t.classList.add('bump');if(d>0)say('토큰 '+tokens+'개 — '+(mode==='idle'?'SPACE로 촬영 시작!':'장수를 골라 주세요'));}
-function setTokOn(on){tokOn=on;tokSave();tokUI();}
+function setTokOn(on){tokOn=on;if(on)tkReset();tokSave();tokUI();}
 setInterval(()=>{const al=document.getElementById('tokalert');
   if(tokOn&&tokens>0&&mode==='idle'&&!printing&&Date.now()-lastAct>120000){al.textContent='남은 토큰 '+tokens+'개 — 2분째 아무도 쓰지 않았어요. 선생님 확인: 다음 사람 것이 아니면 − 로 줄이거나 ⚙ → 0으로';al.style.display='block';}
   else al.style.display='none';},3000);
@@ -2774,6 +2774,20 @@ async function phoPoll(){
   }catch(e){phoMsg('연결 안 됨 — 인터넷 확인 ('+new Date().toLocaleTimeString('ko-KR')+')');}
   phoBusy=false;}
 setInterval(phoPoll,5000);
+// v21.67 토큰 — 선생님 폰 '나눔 네 컷 · 토큰 n · 완료'가 들어오면 키오스크 토큰 +n (방금 것 취소면 −n) · 토큰 모드일 때만
+let tkSince=+(localStorage.getItem('tkSince')||0)||Date.now(),tkSum=+(localStorage.getItem('tkSum')||0)||0,tkBusy=false;
+try{localStorage.setItem('tkSince',String(tkSince));}catch(e){}
+function tkReset(){tkSince=Date.now();tkSum=0;try{localStorage.setItem('tkSince',String(tkSince));localStorage.setItem('tkSum','0');}catch(e){}}
+async function tkPoll(){
+  if(!tokOn||!phoApi||tkBusy||document.hidden)return;
+  tkBusy=true;
+  try{const j=await phoCall({a:'all'});
+    if(j.ok&&j.rows){let sum=0;j.rows.forEach(r=>{if(r[4]==='cut'&&r[1]>=tkSince)sum+=Number(r[3])||0;});
+      const d=sum-tkSum;tkSum=sum;try{localStorage.setItem('tkSum',String(tkSum));}catch(e){}
+      if(d)addTok(d);}
+  }catch(e){}
+  tkBusy=false;}
+setInterval(tkPoll,3000);
 document.addEventListener('DOMContentLoaded',()=>{const i=document.getElementById('phoApi');if(i)i.value=phoApi;if(phoApi)phoMsg('켜짐 — 사진을 기다리는 중');});
 function reset(){stage='pick';cur=0;shots=[];sel=[];pgrid.innerHTML='';mode='idle';printing=false;copies=1;copiesLeft=0;buildCopies();
   selbox.style.display='none';idlebox.style.display='flex';updatePick();document.getElementById('team').value='';tokUI();}
@@ -2803,6 +2817,12 @@ function btnOk(){
   if(cpCur==='back'){stage='pick';const last=sel[sel.length-1];const el=[...pgrid.children].find(x=>+x.dataset.i===last);if(el)toggle(last,el);cur=[...pgrid.children].indexOf(el);curPaint();buildCopies();return;}
   doPrint();}
 
+// v21.67 마우스 — 왼쪽 클릭 = ● 확인(사진을 바로 눌러 고르기) · 오른쪽 클릭 · 휠 = ▶ 다음
+const busyM=()=>document.getElementById('pover').style.display==='flex'||panel.classList.contains('show');
+document.addEventListener('click',e=>{if(busyM())return;if(e.target.closest('button,input,select,a,label,#panel,#staffnote'))return;
+  lastAct=Date.now();btnOk();});
+document.addEventListener('contextmenu',e=>{e.preventDefault();if(busyM())return;lastAct=Date.now();btnNext(1);});
+let wheelT=0;document.addEventListener('wheel',e=>{if(busyM())return;const n=Date.now();if(n-wheelT<250)return;wheelT=n;lastAct=n;btnNext(e.deltaY>0?1:-1);},{passive:true});
 document.addEventListener('keydown',e=>{
   if(document.getElementById('pover').style.display==='flex'&&e.key!=='*'){e.preventDefault();return;}
   if(e.key==='Escape'){if(!panel.classList.contains('show'))return;const n=Date.now();if(n-escT<1500){window.close();}escT=n;return;}   // 끄기는 설정(*)을 연 상태에서 Esc 두 번 — 리모컨 버튼으로 꺼지지 않게
