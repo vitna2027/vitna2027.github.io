@@ -71,7 +71,7 @@ button.big{padding:16px;border:0;border-radius:12px;font-size:19px;font-weight:9
 @media print{
  @page{size:4in 6in;margin:0}
  body{background:#fff}
- #wrap{display:none!important}#toast{display:none!important}
+ #wrap{display:none!important}#toast{display:none!important}#pover{display:none!important}
  #printArea{display:block}
  html,body{margin:0!important;padding:0!important}
  #printArea{position:fixed;left:0;top:0;margin:0;padding:0}
@@ -2356,6 +2356,7 @@ input{border:3px solid #2B2B2B}
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }</style></head>
 <body>
+<div id="staffnote" style="position:fixed;left:36px;bottom:36px;z-index:50;background:#FFD86B;color:#2B2B2B;border:3px solid #2B2B2B;border-radius:14px;padding:8px 16px;font:700 17px/1.45 'Noto Sans KR',sans-serif;box-shadow:0 4px 0 #2B2B2B">선생님 확인 · 켤 때마다 학생 전에 <b>시험 1장</b> → 저장 폴더 <b>허용</b><br><span style="font-size:13px;font-weight:500">저장되면 이 안내는 저절로 사라져요</span></div>
 <div id="wrap">
   <div id="cam">
     <video id="v" class="mir" autoplay playsinline muted></video>
@@ -2371,6 +2372,9 @@ input{border:3px solid #2B2B2B}
       <div id="camMsg" style="font-size:13px;line-height:1.45;color:#FFD3DC;font-weight:700;max-width:260px"></div>
       <button onclick="pickDir()">📁 저장 폴더 지정</button>
       <button onclick="toggleMirror()">↔ 좌우 반전 (M)</button>
+      <b style="color:#fff;margin-top:6px">선생님 폰 사진 받기</b>
+      <input id="phoApi" placeholder="연결 주소 (관리자 화면 ⚙ ①의 주소)" style="font-size:12px;padding:6px;border-radius:8px;border:0;width:260px" onchange="setPhoApi(this.value)">
+      <div id="phoSt" style="font-size:12px;color:#BFD0FF;line-height:1.4">꺼짐 — 주소를 넣으면 선생님 폰 사진을 받아 바로 인쇄해요 (인터넷 필요)</div>
       <b style="color:#fff;margin-top:6px">토큰</b>
       <label style="display:flex;gap:6px;align-items:center;color:#fff"><input type="checkbox" id="tokOn" style="width:18px;height:18px;flex:none;margin:0" onchange="setTokOn(this.checked)"> 토큰 모드 (토큰만큼만 인쇄)</label>
       <div style="display:flex;gap:6px"><button onclick="addTok(1)">＋1</button><button onclick="addTok(-1)">－1</button><button onclick="setTok(0)">0으로</button></div>
@@ -2386,7 +2390,7 @@ input{border:3px solid #2B2B2B}
       <div style="flex:1;min-height:0;display:flex;flex-direction:column"><div style="font-size:15px;color:#777;margin-bottom:6px;font-weight:700">프레임 고르기 (1~6)</div>
 <div id="fthumbs" style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:10px"></div></div>
       <button class="big go" onclick="startShoot()">● 확인 버튼 = 촬영 시작 (5초 × 8컷)</button>
-      <div class="tip">· ▶ 다음 버튼으로 프레임 바꾸기 · 5초마다 한 컷, 모두 8컷!<br>· 다 찍으면 이 자리에 사진 8장 — <b>4장</b> 고르고, 몇 장 뽑을지 정하고, 다시 <b>● 확인</b><br>· 4×6 한 장에 같은 네컷 두 줄 — 가운데를 잘라 두 사람이 나눠요</div>
+      <div class="tip">· ▶ 다음 버튼으로 프레임 바꾸기 · 5초마다 한 컷, 모두 8컷!<br>· 다 찍으면 이 자리에 사진 8장 — <b>4장</b> 고르고, 몇 장 뽑을지 정하고, 다시 <b>● 확인</b><br>· 4×6 한 장에 같은 네컷 두 줄 — <b>밖의 선생님</b>이 반으로 잘라 두 사람에게 나눠 줘요</div>
     </div>
     <div id="selbox">
       <h3 id="selmsg">마음에 드는 <span>4장</span>을 눌러 주세요 <span id="picked" style="font-size:14px;color:#9BD8FF"></span></h3>
@@ -2400,6 +2404,7 @@ input{border:3px solid #2B2B2B}
   </div>
 </div>
 <div id="toast"></div>
+<div id="pover" style="display:none;position:fixed;inset:0;z-index:50;background:rgba(255,250,235,.97);flex-direction:column;align-items:center;justify-content:center;gap:28px;text-align:center;font-family:Jua,sans-serif;color:#2B2B2B"><div id="poT" style="font-size:64px;line-height:1.25"></div><div id="poS" style="font-size:72px;color:#FFB3C6;-webkit-text-stroke:3px #2B2B2B;letter-spacing:.04em">VOLUME UP!</div></div>
 <canvas id="c" width="1200" height="1800" style="display:none"></canvas>
 <div id="printArea"><img id="pimg"></div>
 <script>
@@ -2410,7 +2415,7 @@ btnPrint=document.getElementById('btnPrint'),
 c=document.getElementById('c'),x=c.getContext('2d');
 let shots=[],sel=[],mode='idle',theme=0,mirror=true,stream=null,dirHandle=null,printing=false,copies=1,copiesLeft=0;
 
-// v21.63 카메라: 노트북(윈도우·맥) / 휴대폰(갤럭시 휴대폰과 연결·아이폰 연속성) 둘 다
+// v21.66 카메라: 노트북(윈도우·맥) / 휴대폰(갤럭시 휴대폰과 연결·아이폰 연속성) 둘 다
 const PHONE=/camo|iphone|continuity|연속성|virtual|link to windows|phone link|휴대폰|연결된|galaxy s|galaxy z|droid|iriun|epoccam/i;
 const LAPTOP=/integrated|built|internal|내장|hd camera|hd webcam|facetime|webcam|user facing|front|realtek|usb video|uvc/i;
 const CAMERR={NotAllowedError:'카메라 권한이 막혀 있어요. 주소창 왼쪽 아이콘 → 카메라 "허용" 후 새로고침. 윈도우는 설정 → 개인 정보 → 카메라 → "카메라 액세스"와 "데스크톱 앱이 카메라에 액세스" 켜기.',
@@ -2525,8 +2530,8 @@ function toggle(i,d){
   curPaint&&curPaint();
 }
 function buildCopies(){const b=document.getElementById('copies');b.innerHTML='';const mx=tokOn?Math.min(5,tokens):5;if(tokOn&&copies>Math.max(1,mx))copies=Math.max(1,mx);for(let n=1;n<=5;n++){const o=document.createElement('button');o.textContent=n;o.dataset.v=n;const off=tokOn&&n>tokens;o.className=(n===copies&&!off?'on':'')+(off?' off':'');o.onclick=()=>{if(off){say('토큰이 '+tokens+'개라 '+n+'장은 안 돼요');return;}copies=n;cpCur=n;buildCopies();};b.appendChild(o);}if(mode==='select'&&stage==='copies'){const k=document.createElement('button');k.className='back';k.dataset.v='back';k.textContent='↩ 다시 고르기';k.onclick=()=>{cpCur='back';btnOk();};b.appendChild(k);}curPaint&&curPaint();}
-// v21.63 토큰 — 토큰 1개 = 1장 · 무선 키패드(+/−) · 투입구(F9/F10) · 선생님 버튼
-let tokOn=true,tokens=0,lastAct=Date.now();
+// v21.66 토큰 — 토큰 1개 = 1장 · 무선 키패드(+/−) · 투입구(F9/F10) · 선생님 버튼
+let tokOn=false,tokens=0,lastAct=Date.now();   // 토큰 기록은 부스 선생님 폰 입력에서 — 키오스크 토큰 모드는 기본 꺼짐
 try{const a=localStorage.getItem('boothTokOn');if(a!==null)tokOn=a==='1';tokens=Math.max(0,parseInt(localStorage.getItem('boothTokens')||'0')||0);}catch(e){}
 function tokSave(){try{localStorage.setItem('boothTokOn',tokOn?'1':'0');localStorage.setItem('boothTokens',String(tokens));}catch(e){}}
 function tokUI(){const t=document.getElementById('tok');t.style.display=tokOn?'flex':'none';document.getElementById('tokn').textContent='토큰 '+tokens;t.classList.toggle('zero',tokens===0);
@@ -2548,7 +2553,7 @@ function updatePick(){
   btnPrint.classList.toggle('on',sel.length===4);}
 
 const CW=600, CH=1800;           // 한 스트립(열) 크기
-const CUT={x:40,w:520,h:330,y0:170,dy:352};
+const CUT={x:24,w:552,h:348,y0:150,dy:366};
 function rr(g,x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r);}
 function cover(g,img,dx,dy,dw,dh){const iw=img.width,ih=img.height,s=Math.max(dw/iw,dh/ih),sw=dw/s,sh=dh/s;
  g.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,dx,dy,dw,dh);}
@@ -2628,63 +2633,61 @@ function spk(g,x,y,r,c){if(!/^#FF/i.test(c))c='#FFB3C6';note(g,x-r*.3,y-r*.4,r*.
 function blobc(g,x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
 function base(g,bg,acc,title,sub,icon){
  g.fillStyle=bg;g.fillRect(0,0,CW,CH);
- g.strokeStyle=INKC;g.lineWidth=4;rr(g,14,14,CW-28,CH-28,30);g.stroke();
- blobc(g,96,92,58,acc);ch(g,icon,96,92,118);
- g.textAlign='center';g.fillStyle=INKC;let fs=54;g.font=fs+'px Jua';while(g.measureText(title).width>380&&fs>30){fs-=2;g.font=fs+'px Jua';}g.fillText(title,330,98);
- g.font='700 30px Gaegu';g.fillStyle='#777';g.fillText(sub,330,138);}
+ blobc(g,96,84,58,acc);ch(g,icon,96,84,118);
+ g.textAlign='center';g.fillStyle=INKC;let fs=54;g.font=fs+'px Jua';while(g.measureText(title).width>380&&fs>30){fs-=2;g.font=fs+'px Jua';}g.fillText(title,330,90);
+ g.font='700 30px Gaegu';g.fillStyle='#777';g.fillText(sub,330,128);}
 function cutL(g,img,i,r=24,lw=4,c=INKC){const y=CUT.y0+i*CUT.dy;g.save();rr(g,CUT.x,y,CUT.w,CUT.h,r);g.clip();cover(g,img,CUT.x,y,CUT.w,CUT.h);g.restore();
  g.strokeStyle=c;g.lineWidth=lw;rr(g,CUT.x,y,CUT.w,CUT.h,r);g.stroke();return y;}
 function footer(g,team,acc,tag,icon){
- g.textAlign='center';g.fillStyle=INKC;g.font='40px Jua';g.fillText(team||'새싹 엔터 · 2027 겨울수련회',300,1622);
- g.font='700 28px Gaegu';g.fillStyle='#777';g.fillText('2027.1.24–26 · 안산빛나교회 중등부',300,1664);
- g.fillStyle=acc;rr(g,170,1712,260,46,23);g.fill();g.strokeStyle=INKC;g.lineWidth=3;rr(g,170,1712,260,46,23);g.stroke();
- g.fillStyle=INKC;g.font='26px Jua';g.fillText(tag,300,1745);
- ch(g,icon,500,1700,110);spk(g,92,1700,18,'#FFD86B');}
+ g.textAlign='center';g.fillStyle=INKC;g.font='40px Jua';g.fillText(team||'새싹 엔터 · 2027 겨울수련회',300,1660);
+ g.font='700 28px Gaegu';g.fillStyle='#777';g.fillText('2027.1.24–26 · 안산빛나교회 중등부',300,1698);
+ g.fillStyle=acc;rr(g,170,1722,260,46,23);g.fill();g.strokeStyle=INKC;g.lineWidth=3;rr(g,170,1722,260,46,23);g.stroke();
+ g.fillStyle=INKC;g.font='26px Jua';g.fillText(tag,300,1755);
+ ch(g,icon,530,1738,84);spk(g,64,1744,18,'#FFD86B');}
 // 1 새싹이 (민트)
 function f1(g,s,team){base(g,'#FFFFFF','#D7F2E5','새싹 엔터','우리들의 네 컷',`head`);
- for(let i=0;i<4;i++){const y=cutL(g,s[i],i,24,i===2?8:4,i===2?'#7FCFAE':INKC);}
- ch(g,'kidwave',520,CUT.y0+2*CUT.dy+CUT.h-30,120);spk(g,560,150,20,'#FFD86B');spk(g,44,700,14,'#BDEBD7');
+ for(let i=0;i<4;i++){const y=cutL(g,s[i],i,24,6,'#2E8B6A');}
+ ch(g,'kidwave',536,CUT.y0+2*CUT.dy+CUT.h-30,120);spk(g,576,130,20,'#FFD86B');spk(g,28,704,14,'#BDEBD7');
  footer(g,team,'#BDEBD7','나눔 네 컷','head');}
 // 2 도니와 친구들 (버터)
 function f2(g,s,team){base(g,'#FFFEF8','#FFF1B8','도니와 친구들','반짝반짝 네 컷','doni');
- for(let i=0;i<4;i++)cutL(g,s[i],i,24);
- ch(g,'doni',70,CUT.y0+CUT.dy+40,110);ch(g,'doni',530,CUT.y0+3*CUT.dy+CUT.h-40,110);
- spk(g,560,160,20,'#FFB3C6');spk(g,40,1150,16,'#FFD86B');
+ for(let i=0;i<4;i++)cutL(g,s[i],i,24,6,'#B8860B');
+ ch(g,'doni',54,CUT.y0+CUT.dy+40,110);ch(g,'doni',546,CUT.y0+3*CUT.dy+CUT.h-40,110);
+ spk(g,576,140,20,'#FFB3C6');spk(g,24,1173,16,'#FFD86B');
  footer(g,team,'#FFE37A','도니와 친구들','doni');}
 // 3 말씀 앨범 (라일락)
 function f3(g,s,team){base(g,'#FFFFFF','#E6DEFF','말씀 앨범','크게 찬양할 것이라 · 시 145:3','book');
- for(let i=0;i<4;i++)cutL(g,s[i],i,24);
- ch(g,'book',520,CUT.y0+CUT.h-10,120);spk(g,46,CUT.y0+2*CUT.dy+20,16,'#CBBBFF');spk(g,560,150,18,'#FFD86B');
+ for(let i=0;i<4;i++)cutL(g,s[i],i,24,6,'#6E55C2');
+ ch(g,'book',536,CUT.y0+CUT.h-10,120);spk(g,30,CUT.y0+2*CUT.dy+20,16,'#CBBBFF');spk(g,576,130,18,'#FFD86B');
  footer(g,team,'#CBBBFF','말씀 앨범','book');}
 // 4 ON STAGE (하늘 · 조명)
 function f4(g,s,team){base(g,'#FFFFFF','#D9ECFF','ON STAGE!','일상이 무대다','mic');
- g.save();g.globalAlpha=.55;g.fillStyle='#FFF1B8';g.beginPath();g.moveTo(250,150);g.lineTo(350,150);g.lineTo(560,1580);g.lineTo(40,1580);g.fill();g.restore();
- for(let i=0;i<4;i++)cutL(g,s[i],i,24,i===2?8:4,i===2?'#7DB7F0':INKC);
- ch(g,'star',80,CUT.y0+2*CUT.dy+10,100);ch(g,'mic',525,CUT.y0+3*CUT.dy+CUT.h-30,110);spk(g,560,160,18,'#FFD86B');
+ g.save();g.globalAlpha=.55;g.fillStyle='#FFF1B8';g.beginPath();g.moveTo(250,130);g.lineTo(350,130);g.lineTo(576,1596);g.lineTo(24,1596);g.fill();g.restore();
+ for(let i=0;i<4;i++)cutL(g,s[i],i,24,6,'#3C78C8');
+ ch(g,'star',64,CUT.y0+2*CUT.dy+10,100);ch(g,'mic',541,CUT.y0+3*CUT.dy+CUT.h-30,110);spk(g,576,140,18,'#FFD86B');
  footer(g,team,'#A9D3FF','ON STAGE!','star');}
 // 5 우리는 한 팀 (핑크)
 function f5(g,s,team){base(g,'#FFFFFF','#FFE0E8','우리는 한 팀','VOLUME UP! 다 함께','heart');
- for(let i=0;i<4;i++)cutL(g,s[i],i,24);
- ch(g,'kidup',70,CUT.y0+CUT.dy+CUT.h-40,110);ch(g,'kidwave',530,CUT.y0+3*CUT.dy+CUT.h-40,110);ch(g,'heart',520,CUT.y0+10,80);
- spk(g,44,600,16,'#FFD86B');footer(g,team,'#FFC3DC','우리는 한 팀','heart');}
+ for(let i=0;i<4;i++)cutL(g,s[i],i,24,6,'#D9578A');
+ ch(g,'kidup',54,CUT.y0+CUT.dy+CUT.h-40,110);ch(g,'kidwave',546,CUT.y0+3*CUT.dy+CUT.h-40,110);ch(g,'heart',536,CUT.y0+10,80);
+ spk(g,28,598,16,'#FFD86B');footer(g,team,'#FFC3DC','우리는 한 팀','heart');}
 // 6 VOLUME UP! (노랑 · 볼륨 막대)
 function vbars(g,x,y,n,h,c1,c2){for(let k=0;k<n;k++){const bh=h*(k+1)/n;g.fillStyle=k<n-2?c1:c2;rr(g,x+k*15,y+h-bh,10,bh,4);g.fill();g.strokeStyle=INKC;g.lineWidth=2;rr(g,x+k*15,y+h-bh,10,bh,4);g.stroke();}}
 function f6(g,s,team){base(g,'#FFFFFF','#FFF1B8','VOLUME UP!','다 함께 크게','kidup');
- vbars(g,486,58,5,70,'#FFD86B','#FFB3C6');
- for(let i=0;i<4;i++)cutL(g,s[i],i,24,i===2?8:4,i===2?'#FFB3C6':INKC);
- ch(g,'kidwave',80,CUT.y0+2*CUT.dy+10,100);vbars(g,488,CUT.y0+3*CUT.dy+CUT.h-78,5,62,'#FFD86B','#FFB3C6');
+ vbars(g,486,50,5,70,'#FFD86B','#FFB3C6');
+ for(let i=0;i<4;i++)cutL(g,s[i],i,24,6,'#E06C2E');
+ ch(g,'kidwave',64,CUT.y0+2*CUT.dy+10,100);vbars(g,504,CUT.y0+3*CUT.dy+CUT.h-78,5,62,'#FFD86B','#FFB3C6');
  footer(g,team,'#FFD86B','VOLUME UP!','kidup');}
 const FRAMES=[['새싹이',f1],['도니와 친구들',f2],['말씀 앨범',f3],['ON STAGE',f4],['우리는 한 팀',f5],['VOLUME UP!',f6]];
 
-const SAFE=0.95; // 인쇄 여백 없음 확장으로 잘리는 가장자리 대비
+const SAFE=0.97; // 인쇄 여백 없음 확장으로 잘리는 가장자리 대비
 function compose(){
  const tm=document.getElementById('team').value.trim()||(/^\d+$/.test(teamNo)?teamNo+'팀 · 새싹 엔터':'');
  const four=sel.map(ix=>shots[ix]);
  x.clearRect(0,0,1200,1800);
  x.fillStyle='#FFFFFF';x.fillRect(0,0,1200,1800);
  for(let col=0;col<2;col++){x.save();x.translate(col*600+300,900);x.scale(SAFE,SAFE);x.translate(-300,-900);FRAMES[theme][1](x,four,tm);x.restore();}
- x.strokeStyle='rgba(130,140,160,.9)';x.setLineDash([10,10]);x.lineWidth=2;
- x.beginPath();x.moveTo(600,0);x.lineTo(600,1800);x.stroke();x.setLineDash([]);
+ x.strokeStyle='#8A93A3';x.lineWidth=3;x.beginPath();x.moveTo(600,0);x.lineTo(600,60);x.moveTo(600,1740);x.lineTo(600,1800);x.stroke(); // 재단 표시: 위아래 끝에만
 }
 async function buildThumbs(){
  await IMGREADY;
@@ -2703,7 +2706,7 @@ async function buildThumbs(){
 }
 buildThumbs();
 // v9.3 팀 번호 (선택): 고르면 파일 이름에 붙고, 안 고르면 예전처럼 날짜만
-let teamNo='';   // v21.63: 팀 이름 · 팀 번호 입력 없앰 — 사진 아래는 늘 '새싹 엔터 · 2027 겨울수련회'
+let teamNo='';   // v21.66: 팀 이름 · 팀 번호 입력 없앰 — 사진 아래는 늘 '새싹 엔터 · 2027 겨울수련회'
 function buildTno(){const b=document.getElementById('tno');b.innerHTML='<span>팀 번호 (선택)</span>';
  ['없음','1','2','3','4','5','6','7','8','9','10','자유'].forEach(k=>{const val=k==='없음'?'':k;
   const o=document.createElement('button');o.textContent=k;o.className=val===teamNo?'on':'';
@@ -2714,6 +2717,7 @@ function idb(mode,fn){return new Promise(res=>{try{const o=indexedDB.open('nck',
  o.onsuccess=()=>{try{const t=o.result.transaction('kv',mode);const r=fn(t.objectStore('kv'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>res(null);}catch(e){res(null);}};o.onerror=()=>res(null);}catch(e){res(null);}});}
 idb('readonly',st=>st.get('dir')).then(h=>{if(h&&!dirHandle)dirHandle=h;});
 let dirAsked=false;
+function staffOK(){const n=document.getElementById('staffnote');if(n)n.style.display='none';}
 async function pickDir(){dirAsked=true;try{dirHandle=await window.showDirectoryPicker({mode:'readwrite'});await idb('readwrite',st=>st.put(dirHandle,'dir'));say('저장 폴더 설정 완료!');}catch(e){}}
 async function dirOK(){if(!dirHandle)return false;try{const o={mode:'readwrite'};
  if(await dirHandle.queryPermission(o)==='granted')return true;return (await dirHandle.requestPermission(o))==='granted';}catch(e){return false;}}
@@ -2730,13 +2734,13 @@ async function saveFiles(){
       const b2=await new Promise(r=>shots[sel[i]].toBlob(r,'image/jpeg',.92));
       const f2=await dirHandle.getFileHandle(name+'_컷'+(i+1)+'.jpg',{create:true});
       const w2=await f2.createWritable();await w2.write(b2);await w2.close();}
-    return;}catch(e){}}
+    staffOK();return;}catch(e){}}
   const a=document.createElement('a');a.download=name+'.jpg';a.href=URL.createObjectURL(blob);a.click();
 }
 async function doPrint(){
   if(sel.length!==4||printing)return;
   if(tokOn&&copies>tokens){say(tokens?('토큰 '+tokens+'개 — '+tokens+'장까지 뽑을 수 있어요'):'토큰이 없어요 — 선생님께 토큰을 드리세요');buildCopies();return;}
-  printing=true;
+  printing=true;poStart(copies);   // 누르는 순간 바로 안내 화면
   if(tokOn){tokens-=copies;tokSave();tokUI();}
   if(!(await dirOK())&&!dirHandle&&!dirAsked){try{await pickDir();}catch(e){}}
   compose();
@@ -2745,14 +2749,39 @@ async function doPrint(){
   copiesLeft=copies;
   setTimeout(()=>window.print(),250);
 }
-window.onafterprint=()=>{copiesLeft--;if(copiesLeft>0){setTimeout(()=>window.print(),600);}else{printing=false;setTimeout(reset,800);}};
+// 인쇄 안내 화면 — 인쇄를 누르면 바로 '사진은 밖의 선생님께' 5초 → 첫 화면 (다음 차례를 빨리 받기 · 장수만큼 프린터로 다 보낸 뒤에 넘어감)
+let poT0=0,poSent=false,poTimer=null;
+function poStart(n){poSent=false;poT0=Date.now();const o=document.getElementById('pover');o.style.display='flex';document.getElementById('poT').innerHTML='사진은 밖의 <b>선생님께</b> 받으세요';clearInterval(poTimer);poTimer=setInterval(poTick,200);}
+function poTick(){if(poSent&&Date.now()-poT0>=5000){clearInterval(poTimer);document.getElementById('pover').style.display='none';printing=false;reset();}}
+function poDone(){poSent=true;}
+window.onafterprint=()=>{copiesLeft--;if(copiesLeft>0){setTimeout(()=>window.print(),600);}else if(phoJob){const id=phoJob;phoJob=null;printing=false;phoCall({a:'jobdone',id}).catch(()=>{});phoMsg('인쇄 끝 '+new Date().toLocaleTimeString('ko-KR'));}else{poDone();}};
+// 선생님 폰 「사진 촬영」 — 키오스크가 쉬고 있을 때만 받아서 4×6 한 장 가득 · 장수만큼 인쇄
+let phoApi='',phoJob=null,phoBusy=false;try{phoApi=localStorage.getItem('phoApi')||'';}catch(e){}
+function phoMsg(t){const e=document.getElementById('phoSt');if(e)e.textContent=t;}
+function setPhoApi(v){phoApi=(v||'').trim();try{localStorage.setItem('phoApi',phoApi);}catch(e){}phoMsg(phoApi?'켜짐 — 사진을 기다리는 중':'꺼짐');}
+async function phoCall(p){const u=phoApi+(phoApi.includes('?')?'&':'?')+new URLSearchParams(p).toString();const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json();}
+async function phoPoll(){
+  if(!phoApi||phoBusy||printing||phoJob||mode!=='idle')return;
+  phoBusy=true;
+  try{const j=await phoCall({a:'jobs'});
+    if(j.ok&&j.jobs&&j.jobs.length){const job=j.jobs.sort((a,b)=>a.t-b.t)[0];
+      const g=await phoCall({a:'jobimg',id:job.id});
+      if(g.ok&&g.img&&mode==='idle'&&!printing){
+        printing=true;phoJob=job.id;copiesLeft=Math.max(1,Math.min(8,g.copies||job.copies||1));
+        await new Promise(r=>{const im=document.getElementById('pimg');im.onload=r;im.onerror=r;im.src='data:image/jpeg;base64,'+g.img;});
+        phoMsg('선생님 폰 사진 '+copiesLeft+'장 인쇄 중');setTimeout(()=>window.print(),300);}
+    }else if(j.ok)phoMsg('켜짐 — 사진을 기다리는 중 · '+new Date().toLocaleTimeString('ko-KR'));
+  }catch(e){phoMsg('연결 안 됨 — 인터넷 확인 ('+new Date().toLocaleTimeString('ko-KR')+')');}
+  phoBusy=false;}
+setInterval(phoPoll,5000);
+document.addEventListener('DOMContentLoaded',()=>{const i=document.getElementById('phoApi');if(i)i.value=phoApi;if(phoApi)phoMsg('켜짐 — 사진을 기다리는 중');});
 function reset(){stage='pick';cur=0;shots=[];sel=[];pgrid.innerHTML='';mode='idle';printing=false;copies=1;copiesLeft=0;buildCopies();
   selbox.style.display='none';idlebox.style.display='flex';updatePick();document.getElementById('team').value='';tokUI();}
 function say(t){toast.textContent=t;toast.style.display='block';setTimeout(()=>toast.style.display='none',2600);}
 function setTheme(t){theme=t;[...document.querySelectorAll('#fthumbs .fc')].forEach((el,i)=>el.classList.toggle('on',i===t));}
 function toggleMirror(){mirror=!mirror;v.classList.toggle('mir',mirror);}
 let escT=0;
-// v21.63 버튼 두 개로 끝까지 — ▶ 다음(→ · ↓ · PageDown) · ● 확인(SPACE · Enter) · ◀ 이전(← · ↑ · PageUp)
+// v21.66 버튼 두 개로 끝까지 — ▶ 다음(→ · ↓ · PageDown) · ● 확인(SPACE · Enter) · ◀ 이전(← · ↑ · PageUp)
 let cur=0,stage='pick',cpCur=1;
 function curPaint(){[...pgrid.children].forEach((el,k)=>el.classList.toggle('cur',mode==='select'&&stage==='pick'&&k===cur));
   [...document.querySelectorAll('#copies button')].forEach(b=>b.classList.toggle('cur',mode==='select'&&stage==='copies'&&b.dataset.v==String(cpCur)));}
@@ -2775,6 +2804,7 @@ function btnOk(){
   doPrint();}
 
 document.addEventListener('keydown',e=>{
+  if(document.getElementById('pover').style.display==='flex'&&e.key!=='*'){e.preventDefault();return;}
   if(e.key==='Escape'){if(!panel.classList.contains('show'))return;const n=Date.now();if(n-escT<1500){window.close();}escT=n;return;}   // 끄기는 설정(*)을 연 상태에서 Esc 두 번 — 리모컨 버튼으로 꺼지지 않게
   if(e.code==='NumpadMultiply'||e.key==='*'){e.preventDefault();panel.classList.toggle('show');return;}   // ⚙ 설정은 선생님 숫자 키패드 * 로만 (화면에는 버튼 없음)
   if(e.code==='NumpadAdd'||e.code==='F9'){e.preventDefault();addTok(1);return;}   // 숫자패드 + 와 투입구(F9)만 — 학생들 키보드의 + 는 안 먹힘

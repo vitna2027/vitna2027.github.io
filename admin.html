@@ -27,12 +27,13 @@ body.scr .w{display:none}#S{position:fixed;inset:0;background:#FFFDF6;color:#2B2
 .sf{display:flex;justify-content:space-between;font-size:1.9vh;color:#888;margin-top:1.4vh}.tabs span{white-space:nowrap;margin-right:.6vw;padding:.3vh .8vw;border-radius:1vh;border:.2vh solid #ccc}.tabs span.on{background:#2B2B2B;color:#fff;border-color:#2B2B2B}
 </style></head><body>
 <div class="w">
-<div class="top"><div><div class="k">관리자 화면</div><h1>새싹 백스테이지 — 모든 코너 기록</h1></div><div class="r"><span id="sum"></span><br><span id="stat" class="st"></span><br><span style="font-size:11px">v21.63</span></div></div>
+<div class="top"><div><div class="k">관리자 화면</div><h1>새싹 백스테이지 — 모든 코너 기록</h1></div><div class="r"><span id="sum"></span><br><span id="stat" class="st"></span><br><span style="font-size:11px">v21.66</span></div></div>
+<div class="card"><h2>📷 사진 촬영 — 선생님 폰 사진 <span class="note">(키오스크 맥북이 받아 인쇄 · 사진은 새싹 계정 드라이브 비공개 폴더)</span></h2><div class="row"><button id="phRf">새로 받기</button><a id="phDir" target="_blank" rel="noopener" style="display:none">드라이브 폴더 열기</a><span class="note" id="phSt"></span></div><div class="tw"><table><thead><tr><th>시각</th><th>번호</th><th>장수</th><th>상태</th><th>폰</th><th>사진</th></tr></thead><tbody id="phTb"></tbody></table></div></div>
 <div class="card"><h2>팀별 — 함께한 횟수 <span class="note">(1 · 2일차 · 2일차 19:30 마감 · 시상 근거)</span></h2><div class="g4" id="boards"></div>
 <div class="row"><button id="scr">📺 시상용 화면</button><button id="cpt">방송실용 숫자 복사</button><button id="rf">지금 새로 받기</button></div></div>
 <details class="card" id="adm"><summary>🔒 관리자만 — 학생별 기록 (누가 어디에 몇 번) <span class="note" id="cnt"></span></summary>
 <p class="note">학생들 앞 화면에는 열지 않기 · 기부 카드 중복 확인 · 시상 근거</p>
-<div class="tw"><table><thead><tr><th>번호</th><th>이름</th><th>팀</th><th>네 컷</th><th>나눔 싱글</th><th>기부</th><th>나눔볼</th><th>기부 카드</th><th>3일차 기부</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="tw"><table><thead><tr><th>번호</th><th>이름</th><th>팀</th><th>네 컷</th><th>나눔 싱글</th><th>기부</th><th>나눔볼</th><th>사진 촬영</th><th>기부 카드</th><th>3일차 기부</th></tr></thead><tbody id="tb"></tbody></table></div>
 <div class="row"><button id="csv">표 복사 (엑셀에 붙여 넣기)</button><button id="bak">기록 파일로 저장 (백업)</button></div></details>
 <details class="card" id="aw"><summary>🏆 관리자만 — 상 배정 (2일차 19:30 마감 뒤 · 한 팀에 하나씩)</summary>
 <p class="note">결과 상 5개를 아래 순서대로, <b>아직 상이 없는 팀 중 기록이 가장 좋은 팀</b>에게 → 남은 다섯 팀 중 교사 상 4개(찬양 울림 · 말씀 새김 · 후배 배려 · 새싹 정신) → 마지막 남은 팀이 베스트 볼륨상</p>
@@ -46,11 +47,11 @@ body.scr .w{display:none}#S{position:fixed;inset:0;background:#FFFDF6;color:#2B2
 <textarea id="roster" rows="5" placeholder="01, 김새싹, 1&#10;37, 박찬양, 3"></textarea>
 <div class="row"><button id="fromCast">명찰 양식에서 불러오기</button><span class="note" id="rRes"></span></div>
 <p class="note" style="margin-top:14px"><b>③ 선생님용 QR</b> — 부스 선생님 폰 카메라로 찍으면 입력 화면(shop.html)이 이 시트에 연결돼서 열려요 · 폰 이름을 넣으면 기록에 남아요(선택)</p>
-<div class="row"><input type="text" id="dev" placeholder="폰 이름 (예: 네컷 김선생)" style="max-width:280px"><button id="mkqr">QR 만들기</button></div>
+<div class="row"><input type="text" id="dev" placeholder="폰 이름 (예: 네컷 김선생)" style="max-width:280px"><button id="mkqr">QR 만들기</button><button id="mkqrp">📷 사진 촬영 선생님 QR</button></div>
 <div id="qrbox" style="margin-top:8px"></div>
 </details>
 </div>
-<div id="S" hidden><div class="sw"><div class="sh"><div><div class="sk">새싹 백스테이지 · 함께한 시간</div><div class="stt" id="Stt"></div><div class="ss"><span id="Sss"></span> · <span id="SC"></span></div></div></div><div id="SR"></div><div class="sf"><span class="tabs" id="Stab"></span><span>1 · 2 · 3 키로 바꾸기 (도니의 기부는 숫자 없이) · 화면 클릭 = 숫자 붙여 넣기 · VOLUME UP! ON STAGE!</span></div></div></div>
+<div id="S" hidden><div class="sw"><div class="sh"><div><div class="sk">새싹 백스테이지 · 함께한 시간</div><div class="stt" id="Stt"></div><div class="ss"><span id="Sss"></span> · <span id="SC"></span></div></div></div><div id="SR"></div><div class="sf"><span class="tabs" id="Stab"></span><span>1 · 2 · 3 · 4 키로 바꾸기 (도니의 기부는 숫자 없이) · 화면 클릭 = 숫자 붙여 넣기 · VOLUME UP! ON STAGE!</span></div></div></div>
 <script>
 /* 작은 QR 만들기 (바이트 모드 · 오류정정 M · 1~15형) — 새싹 엔터 앨범 인쇄기용 */
 var QR=(function(){
@@ -124,11 +125,12 @@ const $=id=>document.getElementById(id);
 const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const CUT=new Date('2027-01-25T19:30:00+09:00').getTime();
 const SHOP='https://vitna2027.github.io/shop.html';
-const BO=[ // 순서 = 시상 화면 1 · 2 · 3 · 4
+const BO=[ // 순서 = 시상 화면 1 · 2 · 3 · 4 · 5
  {k:'don',n:'도니의 기부',t:'도니와 함께 기쁘게 마음을 나눈 시간',u:'번 나눴어요',c:'#1E9E62'},
  {k:'rec',n:'나눔 싱글',t:'친구의 찬양을 마음 다해 들어 준 시간',u:'번 들어 줬어요',c:'#1767D6'},
  {k:'rb',n:'나눔볼',t:'깜짝 선물로 기쁨을 나눈 시간',u:'번 열었어요',c:'#6A4CFF'},
- {k:'cut',n:'나눔 네 컷',t:'친구와 웃으며 우정을 남긴 시간',u:'번 남겼어요',c:'#E0307E'}];
+ {k:'cut',n:'나눔 네 컷',t:'친구와 웃으며 우정을 남긴 시간',u:'번 남겼어요',c:'#E0307E'},
+ {k:'pho',n:'사진 촬영',t:'프레임 들고 함께 빛난 순간',u:'번 남겼어요',c:'#F07AA8'}];
 const TC=['#FFC4C4','#FFD9A8','#FFEF9A','#CDEFC2','#BDE8E2','#C6DEFF','#FFE7A6','#D3EFC6','#C9D3FF','#E2D3FF'];
 let API=LS.g('ts_api')||LS.g('hra_api')||'', RS=LS.g('ts_roster')||'', ROWS=[];
 try{ROWS=JSON.parse(LS.g('ts_rows')||'[]')}catch(e){}
@@ -147,9 +149,9 @@ function render(){
   const T=tally(ROWS);
   $('boards').innerHTML=BO.map(b=>{const m=T[b.k],mx=Math.max(1,...Object.values(m));
     return '<div class="bd"><h3 style="color:'+b.c+'">'+b.n+' · '+b.t+'</h3>'+Array.from({length:10},(_,i)=>{const v=m[String(i+1)]||0;return '<div class="b"><span>'+(i+1)+'팀</span><span class="bar" style="width:'+(v/mx*240)+'px;background:'+b.c+'"></span><span class="v">'+v+'번</span></div>';}).join('')+'</div>';}).join('');
-  const P={};ROWS.forEach(r=>{const p=P[r[2]]||(P[r[2]]={cut:0,rec:0,don:0,rb:0,don3:0});if(r[4]==='don'&&r[1]>=CUT)p.don3+=r[3];else if(p[r[4]]!==undefined)p[r[4]]+=r[3];});
+  const P={};ROWS.forEach(r=>{const p=P[r[2]]||(P[r[2]]={cut:0,rec:0,don:0,rb:0,pho:0,don3:0});if(r[4]==='don'&&r[1]>=CUT)p.don3+=r[3];else if(p[r[4]]!==undefined)p[r[4]]+=r[3];});
   const ns=Object.keys(P).map(Number).sort((a,b)=>a-b);
-  $('tb').innerHTML=ns.map(n=>{const p=P[n],r=R[n]||{};return '<tr><td><b>'+fmt(n)+'</b></td><td>'+esc(r.name||'(명단에 없음)')+'</td><td>'+esc(r.team?r.team+'팀':'')+'</td><td>'+p.cut+'</td><td>'+p.rec+'</td><td>'+p.don+'</td><td>'+p.rb+'</td><td>'+((p.don+p.don3)?'✓':'')+'</td><td>'+p.don3+'</td></tr>';}).join('');
+  $('tb').innerHTML=ns.map(n=>{const p=P[n],r=R[n]||{};return '<tr><td><b>'+fmt(n)+'</b></td><td>'+esc(r.name||'(명단에 없음)')+'</td><td>'+esc(r.team?r.team+'팀':'')+'</td><td>'+p.cut+'</td><td>'+p.rec+'</td><td>'+p.don+'</td><td>'+p.rb+'</td><td>'+p.pho+'</td><td>'+((p.don+p.don3)?'✓':'')+'</td><td>'+p.don3+'</td></tr>';}).join('');
   const unk=ROWS.filter(r=>!R[r[2]]).length;
   $('cnt').textContent='· 학생 '+ns.length+'명 · 기부 카드 '+ns.filter(n=>P[n].don+P[n].don3).length+'장'+(unk?' · 명단에 없는 번호 기록 '+unk+'건':'');
   if($('awin')&&!document.activeElement.closest?.('#awin'))awTable();
@@ -186,7 +188,7 @@ function screen(){document.body.classList.add('scr');$('S').hidden=false;
   try{MAN=JSON.parse(LS.g('ts_manual')||'null')}catch(e){}
   const SBO=BO.filter(b=>b.k!=='don');$('Stab').innerHTML=SBO.map((b,i)=>'<span data-i="'+i+'">'+(i+1)+' '+b.n+'</span>').join('');
   $('Stab').onclick=e=>{const s=e.target.closest('span');if(s){e.stopPropagation();SB=+s.dataset.i;draw();}};
-  addEventListener('keydown',e=>{if(e.key>='1'&&e.key<='3'){SB=+e.key-1;draw();}});
+  addEventListener('keydown',e=>{if(e.key>='1'&&e.key<='4'){SB=+e.key-1;draw();}});
   $('S').onclick=()=>{const v=prompt('관리자 노트북의 [방송실용 숫자 복사] 값을 붙여 넣기 (비우면 이 노트북 기록으로)',MAN?JSON.stringify(MAN):'');if(v===null)return;try{MAN=v.trim()?JSON.parse(v):null;}catch(e){alert('숫자가 이상해요');return;}LS.s('ts_manual',JSON.stringify(MAN));draw();};
   draw();setInterval(()=>{pull().then(draw);},20000);}
 function draw(){const b=BO.filter(x=>x.k!=='don')[SB],T=MAN||tally(ROWS),m=T[b.k]||{};
@@ -265,4 +267,20 @@ function awTeach(res){ // res: {상 번호: 팀}
 
 const QS=new URLSearchParams(location.search);
 if(QS.get('screen')) screen(); else { pull(); setInterval(pull,20000); }
+
+/* 사진 촬영 — 목록 · 한 장씩 저장 */
+const PHOTO='https://vitna2027.github.io/photo.html';
+async function phPull(){if(!API)return;try{const j=await call({a:'photos'});if(!j.ok)throw new Error('응답 오류');
+  if(j.folder){$('phDir').href=j.folder;$('phDir').style.display='inline';}
+  $('phTb').innerHTML=(j.photos||[]).map(x=>{const r=x.nums.split(' ').map(n=>{const k=R[+n];return fmt(+n)+(k?' '+esc(k.name):'');}).join(', ');
+    return '<tr><td>'+new Date(x.t).toLocaleTimeString('ko-KR')+'</td><td>'+r+'</td><td>'+x.copies+'</td><td>'+(x.st==='인쇄'?'인쇄 ✓':'<b>'+esc(x.st)+'</b>')+'</td><td>'+esc(x.d)+'</td><td><button data-ph="'+esc(x.id)+'">저장</button></td></tr>';}).join('');
+  $('phSt').textContent=(j.photos||[]).length+'건 · '+new Date().toLocaleTimeString('ko-KR');}catch(e){$('phSt').textContent='받기 실패 ('+e.message+')';}}
+$('phRf').onclick=phPull;
+$('phTb').onclick=async e=>{const b=e.target.closest('button[data-ph]');if(!b)return;b.disabled=true;try{const g=await call({a:'jobimg',id:b.dataset.ph});if(!g.ok)throw 0;
+  const a=document.createElement('a');a.href='data:image/jpeg;base64,'+g.img;a.download='사진촬영_'+b.dataset.ph+'.jpg';a.click();}catch(x){alert('사진을 받지 못했어요');}b.disabled=false;};
+setInterval(phPull,30000);setTimeout(phPull,1500);
+$('mkqrp').onclick=()=>{if(!API){$('qrbox').innerHTML='<span class="bad">① 연결 주소부터</span>';return;}const d=$('dev').value.trim()||'사진 촬영';const url=PHOTO+'#api='+encodeURIComponent(API)+'&d='+encodeURIComponent(d);
+  try{$('qrbox').innerHTML=QR.svg(url)+'<div class="note">'+esc(d)+' · 사진 촬영 선생님용 · 이 QR은 선생님들끼리만 (단톡 공지 금지)</div><button id="qrsavep" style="margin-top:8px">📱 QR 카드 이미지로 저장</button>';
+    $('qrsavep').onclick=()=>qrCard(QR.svg(url,600),'새싹 백스테이지','사진 촬영 선생님 QR · '+d,['선생님 폰 카메라로 찍으면 사진 촬영 화면이 열려요','번호 → 촬영 → 인쇄 · 한 명 = 토큰 1개 = 1장','키오스크 맥북이 받아 바로 인쇄해요'],'사진촬영_QR','#E0307E');}
+  catch(e){$('qrbox').textContent='QR을 만들 수 없어요 ('+e.message+')';}};
 </script></body></html>

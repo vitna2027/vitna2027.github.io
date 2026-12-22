@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>하모니룸 · 방장 입력</title>
+<title>하모니룸 · 방장 화면</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:'Noto Sans KR','Apple SD Gothic Neo',sans-serif;background:#F5F3FF;color:#222;-webkit-tap-highlight-color:transparent}
 header{background:#5B3E8F;color:#fff;padding:14px 16px 12px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;font-size:13px;opacity:.85}
@@ -17,10 +17,36 @@ header{background:#5B3E8F;color:#fff;padding:14px 16px 12px}header h1{margin:0;f
 .ok{color:#2E8B57;font-weight:800}.wait{color:#C0392B;font-weight:800}
 #bar{position:fixed;left:0;right:0;bottom:0;background:#222;color:#fff;font-size:13px;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
 #setup{padding:24px 16px}#setup h2{font-size:20px}.rooms{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}.rooms button{padding:14px 0;font-size:18px;font-weight:800;border-radius:10px;border:2px solid #5B3E8F;background:#fff;color:#5B3E8F}
+
+#tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(3,1fr);background:#5B3E8F;padding:0 8px 8px;gap:6px}
+#tabs button{border:0;border-radius:10px;padding:10px 0;font:800 15px 'Noto Sans KR',sans-serif;background:#7A5BB0;color:#fff}
+#tabs button.on{background:#FFD86B;color:#2A1830}
+.pane{display:none}.pane.on{display:block}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);font-size:15px;line-height:1.55;word-break:keep-all}
+.card h3{margin:0 0 8px;font-size:17px;color:#5B3E8F}
+.say{background:#FFF6D6;border-left:5px solid #FFB3C6;padding:10px 12px;border-radius:10px;font-weight:700;margin:6px 0}
+.steps{margin:0;padding-left:20px}.steps li{margin:4px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.chips button{border:2px solid #5B3E8F;background:#fff;color:#5B3E8F;border-radius:999px;padding:6px 12px;font-weight:800}
+.chips button.on{background:#5B3E8F;color:#fff}
+.lst{display:flex;flex-wrap:wrap;gap:6px}.lst span{background:#F0ECFA;border-radius:8px;padding:4px 8px;font-size:14px}
+table.sch{width:100%;border-collapse:collapse;font-size:13px}table.sch td,table.sch th{border:1px solid #E1DAF0;padding:5px 3px;text-align:center}table.sch th{background:#EDE7F8}table.sch td.me{background:#FFD86B;font-weight:900}
+.sc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.sc label{font-size:12px;color:#666;display:block}
+.sc input{width:100%;font:800 22px 'Noto Sans KR',sans-serif;text-align:center;border:2px solid #DDD;border-radius:10px;padding:6px}
+#tdisp{font:900 72px/1 'Noto Sans KR',sans-serif;text-align:center;margin:10px 0;font-variant-numeric:tabular-nums}
+#tdisp.end{color:#C0392B}
+.tp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tp button{border:2px solid #5B3E8F;background:#fff;border-radius:12px;padding:12px 4px;font:800 15px 'Noto Sans KR',sans-serif;color:#5B3E8F}
+.tp button small{display:block;font-weight:500;font-size:12px;color:#666}
+.tc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.tc button{border:0;border-radius:12px;padding:16px;font:900 20px 'Noto Sans KR',sans-serif;background:#5B3E8F;color:#fff}.tc button.rs{background:#999}
+#big{position:fixed;inset:0;background:#111;color:#FFD86B;display:none;align-items:center;justify-content:center;text-align:center;font:900 13vw/1.2 'Noto Sans KR',sans-serif;padding:20px;z-index:20}
 </style></head><body>
 <div id="setup" hidden><h2>하모니룸 방장 입력</h2><p>관리자 선생님이 보여 주는 <b>우리 방 QR</b>을 이 폰 카메라로 찍어 주세요. 한 번 찍으면 이 폰에 저장돼요.</p><p id="room-pick" hidden>방 번호를 골라 주세요</p><div class="rooms" id="rooms" hidden></div></div>
-<div id="main" hidden><header><h1 id="ttl"></h1><p id="sub"></p></header><div class="wrap" id="list"></div></div>
-<div id="bar">이긴 팀을 누르면 관리자에게 바로 가요 · 잘못 눌렀으면 다른 팀을 누르면 바뀌어요</div>
+<div id="main" hidden><header><h1 id="ttl"></h1><p id="sub"></p></header>
+<div id="tabs"><button data-t="g">진행 안내</button><button data-t="r" class="on">대결 · 기록</button><button data-t="t">타이머</button></div>
+<div class="wrap"><div class="pane" id="pg"></div><div class="pane on" id="pr"><div id="list"></div></div>
+<div class="pane" id="pt"><div class="card"><h3>타이머</h3><div id="tdisp">15:00</div><div class="tp" id="tp"></div>
+<div class="tc"><button id="tgo">시작</button><button class="rs" id="trs">처음으로</button></div><p style="font-size:13px;color:#666;margin:10px 0 0">끝나면 소리와 진동으로 알려 줘요 · 타이머가 켜져 있는 동안 화면이 꺼지지 않아요</p></div></div></div></div>
+<div id="big" onclick="this.style.display='none'"></div>
+<div id="bar">점수는 이 폰에만 적혀요 · 이긴 팀을 누르면 관리자에게 바로 가요 · 잘못 눌렀으면 다른 팀을 누르면 바뀌어요</div>
 <script>
 const $=id=>document.getElementById(id);
 const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
@@ -47,9 +73,74 @@ function render(){const pend=q();let h='';
   for(let r=1;r<=5;r++){const [a,b]=pair(r,ROOM);const w=RES[r]||0;const pd=pend.some(x=>x.r===r);
     const btn=t=>`<div class="tm ${w?(w===t?'win':'lose'):''}" style="background:${TC[t]}" onclick="pick(${r},${t})">${t}팀<small>${t<=5?'남':'여'}</small></div>`;
     h+=`<div class="rd ${w&&!pd?'done':''}"><div class="rh"><span>${r}라운드</span><small>${TIME[r]}</small></div><div class="vs">${btn(a)}<b>vs</b>${btn(b)}</div>`+
+       `<div class="sc">${[a,b].map(t=>`<div><label>${t}팀 · ${(G[ROOM]||{}).score||'점수'}</label><input inputmode="numeric" value="${esc(SC[r+'_'+t]||'')}" oninput="setsc('${r}_${t}',this.value)"></div>`).join('')}</div>`+
        `<div class="st"><span>${w?(pd?'<span class="wait">보내는 중… (인터넷 연결되면 저절로)</span>':'<span class="ok">✓ 관리자에게 보냄</span>'):'경기가 끝나면 이긴 팀을 눌러요'}</span>${w?`<button onclick="pick(${r},0)">되돌리기</button>`:''}</div></div>`;}
   $('list').innerHTML=h;}
-function start(){$('ttl').textContent=`하모니룸 · ${ROOM}번 방`;$('sub').textContent=`${RN[ROOM]} · ${HALL[ROOM]} · ${DEV}`;if(ROOM===4&&!$('dbBtn')){const x=document.createElement('a');x.id='dbBtn';x.href='decibel.html';x.textContent='데시벨 미터 열기 →';x.style.cssText='display:block;margin:10px 0 0;padding:12px;border-radius:12px;background:#FFD86B;color:#2A1830;font-weight:900;font-size:18px;text-align:center;text-decoration:none';$('sub').after(x);}$('main').hidden=false;render();flush();setInterval(flush,10000);}
+
+const SCH=[[],[],[],[],[],[]];for(let r=1;r<=5;r++)for(let m=1;m<=5;m++){const p=pair(r,m);SCH[r][m]=p[0]+'팀 : '+p[1]+'팀';}
+const COMMON={prep:'',end:'두 팀 모두 박수! 수고했어요. 다음 방으로 이동해요 — 대진표를 보고 다음 방 번호를 확인해요.',
+ flow:['운영 시간 전에 이 화면을 미리 열어 두고 닫지 않기','이동 · 설명 3분 → 게임 15분 → 판정 2분 (라운드마다 20분)','라운드 시각이 되면 두 팀이 왔는지 확인 · 늦은 팀이 있어도 시각에 시작','판정 뒤 이긴 팀을 \u2018대결 · 기록\u2019에서 누르면 관리자에게 바로 가요','무승부 없음 — 승 1 · 패 0 · 순위는 발표하지 않아요','5라운드(15:00) 뒤에는 관리자 안내에 따라 미션홀로 — 열 팀 모두 하모니 팀 토큰 1개']};
+const G={
+1:{n:'표현의 방 · 그림 릴레이',say:'아티스트의 첫 번째 능력은 말없이도 마음을 전하는 것!',
+ steps:['8명이 등을 보고 한 줄로 서요 — 맨 앞사람만 찬양 제목 카드를 봐요','한 명씩 제한 시간 안에 스케치북 그림으로만 뒷사람에게 전달 (글자 · 숫자 금지)','마지막 사람이 정답을 말해요 · 제한 시간은 타이머의 \u2018한 사람 20초\u2019(방장이 조정)','두 팀이 번갈아 · 15분 동안 맞힌 개수를 세요'],
+ win:'맞힌 개수 합계 · 동점이면 팀 대표 1명씩 서든데스',
+ prep:'찬양 제목 카드 30 · 스케치북 2 · 마카',score:'맞힌 개수',tm:[['한 사람','',20]],
+ tip:'카드는 쉬움 → 보통 → 어려움 순서로 · 이미 쓴 카드는 따로 두기',
+ extra:{t:'찬양 제목 30 (카드를 잃어버렸을 때 · 누르면 크게)',l:['나는 하나님을 예배해요','예배하는 자리','예수님 손 꼭 잡고','세상을 변화시키는 작은 예수','좋으신 하나님','기쁨의 열매','주 사랑이 나를 숨쉬게 해','꽃들도','시선','은혜','시간을 뚫고','인내','낮은 곳으로','하나님의 사랑이','사랑을 구하는 사람','예배합니다','소원','온 땅의 주인','주 품에','광야를 지나며','나의 슬픔을','주 은혜로','예수의 길','성령의 파도','주 예수 나의 산 소망','길을 만드시는 주','하나님의 그늘 아래','모든 상황 속에서','예수 열방의 소망','주의 선하심']}},
+2:{n:'호흡의 방 · 퐁 블로우',say:'숨이 짧으면 노래도 짧아요. 여러분의 숨으로 공을 무대 끝까지!',
+ steps:['긴 탁자 끝 출발 말굽 링에 탁구공을 놓아요','입바람만으로 공을 밀어 반대편 링 3개에 넣어요 — 손 · 몸 대지 않기','팀원이 교대로 계속 도전'],
+ win:'링 3개를 먼저 채운 팀 · 동점이면 걸린 시간이 짧은 팀',
+ prep:'말굽 링 8 · 긴 탁자 2 · 탁구공',score:'채운 링 (0~3)',tm:[],
+ tip:'긴 탁자 2개 — 두 팀이 하나씩'},
+3:{n:'성량의 방 · 고요 속의 외침',say:'시끄러운 세상 속에서도 들려야 하는 목소리가 있어요!',
+ steps:['팀마다 2명씩 4조 — 한 판에 한 조씩','1명은 헤드폰(음악 크게) · 1명은 외치기 — 방장은 외치는 사람에게만 단어를 보여 줘요','A팀 1분 → B팀 1분 번갈아 · 어려우면 \u201c통과\u201d','4판 뒤 팀 대표 2인 결승'],
+ win:'1분 동안 많이 맞힌 팀이 그 판 1승 · 결승은 2승 · 같으면 30초 한 판 더',
+ prep:'헤드폰 1 · 음악 폰 1 · 문제 목록(아래)',score:'이긴 판',tm:[['한 판','',60],['연장','',30]],
+ tip:'주제는 1번부터 차례로 — A팀 1번, B팀 2번, A팀 3번 … 결승은 9 · 10번 · 단어를 누르면 크게 보여요',
+ extra:{t:'문제 목록 (누르면 크게)',g:[['1. 성경 인물','노아 모세 다윗 요나 삭개오 베드로 바울 아브라함 다니엘 엘리야'],['2. 성경 속 물건','노아의 방주|물맷돌|오병이어|모세의 지팡이|무지개|십계명|갈라진 홍해|겨자씨|만나|큰 물고기'],['3. 짧은 성경 구절','태초에 하나님이|여호와는 나의 목자|항상 기뻐하라|쉬지 말고 기도하라|범사에 감사하라|서로 사랑하라|두려워 말라|너는 내 것이라|세상의 빛|할렐루야'],['4. 교회 생활','주일 예배|찬양팀|성경책|헌금 시간|축도|새친구 환영|주보|교회 식당|아멘|수요 예배'],['5. 학교','기말고사|급식 메뉴|체육 시간|담임 선생님|수행평가|방과 후 수업|반 단톡방|매점|쉬는 시간|졸업 앨범'],['6. 음식','떡볶이 마라탕 치킨 김치찌개 탕후루 짜장면 삼겹살 아이스크림 컵라면 붕어빵'],['7. 동물','코끼리 기린 펭귄 고양이 강아지 햄스터 사자 거북이 다람쥐 판다'],['8. 수련회','침낭|캠프파이어|기상 음악|조별 나눔|밤샘 수다|단체 사진|간식 타임|기도회|레크리에이션|눈싸움'],['9. 속담','티끌 모아 태산|낮말은 새가 듣는다|누워서 떡 먹기|금강산도 식후경|등잔 밑이 어둡다|고생 끝에 낙이 온다|하늘의 별 따기|꿩 먹고 알 먹고|소 잃고 외양간 고친다|가는 날이 장날'],['10. 새싹 엔터','연습생|캐스팅|데뷔 무대|쇼케이스|볼륨 업|백스테이지|나눔 싱글|뮤직비디오|하모니룸|도니 대표']]}},
+4:{n:'음정의 방 · 크게 찬양할 것이라',say:'크기만 하면 소음, 맞추면 찬양!',
+ steps:['팀 전원이 시편 145:3을 함께 외쳐요','① 최대 볼륨 — 가장 크게','② 목표 맞추기 — 방장이 정한 숫자(예: 75dB)에 가깝게','③ 크레셴도 — 60 → 70 → 80 → 90dB 계단 오르기','위 \u2018데시벨 미터 열기\u2019로 재고, 결과를 기록 칸에'],
+ win:'3라운드 합계 · 동점이면 크레셴도 점수',
+ prep:'데시벨 미터 폰 1대(이 폰) + 거치대',score:'3라운드 합계',tm:[],
+ tip:'두 팀 모두 같은 폰 한 대로 · 같은 자리에서 재요 — 폰을 바꾸면 숫자가 달라져요'},
+5:{n:'하모니의 방 · 하모니 포즈',say:'혼자 → 둘 → 셋 → 모두. 한 몸이 될 수 있나요?',
+ steps:['노트북 + TV에 하모니 포즈 화면을 켜요','스크린에 실루엣 → 10초 상의 · 5초 카운트 → \u201c얼음!\u201d 3초 정지','10단계로 어려워져요: 같은 동작 → 다른 동작 → 2인 · 3인 · 4인 → 전원','최종 단계 = 8명 전원 십자가'],
+ win:'성공한 최고 단계 · 동점이면 먼저 완성한 팀',
+ prep:'노트북 + TV · 하모니 포즈 화면',score:'최고 단계',tm:[],
+ tip:'기다리는 팀은 방 밖에서 · 화면에서 A/B 바꾸기로 다음 팀이 미리 못 보게'}};
+let GV=0;
+function esc(t){return String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function big(t){const b=$('big');b.textContent=t;b.style.display='flex';}
+function guide(){const v=GV||ROOM;const g=G[v];let h='<div class="chips">'+[1,2,3,4,5].map(n=>`<button class="${n===v?'on':''}" onclick="GV=${n};guide()">${n}번 방${n===ROOM?' (우리)':''}</button>`).join('')+'</div>';
+ h+=`<div class="card"><h3>${v}번 방 · ${G[v].n} · ${HALL[v]}</h3><div style="font-size:13px;color:#666">시작할 때 하는 말</div><div class="say">\u201c${esc(g.say)}\u201d</div>
+ <div style="font-size:13px;color:#666;margin-top:8px">진행 순서</div><ol class="steps">${g.steps.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>
+ <p style="margin:8px 0 0"><b>승패</b> · ${esc(g.win)}</p><p style="margin:6px 0 0"><b>준비물</b> · ${esc(g.prep)}</p><p style="margin:6px 0 0"><b>도움말</b> · ${esc(g.tip)}</p>
+ <div style="font-size:13px;color:#666;margin-top:10px">끝날 때 하는 말</div><div class="say">\u201c${esc(COMMON.end)}\u201d</div></div>`;
+ if(g.extra){h+=`<div class="card"><h3>${esc(g.extra.t)}</h3>`;
+  if(g.extra.l)h+='<div class="lst">'+g.extra.l.map((x,i)=>`<span onclick="big(this.textContent)">${i+1}. ${esc(x)}</span>`).join('')+'</div>';
+  if(g.extra.g)h+=g.extra.g.map(([k,w])=>`<div style="margin:8px 0 4px;font-weight:800">${esc(k)}</div><div class="lst">`+(w.includes('|')?w.split('|'):w.split(' ')).map(x=>`<span onclick="big(this.textContent)">${esc(x)}</span>`).join('')+'</div>').join('');
+  h+='</div>';}
+ h+=`<div class="card"><h3>모든 방 공통</h3><ol class="steps">${COMMON.flow.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol></div>`;
+ h+='<div class="card"><h3>전체 대진표</h3><table class="sch"><tr><th></th>'+[1,2,3,4,5].map(m=>`<th>${m}번 방</th>`).join('')+'</tr>'+[1,2,3,4,5].map(r=>`<tr><th>R${r}<br><small>${TIME[r]}</small></th>`+[1,2,3,4,5].map(m=>`<td class="${m===ROOM?'me':''}">${SCH[r][m]}</td>`).join('')+'</tr>').join('')+'</table></div>';
+ $('pg').innerHTML=h;}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ ['g','r','t'].forEach(k=>$('p'+k).classList.toggle('on',b.dataset.t===k));if(b.dataset.t==='g')guide();window.scrollTo(0,0);});
+// 기록
+let SC={};try{SC=JSON.parse(LS.g('hr_sc')||'{}')}catch(e){}
+function setsc(k,v){SC[k]=v;LS.s('hr_sc',JSON.stringify(SC));}
+// 타이머
+let T={left:900,total:900,run:false,id:null},WL=null,AC=null;
+function fmt(x){x=Math.max(0,Math.ceil(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0');}
+function tshow(){$('tdisp').textContent=fmt(T.left);$('tdisp').classList.toggle('end',T.left<=0);$('tgo').textContent=T.run?'멈춤':'시작';}
+function beep(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(d=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;o.connect(g);g.connect(AC.destination);g.gain.value=.4;o.start(AC.currentTime+d);o.stop(AC.currentTime+d+.25);});}catch(e){}try{navigator.vibrate&&navigator.vibrate([400,150,400,150,400])}catch(e){}}
+async function wl(on){try{if(on&&'wakeLock' in navigator&&!WL)WL=await navigator.wakeLock.request('screen');if(!on&&WL){WL.release();WL=null;}}catch(e){}}
+function tset(sec){clearInterval(T.id);T={left:sec,total:sec,run:false,id:null};wl(false);tshow();}
+function tgo(){if(T.run){clearInterval(T.id);T.run=false;wl(false);tshow();return;}if(T.left<=0)T.left=T.total;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();}catch(e){}
+ T.run=true;wl(true);const end=Date.now()+T.left*1000;T.id=setInterval(()=>{T.left=(end-Date.now())/1000;if(T.left<=0){T.left=0;clearInterval(T.id);T.run=false;wl(false);beep();}tshow();},200);tshow();}
+function tpresets(){const p=[['설명','3분',180],['게임','15분',900],['판정','2분',120]].concat((G[ROOM]||{}).tm||[]);
+ $('tp').innerHTML=p.map(([a,b,c])=>`<button onclick="tset(${c})">${a}<small>${b||fmt(c)}</small></button>`).join('');}
+$('tgo').onclick=tgo;$('trs').onclick=()=>tset(T.total);
+function start(){$('ttl').textContent=`하모니룸 · ${ROOM}번 방`;$('sub').textContent=`${RN[ROOM]} · ${HALL[ROOM]} · ${DEV}`;if(ROOM===4&&!$('dbBtn')){const x=document.createElement('a');x.id='dbBtn';x.href='decibel.html';x.textContent='데시벨 미터 열기 →';x.style.cssText='display:block;margin:10px 0 0;padding:12px;border-radius:12px;background:#FFD86B;color:#2A1830;font-weight:900;font-size:18px;text-align:center;text-decoration:none';$('sub').after(x);}$('main').hidden=false;tpresets();tset(900);render();flush();setInterval(flush,10000);}
 if(!API){$('setup').hidden=false;}
 else if(!(ROOM>=1&&ROOM<=5)){$('setup').hidden=false;$('room-pick').hidden=false;$('rooms').hidden=false;
   $('rooms').innerHTML=[1,2,3,4,5].map(n=>`<button onclick="LS.s('hr_room','${n}');ROOM=${n};$('setup').hidden=true;start()">${n}</button>`).join('');}

@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>새싹 백스테이지 · 사진 촬영</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;background:#FFF9EC;color:#2B2B2B;-webkit-tap-highlight-color:transparent}
+header{background:#FFB3C6;padding:12px 16px;border-bottom:3px solid #2B2B2B;display:flex;justify-content:space-between;align-items:center}
+header h1{margin:0;font-size:20px}header small{font-size:12px;font-weight:700}
+.wrap{max-width:520px;margin:0 auto;padding:14px}
+.step{display:none}.step.on{display:block}
+.lab{font-size:14px;color:#666;margin:6px 0}
+.numrow{display:flex;gap:8px}
+#num{flex:1;font-size:40px;font-weight:900;text-align:center;padding:10px;border:3px solid #2B2B2B;border-radius:14px;width:100%}
+.btn{display:block;width:100%;border:3px solid #2B2B2B;border-radius:14px;padding:16px 8px;font-size:20px;font-weight:900;background:#fff;color:#2B2B2B;text-align:center}
+.btn.y{background:#FFD86B}.btn.p{background:#FFB3C6}.btn:disabled{opacity:.35}
+.add{flex:none;width:96px;font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;min-height:44px}
+.chip{background:#2B2B2B;color:#fff;border-radius:999px;padding:8px 14px;font-size:20px;font-weight:900}
+.chip b{margin-left:8px;color:#FFB3C6}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#vbox{position:relative;width:100%;aspect-ratio:2/3;background:#111;border-radius:16px;overflow:hidden}
+#v,#shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#shot{display:none}
+#cnt{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:120px;font-weight:900;color:#fff;text-shadow:0 4px 12px #000}
+.sum{font-size:22px;font-weight:900;text-align:center;margin:10px 0}
+.res{margin-top:12px;padding:12px;border-radius:12px;font-weight:700;text-align:center;font-size:17px}
+.ok{background:#DFF5E6}.warn{background:#FFE1E1}
+.note{font-size:13px;line-height:1.55;color:#555;margin-top:14px;word-break:keep-all}
+#setup{display:none}
+</style></head><body>
+<header><h1>📷 사진 촬영</h1><small id="who"></small></header>
+<div class="wrap">
+<div id="setup"><p class="res warn">연결이 안 돼 있어요.<br>관리자 노트북의 「사진 촬영 선생님 QR」을 이 폰 카메라로 찍어 주세요.</p></div>
+
+<div class="step on" id="s1">
+  <div class="lab">① 찍을 학생 명찰 번호 — 한 명 = 토큰 1개 = 사진 1장</div>
+  <div class="numrow"><input id="num" type="tel" inputmode="numeric" maxlength="3" placeholder="번호"><button class="btn add" id="add">+ 추가</button></div>
+  <div class="chips" id="chips"></div>
+  <button class="btn y" id="toCam" disabled>② 촬영하기</button>
+  <div class="note">두 명이 함께 찍으면 번호 두 개 → 토큰 2개 · 사진 2장. 번호를 누르면 빠져요.<br>들고 찍는 프레임을 든 모습을 세로로 찍어요.</div>
+</div>
+
+<div class="step" id="s2">
+  <div id="vbox"><video id="v" playsinline muted autoplay></video><img id="shot" alt=""></div>
+  <div id="camBtns" class="row2"><button class="btn" id="back">← 번호</button><button class="btn y" id="snap">촬영</button></div>
+  <div id="okBtns" class="row2" style="display:none"><button class="btn" id="retake">다시 촬영</button><button class="btn y" id="okay">확인</button></div>
+</div>
+
+<div class="step" id="s3">
+  <div class="sum" id="sum"></div>
+  <img id="fin" alt="" style="width:60%;display:block;margin:0 auto;border-radius:10px;border:2px solid #2B2B2B">
+  <button class="btn p" id="print" style="margin-top:14px">③ 인쇄</button>
+  <button class="btn" id="re2" style="margin-top:8px">다시 촬영</button>
+  <div class="res" id="res" style="display:none"></div>
+</div>
+</div>
+<canvas id="c" width="1200" height="1800" style="display:none"></canvas>
+<script>
+const $=id=>document.getElementById(id);
+const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+// 연결 주소는 관리자 QR의 # 뒤에 담겨 와요 (#api=…&d=폰이름) — 서버로 보내지지 않고 이 폰에만 저장
+const H=new URLSearchParams(location.hash.slice(1));
+if(H.get('api')){LS.s('pho_api',H.get('api'));if(H.get('d'))LS.s('pho_dev',H.get('d'));history.replaceState(null,'',location.pathname);}
+const API=LS.g('pho_api')||'';let DEV=LS.g('pho_dev')||'';if(!DEV){DEV='사진'+Math.floor(Math.random()*900+100);LS.s('pho_dev',DEV);}
+$('who').textContent=DEV;
+if(!API){$('setup').style.display='block';$('s1').classList.remove('on');}
+let NUMS=[],stream=null,img='';
+const fmt=n=>n<100?String(n).padStart(2,'0'):String(n);
+function go(n){['s1','s2','s3'].forEach(s=>$(s).classList.toggle('on',s===n));window.scrollTo(0,0);}
+function chips(){$('chips').innerHTML=NUMS.map((n,i)=>`<span class="chip" data-i="${i}">${fmt(n)}번<b>×</b></span>`).join('');$('toCam').disabled=!NUMS.length;
+  $('toCam').textContent=NUMS.length?`② 촬영하기 · ${NUMS.length}장`:'② 촬영하기';}
+function addNum(){const n=parseInt($('num').value,10);if(n>0&&n<1000&&NUMS.length<8&&!NUMS.includes(n))NUMS.push(n);$('num').value='';chips();$('num').focus();}
+$('add').onclick=addNum;$('num').onkeydown=e=>{if(e.key==='Enter')addNum();};
+$('chips').onclick=e=>{const c=e.target.closest('.chip');if(c){NUMS.splice(+c.dataset.i,1);chips();}};
+async function cam(){if(stream)return;try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}}});$('v').srcObject=stream;}
+  catch(e){alert('카메라를 켤 수 없어요 — 브라우저의 카메라 허용을 확인해 주세요');}}
+function stop(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}}
+function live(){$('shot').style.display='none';$('v').style.display='block';$('camBtns').style.display='grid';$('okBtns').style.display='none';}
+$('toCam').onclick=async()=>{const n=parseInt($('num').value,10);if(n>0)addNum();if(!NUMS.length)return;go('s2');live();await cam();};
+$('back').onclick=()=>{stop();go('s1');};
+$('snap').onclick=()=>{const v=$('v');if(!v.videoWidth)return;{
+    const c=$('c'),g=c.getContext('2d'),W=1200,Hh=1800,vw=v.videoWidth,vh=v.videoHeight,s=Math.max(W/vw,Hh/vh),sw=W/s,sh=Hh/s;
+    g.drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,W,Hh);img=c.toDataURL('image/jpeg',.9);
+    $('shot').src=img;$('shot').style.display='block';$('v').style.display='none';$('camBtns').style.display='none';$('okBtns').style.display='grid';}};
+$('retake').onclick=live;$('re2').onclick=()=>{go('s2');live();};
+$('okay').onclick=()=>{$('fin').src=img;$('sum').innerHTML=NUMS.map(fmt).join('번 · ')+'번<br>'+NUMS.length+'장 · 토큰 '+NUMS.length+'개';
+  $('print').textContent='③ 인쇄 '+NUMS.length+'장';$('print').disabled=false;$('res').style.display='none';go('s3');};
+$('print').onclick=async()=>{const body={a:'photo',id:DEV+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),nums:NUMS,img:img,d:DEV};
+  $('print').disabled=true;$('res').style.display='block';$('res').className='res';$('res').textContent='보내는 중…';
+  try{const r=await fetch(API,{method:'POST',body:JSON.stringify(body),redirect:'follow'});const j=await r.json();if(!j.ok)throw new Error('bad');
+    $('res').className='res ok';$('res').innerHTML='보냈어요 ✓ 키오스크 프린터에서 '+NUMS.length+'장 나와요<br>토큰 기록 · 관리자 전송 완료';
+    NUMS=[];img='';chips();stop();setTimeout(()=>{go('s1');$('num').focus();},1800);}
+  catch(e){$('res').className='res warn';$('res').innerHTML='못 보냈어요 — 인터넷을 확인하고 다시 눌러 주세요';$('print').disabled=false;}};
+chips();
+</script></body></html>
