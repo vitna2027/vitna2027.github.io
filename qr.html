@@ -1,0 +1,124 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>새싹 백스테이지 · 선생님 QR</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{font-family:'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;background:#FFF9EC;color:#2B2B2B;-webkit-tap-highlight-color:transparent}
+header{background:#FFD86B;padding:12px 16px;border-bottom:3px solid #2B2B2B}
+header h1{margin:0;font-size:19px}header small{font-size:12px;font-weight:700;color:#5a4a00}
+.wrap{max-width:520px;margin:0 auto;padding:12px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tabs button{font:inherit;font-size:16px;font-weight:800;padding:12px 6px;border:3px solid #2B2B2B;border-radius:14px;background:#fff;color:#2B2B2B}
+.tabs button.on{color:#fff}
+.card{margin-top:12px;background:#fff;border:3px solid #2B2B2B;border-radius:18px;padding:14px;text-align:center}
+.card h2{margin:0 0 2px;font-size:24px}.card .who{font-size:14px;color:#666;margin-bottom:8px}
+.qr{background:#fff;padding:10px}.qr svg{width:100%;height:auto;max-width:420px}
+.how{text-align:left;font-size:15px;line-height:1.55;margin:8px 4px 0;padding-left:20px}
+.nav{display:flex;gap:8px;margin-top:12px}.nav button{flex:1;font:inherit;font-size:17px;font-weight:800;padding:12px;border:3px solid #2B2B2B;border-radius:14px;background:#fff}
+.warn{margin-top:12px;font-size:13px;color:#8a1f1f;background:#FFE3E3;border-radius:12px;padding:10px 12px;line-height:1.5}
+.empty{margin-top:20px;font-size:16px;line-height:1.6;background:#fff;border:3px dashed #2B2B2B;border-radius:16px;padding:16px}
+</style></head><body>
+<header><h1>새싹 백스테이지 · 선생님 QR</h1><small>관리자 폰 전용 · 선생님 폰 카메라로 이 화면을 찍어요</small></header>
+<div class="wrap">
+<div id="none" class="empty" hidden>아직 연결이 안 돼 있어요.<br>관리자 노트북 「백스테이지 관리자」 ③에서 <b>📱 관리자 폰으로 QR 모아 보기</b>를 누르고, 나온 QR을 이 폰 카메라로 찍어 주세요.</div>
+<div id="main" hidden>
+<div class="tabs" id="tabs"></div>
+<div class="card"><h2 id="t"></h2><div class="who" id="w"></div><div class="qr" id="q"></div><ol class="how" id="h"></ol></div>
+<div class="nav"><button id="prev">◀ 이전</button><button id="next">다음 ▶</button></div>
+<div class="warn">이 화면 · QR은 캡처하거나 단톡 · 다른 사람에게 보내지 않아요. 선생님 폰에서 직접 찍게 해 주세요. 화면 밝기를 가장 밝게 하면 잘 찍혀요.</div>
+</div></div>
+<script>
+/* 작은 QR 만들기 (바이트 모드 · 오류정정 M · 1~15형) — 새싹 엔터 앨범 인쇄기용 */
+var QR=(function(){
+var EC={1:[10,1,16],2:[16,1,28],3:[26,1,44],4:[18,2,32],5:[24,2,43],6:[16,4,27],7:[18,4,31],8:[22,2,38,2,39],9:[22,3,36,2,37],10:[26,4,43,1,44],11:[30,1,50,4,51],12:[22,6,36,2,37],13:[22,8,37,1,38],14:[24,4,40,5,41],15:[24,5,41,5,42]};
+var AL={1:[],2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34],7:[6,22,38],8:[6,24,42],9:[6,26,46],10:[6,28,50],11:[6,30,54],12:[6,32,58],13:[6,34,62],14:[6,26,46,66],15:[6,26,48,70]};
+var EXP=[],LOG=[];(function(){var x=1;for(var i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=0x11D;}for(i=255;i<512;i++)EXP[i]=EXP[i-255];})();
+function mul(a,b){return a&&b?EXP[LOG[a]+LOG[b]]:0;}
+function gen(n){var g=[1];for(var i=0;i<n;i++){var r=[];for(var j=0;j<=g.length;j++)r[j]=0;for(j=0;j<g.length;j++){r[j]^=g[j];r[j+1]^=mul(g[j],EXP[i]);}g=r;}return g;}
+function rs(d,n){var g=gen(n),r=d.concat(new Array(n).fill(0));for(var i=0;i<d.length;i++){var c=r[i];if(c)for(var j=0;j<g.length;j++)r[i+j]^=mul(g[j],c);}return r.slice(d.length);}
+function utf8(s){var b=[],e=unescape(encodeURIComponent(s));for(var i=0;i<e.length;i++)b.push(e.charCodeAt(i));return b;}
+function cap(v){var e=EC[v];return e[1]*e[2]+(e[3]?e[3]*e[4]:0);}
+function bch(v,poly,bits){var m=v<<bits;var deg=function(x){var d=0;while(x>>d)d++;return d;};var pd=deg(poly);while(deg(m)>=pd)m^=poly<<(deg(m)-pd);return (v<<bits)|m;}
+function make(text,forceMask){
+  var data=utf8(text),v=1;
+  for(;v<=15;v++){var cc=v<10?8:16;if(4+cc+data.length*8<=cap(v)*8)break;}
+  if(v>15)throw new Error('너무 긴 주소');
+  var cc=v<10?8:16,bits=[];function put(x,n){for(var i=n-1;i>=0;i--)bits.push((x>>i)&1);}
+  put(4,4);put(data.length,cc);data.forEach(function(b){put(b,8);});
+  var C=cap(v)*8;for(var i=0;i<4&&bits.length<C;i++)bits.push(0);while(bits.length%8)bits.push(0);
+  var cw=[];for(i=0;i<bits.length;i+=8){var x=0;for(var j=0;j<8;j++)x=(x<<1)|bits[i+j];cw.push(x);}
+  for(var p=0;cw.length<cap(v);p++)cw.push(p%2?0x11:0xEC);
+  var e=EC[v],blocks=[],ecs=[],k=0;
+  for(var g=0;g<(e[3]?2:1);g++){var nb=e[1+g*2],nd=e[2+g*2];for(var b=0;b<nb;b++){var d=cw.slice(k,k+nd);k+=nd;blocks.push(d);ecs.push(rs(d,e[0]));}}
+  var out=[],mx=0;blocks.forEach(function(b){mx=Math.max(mx,b.length);});
+  for(i=0;i<mx;i++)blocks.forEach(function(b){if(i<b.length)out.push(b[i]);});
+  for(i=0;i<e[0];i++)ecs.forEach(function(c){out.push(c[i]);});
+  var N=17+4*v,M=[],F=[];for(i=0;i<N;i++){M.push(new Array(N).fill(0));F.push(new Array(N).fill(false));}
+  function set(r,c,val){M[r][c]=val?1:0;F[r][c]=true;}
+  function finder(r,c){for(var y=-1;y<=7;y++)for(var x=-1;x<=7;x++){var R=r+y,Cc=c+x;if(R<0||Cc<0||R>=N||Cc>=N)continue;var on=(y>=0&&y<=6&&(x===0||x===6))||(x>=0&&x<=6&&(y===0||y===6))||(y>=2&&y<=4&&x>=2&&x<=4);set(R,Cc,on);}}
+  finder(0,0);finder(0,N-7);finder(N-7,0);
+  var A=AL[v];A.forEach(function(r){A.forEach(function(c){if(F[r][c])return;for(var y=-2;y<=2;y++)for(var x=-2;x<=2;x++)set(r+y,c+x,Math.max(Math.abs(x),Math.abs(y))!==1);});});
+  for(i=8;i<N-8;i++){if(!F[6][i])set(6,i,i%2===0);if(!F[i][6])set(i,6,i%2===0);}
+  set(N-8,8,1);
+  for(i=0;i<9;i++){F[8][i]=true;F[i][8]=true;}for(i=0;i<8;i++){F[8][N-1-i]=true;F[N-1-i][8]=true;}
+  if(v>=7){for(i=0;i<6;i++)for(j=0;j<3;j++){F[i][N-11+j]=true;F[N-11+j][i]=true;}}
+  var MF=[function(r,c){return (r+c)%2===0;},function(r){return r%2===0;},function(r,c){return c%3===0;},function(r,c){return (r+c)%3===0;},
+    function(r,c){return (Math.floor(r/2)+Math.floor(c/3))%2===0;},function(r,c){return (r*c)%2+(r*c)%3===0;},function(r,c){return ((r*c)%2+(r*c)%3)%2===0;},function(r,c){return ((r+c)%2+(r*c)%3)%2===0;}];
+  var bs=[];out.forEach(function(b){for(var i=7;i>=0;i--)bs.push((b>>i)&1);});
+  var base=M.map(function(r){return r.slice();});
+  var idx=0,up=true;
+  for(var c=N-1;c>0;c-=2){if(c===6)c--;for(var t=0;t<N;t++){var r=up?N-1-t:t;for(var dc=0;dc<2;dc++){var cx=c-dc;if(F[r][cx])continue;base[r][cx]=idx<bs.length?bs[idx]:0;idx++;}}up=!up;}
+  function place(mask){
+    var G=base.map(function(r){return r.slice();});
+    for(r=0;r<N;r++)for(c=0;c<N;c++)if(dataCell[r][c]&&MF[mask](r,c))G[r][c]^=1;
+    var f=bch((0<<3)|mask,0x537,10)^0x5412;
+    for(var i=0;i<15;i++){var b=(f>>i)&1;
+      if(i<6)G[i][8]=b;else if(i<8)G[i+1][8]=b;else G[N-15+i][8]=b;
+      if(i<8)G[8][N-1-i]=b;else if(i<9)G[8][15-i]=b;else G[8][15-i-1]=b;}
+    if(v>=7){var vb=bch(v,0x1F25,12);for(i=0;i<18;i++){var bb=(vb>>i)&1;G[Math.floor(i/3)][N-11+i%3]=bb;G[N-11+i%3][Math.floor(i/3)]=bb;}}
+    return G;}
+  var dataCell=[];for(var r2=0;r2<N;r2++){dataCell.push([]);for(var c2=0;c2<N;c2++)dataCell[r2].push(!F[r2][c2]);}
+  dataCell[N-8][8]=false;
+  function score(G){var s=0,r,c,i;
+    for(r=0;r<N;r++){var run=1;for(c=1;c<N;c++){if(G[r][c]===G[r][c-1]){run++;}else{if(run>=5)s+=run-2;run=1;}}if(run>=5)s+=run-2;}
+    for(c=0;c<N;c++){run=1;for(r=1;r<N;r++){if(G[r][c]===G[r-1][c]){run++;}else{if(run>=5)s+=run-2;run=1;}}if(run>=5)s+=run-2;}
+    for(r=0;r<N-1;r++)for(c=0;c<N-1;c++){var x=G[r][c];if(x===G[r][c+1]&&x===G[r+1][c]&&x===G[r+1][c+1])s+=3;}
+    var P1=[1,0,1,1,1,0,1,0,0,0,0],P2=[0,0,0,0,1,0,1,1,1,0,1];
+    for(r=0;r<N;r++)for(c=0;c<=N-11;c++){var a=true,b=true,a2=true,b2=true;for(i=0;i<11;i++){if(G[r][c+i]!==P1[i])a=false;if(G[r][c+i]!==P2[i])b=false;if(G[c+i][r]!==P1[i])a2=false;if(G[c+i][r]!==P2[i])b2=false;}if(a)s+=40;if(b)s+=40;if(a2)s+=40;if(b2)s+=40;}
+    var dk=0;for(r=0;r<N;r++)for(c=0;c<N;c++)dk+=G[r][c];s+=Math.floor(Math.abs(dk*20-N*N*10)/(N*N))*10;return s;}
+  var best=null,bs2=1e9;
+  for(var m=0;m<8;m++){if(forceMask!=null&&m!==forceMask)continue;var G=place(m),sc=score(G);if(sc<bs2){bs2=sc;best=G;}}
+  return best;}
+function svg(text,px){var G=make(text),N=G.length,q=4,p='';
+  for(var r=0;r<N;r++)for(var c=0;c<N;c++)if(G[r][c])p+='M'+(c+q)+' '+(r+q)+'h1v1h-1z';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(N+2*q)+' '+(N+2*q)+'" shape-rendering="crispEdges"'+(px?' width="'+px+'" height="'+px+'"':'')+'><rect width="100%" height="100%" fill="#fff"/><path d="'+p+'" fill="#000"/></svg>';}
+return {make:make,svg:svg};
+})();
+if(typeof module!=='undefined')module.exports=QR;
+
+const $=id=>document.getElementById(id);
+const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const SHOP='https://vitna2027.github.io/shop.html',PHOTO='https://vitna2027.github.io/photo.html';
+const H=new URLSearchParams(location.hash.slice(1));
+if(H.get('api')){LS.s('qrp_api',H.get('api'));try{history.replaceState(null,'',location.pathname);}catch(e){}}
+const API=LS.g('qrp_api')||'';
+const L=[
+ {n:'백스테이지 입력',d:'',c:'#2E7D5B',u:SHOP,w:'부스 선생님 3명 — 나눔 네 컷 · 싱글 + 나눔볼 · 도니의 기부',h:['세 분 모두 이 QR 하나를 선생님 폰 카메라로 찍어요','「백스테이지 입력」이 열리면 홈 화면에 추가 → 처음 한 번 자기 부스 고르기','명찰 번호 → 토큰 수 → 완료 (네 컷은 키오스크에 저절로 충전)']},
+ {n:'📷 나눔 촬영',d:'나눔 촬영',c:'#E0307E',u:PHOTO,w:'나눔 촬영 선생님 1명',h:['선생님 폰 카메라로 찍으면 「📷 나눔 촬영」이 열려요','홈 화면에 추가 · 카메라 허용','명찰 번호 → 촬영 → 인쇄 · 1명 = 토큰 1개 = 1장 · 키오스크 노트북에서 바로 인쇄']}];
+let I=+(LS.g('qrp_i')||0)||0;
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function show(i){I=(i+L.length)%L.length;LS.s('qrp_i',I);const o=L[I];
+  [...$('tabs').children].forEach((b,k)=>{b.classList.toggle('on',k===I);b.style.background=k===I?L[k].c:'#fff';});
+  $('t').textContent=o.n;$('t').style.color=o.c;$('w').textContent=o.w;
+  const url=o.u+'#api='+encodeURIComponent(API)+(o.d?'&d='+encodeURIComponent(o.d):'');
+  try{$('q').innerHTML=QR.svg(url,420);}catch(e){$('q').textContent='QR을 만들 수 없어요 ('+e.message+')';}
+  $('h').innerHTML=o.h.map(t=>'<li>'+esc(t)+'</li>').join('');}
+if(!API){$('none').hidden=false;}
+else{$('main').hidden=false;
+  $('tabs').innerHTML=L.map((o,k)=>'<button data-k="'+k+'">'+esc(o.n)+'</button>').join('');
+  $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.k);};
+  $('prev').onclick=()=>show(I-1);$('next').onclick=()=>show(I+1);
+  let sx=0;document.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+  document.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>60)show(I+(dx<0?1:-1));},{passive:true});
+  show(I);}
+</script></body></html>

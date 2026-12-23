@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>새싹 백스테이지 · 사진 촬영</title>
+<title>새싹 백스테이지 · 나눔 촬영</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%}
 body{font-family:'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;background:#FFF9EC;color:#2B2B2B;-webkit-tap-highlight-color:transparent}
@@ -27,9 +27,9 @@ header h1{margin:0;font-size:20px}header small{font-size:12px;font-weight:700}
 .note{font-size:13px;line-height:1.55;color:#555;margin-top:14px;word-break:keep-all}
 #setup{display:none}
 </style></head><body>
-<header><h1>📷 사진 촬영</h1><small id="who"></small></header>
+<header><h1>📷 나눔 촬영</h1><small id="who"></small></header>
 <div class="wrap">
-<div id="setup"><p class="res warn">연결이 안 돼 있어요.<br>관리자 노트북의 「사진 촬영 선생님 QR」을 이 폰 카메라로 찍어 주세요.</p></div>
+<div id="setup"><p class="res warn">연결이 안 돼 있어요.<br>관리자 노트북의 「나눔 촬영 선생님 QR」을 이 폰 카메라로 찍어 주세요.</p></div>
 
 <div class="step on" id="s1">
   <div class="lab">① 찍을 학생 명찰 번호 — 한 명 = 토큰 1개 = 사진 1장</div>
@@ -70,10 +70,10 @@ function go(n){['s1','s2','s3'].forEach(s=>$(s).classList.toggle('on',s===n));wi
 function chips(){$('chips').innerHTML=NUMS.map((n,i)=>`<span class="chip" data-i="${i}">${fmt(n)}번<b>×</b></span>`).join('');$('toCam').disabled=!NUMS.length;$('clr').style.display=NUMS.length?'block':'none';
   $('toCam').textContent=NUMS.length?`② 촬영하기 · ${NUMS.length}장`:'② 촬영하기';}
 function addNum(){const n=parseInt($('num').value,10);if(n>0&&n<1000&&NUMS.length<8&&!NUMS.includes(n))NUMS.push(n);$('num').value='';chips();$('num').focus();}
-$('add').onclick=addNum;$('num').onkeydown=e=>{if(e.key==='Enter')addNum();};
+$('add').onclick=addNum;$('num').oninput=()=>{$('toCam').disabled=!NUMS.length&&!(parseInt($('num').value,10)>0);};$('num').onkeydown=e=>{if(e.key==='Enter')addNum();};
 $('clr').onclick=()=>{NUMS=[];$('num').value='';chips();$('num').focus();};
 $('chips').onclick=e=>{const c=e.target.closest('.chip');if(c){NUMS.splice(+c.dataset.i,1);chips();}};
-async function cam(){if(stream)return;try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}}});$('v').srcObject=stream;}
+async function cam(){if(stream){const t=stream.getVideoTracks()[0];if(t&&t.readyState==='live'&&!t.muted){$('v').play().catch(()=>{});return;}stop();}try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}}});$('v').srcObject=stream;$('v').play().catch(()=>{});}
   catch(e){alert('카메라를 켤 수 없어요 — 브라우저의 카메라 허용을 확인해 주세요');}}
 function stop(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}}
 function live(){$('shot').style.display='none';$('v').style.display='block';$('camBtns').style.display='grid';$('okBtns').style.display='none';}
@@ -83,7 +83,8 @@ $('snap').onclick=()=>{const v=$('v');if(!v.videoWidth)return;{
     const c=$('c'),g=c.getContext('2d'),W=1200,Hh=1800,vw=v.videoWidth,vh=v.videoHeight,s=Math.max(W/vw,Hh/vh),sw=W/s,sh=Hh/s;
     g.drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,W,Hh);img=c.toDataURL('image/jpeg',.9);
     $('shot').src=img;$('shot').style.display='block';$('v').style.display='none';$('camBtns').style.display='none';$('okBtns').style.display='grid';}};
-$('retake').onclick=live;$('re2').onclick=()=>{go('s2');live();};
+$('retake').onclick=live;$('re2').onclick=async()=>{go('s2');live();await cam();};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else if($('s2').classList.contains('on')&&$('v').style.display!=='none')cam();});
 $('okay').onclick=()=>{$('fin').src=img;$('sum').innerHTML=NUMS.map(fmt).join('번 · ')+'번<br>'+NUMS.length+'장 · 토큰 '+NUMS.length+'개';
   $('print').textContent='③ 인쇄 '+NUMS.length+'장';$('print').disabled=false;$('res').style.display='none';go('s3');};
 $('print').onclick=async()=>{const body={a:'photo',id:DEV+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),nums:NUMS,img:img,d:DEV};

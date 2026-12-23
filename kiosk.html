@@ -12,6 +12,7 @@ body{margin:0;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;background:#
 #cam{position:relative;height:calc(100vh - 44px);aspect-ratio:4/3;max-width:calc(100vw - 460px);background:#000;border-radius:18px;overflow:hidden;flex:none}
 video{width:100%;height:100%;object-fit:cover}
 video.mir{transform:scaleX(-1)}
+#vfx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}#vfx.mir{transform:scaleX(-1)}
 #count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:200px;color:#fff;text-shadow:0 0 36px rgba(0,0,0,.65);pointer-events:none}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .12s;pointer-events:none}
 #shot{position:absolute;left:18px;top:14px;font-size:26px;background:rgba(224,48,126,.9);padding:4px 16px;border-radius:10px;display:none}
@@ -19,6 +20,7 @@ video.mir{transform:scaleX(-1)}
 #panel{position:absolute;left:14px;bottom:56px;background:#10204F;border:1px solid #2A3A6E;border-radius:12px;padding:12px;display:none;flex-direction:column;gap:8px;width:270px;font-size:13px;z-index:9}
 #panel.show{display:flex}
 #panel{max-height:calc(100% - 80px);overflow:auto}
+#tkq{position:absolute;right:16px;top:76px;display:none;background:#2B2B2B;color:#FFD86B;border-radius:12px;padding:4px 12px;font-family:'Jua',sans-serif;font-size:20px;z-index:8}
 #tok{position:absolute;right:16px;top:14px;display:flex;align-items:center;gap:10px;background:#FFF6D6;border:3px solid #2B2B2B;border-radius:16px;padding:6px 16px 6px 8px;font-family:'Jua',sans-serif;font-size:30px;color:#2B2B2B;z-index:8}
 #tok i{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFFFFF,#C9CED8 60%,#9AA1AE);border:2px solid #2B2B2B;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:22px;color:#2B2B2B}
 #tok.zero{background:#FFE0E8}
@@ -75,7 +77,7 @@ button.big{padding:16px;border:0;border-radius:12px;font-size:19px;font-weight:9
  #printArea{display:block}
  html,body{margin:0!important;padding:0!important}
  #printArea{position:fixed;left:0;top:0;margin:0;padding:0}
- #printArea img{width:4in;height:6in;display:block;margin:0}
+ #printArea img{width:4in;height:6in;display:block;margin:0;transform:translate(var(--px,0mm),var(--py,0mm)) scale(var(--ps,1));transform-origin:50% 50%}
 }
 
 /* v5 라인아트 밝은 화면 */
@@ -2359,9 +2361,9 @@ input{border:3px solid #2B2B2B}
 <div id="staffnote" style="position:fixed;left:36px;bottom:36px;z-index:50;background:#FFD86B;color:#2B2B2B;border:3px solid #2B2B2B;border-radius:14px;padding:8px 16px;font:700 17px/1.45 'Noto Sans KR',sans-serif;box-shadow:0 4px 0 #2B2B2B">선생님 확인 · 켤 때마다 학생 전에 <b>시험 1장</b> → 저장 폴더 <b>허용</b><br><span style="font-size:13px;font-weight:500">저장되면 이 안내는 저절로 사라져요</span></div>
 <div id="wrap">
   <div id="cam">
-    <video id="v" class="mir" autoplay playsinline muted></video>
+    <video id="v" class="mir" autoplay playsinline muted></video><canvas id="vfx" class="mir"></canvas>
     <div id="flash"></div><div id="count" class="an"></div><div id="shot" class="an"></div>
-    <div id="tok"><i>★</i><span id="tokn">토큰 0</span></div><div id="tokwait">토큰을 나누면 시작돼요<br><span style="font-size:22px">1장 = 토큰 1개 · 선생님께 토큰을 드리세요</span></div><div id="tokalert"></div>
+    <div id="tok"><i>★</i><span id="tokn">토큰 0</span></div><div id="tkq"></div><div id="tokwait">토큰을 나누면 시작돼요<br><span style="font-size:22px">1장 = 토큰 1개 · 선생님께 토큰을 드리세요</span></div><div id="tokalert"></div>
     <button id="gear" style="display:none" onclick="panel.classList.toggle('show')">⚙</button>
     <div id="panel">
       <b style="color:#fff">설정 (운영자)</b>
@@ -2376,8 +2378,12 @@ input{border:3px solid #2B2B2B}
       <input id="phoApi" placeholder="연결 주소 (관리자 화면 ⚙ ①의 주소)" style="font-size:12px;padding:6px;border-radius:8px;border:0;width:260px" onchange="setPhoApi(this.value)">
       <div id="phoSt" style="font-size:12px;color:#BFD0FF;line-height:1.4">꺼짐 — 주소를 넣으면 선생님 폰 사진을 받아 바로 인쇄해요 (인터넷 필요)</div>
       <b style="color:#fff;margin-top:6px">토큰</b>
+      <label style="display:flex;gap:6px;align-items:center;color:#fff;font-size:13px">인쇄 위치 <select id="pySel" onchange="setPy(+this.value)" style="font-size:13px;padding:3px;border-radius:6px"><option value="-3">위로 3mm</option><option value="-2">위로 2mm</option><option value="-1">위로 1mm</option><option value="0">그대로</option><option value="1">아래로 1mm</option><option value="2">아래로 2mm</option><option value="3">아래로 3mm</option><option value="4">아래로 4mm</option></select> (인쇄가 위나 아래로 쏠릴 때)</label>
+      <label style="display:flex;gap:6px;align-items:center;color:#fff;font-size:13px">인쇄 크기 <select id="psSel" onchange="setPs(+this.value)" style="font-size:13px;padding:3px;border-radius:6px"><option value="100">그대로</option><option value="98">조금 작게 (98%)</option><option value="96">작게 (96%)</option><option value="94">더 작게 (94%)</option></select> (가장자리가 잘릴 때)</label>
+      <label style="display:flex;gap:6px;align-items:center;color:#fff;font-size:13px">사진 느낌 <select id="softSel" onchange="setSoft(+this.value)" style="font-size:13px;padding:3px;border-radius:6px"><option value="0">그대로 (삼성 노트북)</option><option value="1">깨끗하게 · 약하게</option><option value="2">깨끗하게 (맥북)</option></select></label>
       <label style="display:flex;gap:6px;align-items:center;color:#fff"><input type="checkbox" id="tokOn" style="width:18px;height:18px;flex:none;margin:0" onchange="setTokOn(this.checked)"> 토큰 모드 (토큰만큼만 인쇄 · 부스 선생님 폰 '나눔 네 컷' 입력이 저절로 충전)</label>
-      <div style="display:flex;gap:6px"><button onclick="addTok(1)">＋1</button><button onclick="addTok(-1)">－1</button><button onclick="setTok(0);tkReset()">0으로</button></div>
+      <div id="tkst" style="color:#FFD86B;font-size:13px">폰 토큰: 확인 전</div>
+      <div style="display:flex;gap:6px"><button onclick="addTok(1)">＋1</button><button onclick="addTok(-1)">－1</button><button onclick="setTok(0)">0으로</button></div>
       <div style="font-size:12px;color:#BFD0FF;line-height:1.5">· 무선 숫자 키패드: <b>+</b> 토큰 1개 받음 · <b>−</b> 잘못 눌렀을 때<br>· 토큰 투입구(코인 셀렉터)는 토큰 1개마다 <b>F9</b> 신호 (F10 = 빼기)<br>· 1장 = 토큰 1개 · 남은 토큰은 다음 사람에게 넘어가니 2분 지나면 알림</div>
     </div>
   </div>
@@ -2415,7 +2421,7 @@ btnPrint=document.getElementById('btnPrint'),
 c=document.getElementById('c'),x=c.getContext('2d');
 let shots=[],sel=[],mode='idle',theme=0,mirror=true,stream=null,dirHandle=null,printing=false,copies=1,copiesLeft=0;
 
-// v21.66 카메라: 노트북(윈도우·맥) / 휴대폰(갤럭시 휴대폰과 연결·아이폰 연속성) 둘 다
+// v21.70 카메라: 노트북(윈도우·맥) / 휴대폰(갤럭시 휴대폰과 연결·아이폰 연속성) 둘 다
 const PHONE=/camo|iphone|continuity|연속성|virtual|link to windows|phone link|휴대폰|연결된|galaxy s|galaxy z|droid|iriun|epoccam/i;
 const LAPTOP=/integrated|built|internal|내장|hd camera|hd webcam|facetime|webcam|user facing|front|realtek|usb video|uvc/i;
 const CAMERR={NotAllowedError:'카메라 권한이 막혀 있어요. 주소창 왼쪽 아이콘 → 카메라 "허용" 후 새로고침. 윈도우는 설정 → 개인 정보 → 카메라 → "카메라 액세스"와 "데스크톱 앱이 카메라에 액세스" 켜기.',
@@ -2487,8 +2493,77 @@ function nextCam(id){
 }
 listCams();
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// v21.70 사진 느낌 — 흐리게 하지 않고 '깨끗하게': 피부색 부분만 가장자리를 살려 매끈하게 + 피부 조금 밝게 + 전체는 또렷하게 (노트북마다 저장)
+// 깨끗하게(피부 보정) — 피부색 부분만 가장자리를 살린 채 매끈하게(가이드 필터) + 전체 선명하게 + 피부 밝게. 흐리게 하지 않음
+function beautyFx(k,lv){
+  if(!lv)return k;
+  const S=lv===1?0.55:0.8, BR=lv===1?0.04:0.07, SH=0.35;
+  const W=k.width,H=k.height,sc=Math.min(1,640/W),w=Math.max(1,Math.round(W*sc)),h=Math.max(1,Math.round(H*sc)),N=w*h;
+  const sm=document.createElement('canvas');sm.width=w;sm.height=h;const sg=sm.getContext('2d');sg.drawImage(k,0,0,w,h);
+  const sd=sg.getImageData(0,0,w,h),p=sd.data;
+  const box=(src,r)=>{const out=new Float32Array(N),tmp=new Float32Array(N);
+    for(let y=0;y<h;y++){let acc=0;const o=y*w;for(let x=-r;x<=r;x++)acc+=src[o+Math.min(w-1,Math.max(0,x))];
+      for(let x=0;x<w;x++){tmp[o+x]=acc/(2*r+1);acc+=src[o+Math.min(w-1,x+r+1)]-src[o+Math.max(0,x-r)];}}
+    for(let x=0;x<w;x++){let acc=0;for(let y=-r;y<=r;y++)acc+=tmp[Math.min(h-1,Math.max(0,y))*w+x];
+      for(let y=0;y<h;y++){out[y*w+x]=acc/(2*r+1);acc+=tmp[Math.min(h-1,y+r+1)*w+x]-tmp[Math.max(0,y-r)*w+x];}}
+    return out;};
+  const r=Math.max(2,Math.round(5*w/640)),eps=0.008;
+  // 피부 마스크
+  let m=new Float32Array(N);
+  for(let i=0;i<N;i++){const R=p[i*4],G=p[i*4+1],B=p[i*4+2],Y=0.299*R+0.587*G+0.114*B,Cr=(R-Y)*0.713+128,Cb=(B-Y)*0.564+128;
+    m[i]=(Cr>133&&Cr<178&&Cb>77&&Cb<130&&Y>40)?1:0;}
+  m=box(box(m,Math.round(6*w/640)),Math.round(6*w/640));
+  // 가이드 필터 (채널마다 자기 자신을 길잡이로)
+  const base=new Uint8ClampedArray(N*4);
+  for(let c=0;c<3;c++){const I=new Float32Array(N),I2=new Float32Array(N);for(let i=0;i<N;i++){const v=p[i*4+c]/255;I[i]=v;I2[i]=v*v;}
+    const mI=box(I,r),mI2=box(I2,r),a=new Float32Array(N),b=new Float32Array(N);
+    for(let i=0;i<N;i++){const vr=mI2[i]-mI[i]*mI[i];a[i]=vr/(vr+eps);b[i]=mI[i]-a[i]*mI[i];}
+    const ma=box(a,r),mb=box(b,r);for(let i=0;i<N;i++)base[i*4+c]=(ma[i]*I[i]+mb[i])*255;}
+  for(let i=0;i<N;i++)base[i*4+3]=Math.round(m[i]*255);
+  const bc=document.createElement('canvas');bc.width=w;bc.height=h;bc.getContext('2d').putImageData(new ImageData(base,w,h),0,0);
+  // 원래 크기로
+  const out=document.createElement('canvas');out.width=W;out.height=H;const og=out.getContext('2d');
+  const big=document.createElement('canvas');big.width=W;big.height=H;const bg=big.getContext('2d');bg.imageSmoothingQuality='high';bg.drawImage(bc,0,0,W,H);
+  const bl=document.createElement('canvas');bl.width=W;bl.height=H;const blg=bl.getContext('2d');blg.filter='blur(1.6px)';blg.drawImage(k,0,0);
+  const kg=k.getContext('2d'),o=kg.getImageData(0,0,W,H),od=o.data,bd=bg.getImageData(0,0,W,H).data,gd=blg.getImageData(0,0,W,H).data;
+  for(let i=0;i<od.length;i+=4){const mm=bd[i+3]/255,s=S*mm,sh=SH*(1-0.75*mm),br=1+0.02+BR*mm;
+    for(let c=0;c<3;c++){const v=od[i+c];let f=v+s*(bd[i+c]-v)+sh*(v-gd[i+c]);f=f*br+(c===0?-5.6*mm:c===1?1*mm:2.6*mm);od[i+c]=f;}}
+  og.putImageData(o,0,0);return out;}
+
+let soft=0;try{soft=Math.max(0,Math.min(2,parseInt(localStorage.getItem('kSoft')||'0')||0));}catch(e){}
+let pyOff=0;try{pyOff=Math.max(-3,Math.min(4,parseInt(localStorage.getItem('kPy')||'0')||0));}catch(e){}
+let psV=100;try{psV=[100,98,96,94].includes(+localStorage.getItem('kPs'))?+localStorage.getItem('kPs'):100;}catch(e){}
+function setPs(n){psV=n;try{localStorage.setItem('kPs',String(n));}catch(e){}document.documentElement.style.setProperty('--ps',String(n/100));}
+function setPy(n){pyOff=n;try{localStorage.setItem('kPy',String(n));}catch(e){}document.documentElement.style.setProperty('--py',n+'mm');}
+// v21.70 실시간 '깨끗하게' — 그래픽(WebGL)으로 촬영 화면부터 보정 · 찍는 사진도 이 화면 그대로 (안 되면 찍은 뒤 보정)
+const FX={gl:null,ok:false,loc:{},tex:null};
+function fxInit(){if(FX.gl)return FX.ok;try{const cv=document.getElementById('vfx');const gl=cv.getContext('webgl',{preserveDrawingBuffer:true,antialias:false});FX.gl=gl;if(!gl)return false;
+  const vs='attribute vec2 p;varying vec2 uv;void main(){uv=(p+1.)*.5;gl_Position=vec4(p,0.,1.);}';
+  const fs='precision mediump float;uniform sampler2D t;uniform vec2 px;uniform float S,BR,SH,R,K,CT,TX;varying vec2 uv;'+
+  'void main(){vec3 c=texture2D(t,uv).rgb;float Y=dot(c,vec3(.299,.587,.114));float Cr=(c.r-Y)*.713+.5;float Cb=(c.b-Y)*.564+.5;'+
+  'float m=smoothstep(.49,.54,Cr)*(1.-smoothstep(.67,.72,Cr))*smoothstep(.27,.32,Cb)*(1.-smoothstep(.49,.54,Cb))*smoothstep(.12,.22,Y);'+
+  'vec3 acc=c;float ws=1.;for(int j=1;j<=3;j++){float rr=R*float(j)/3.;for(int i=0;i<12;i++){float a=float(i)*.5236+float(j)*.26;vec3 q=texture2D(t,uv+px*rr*vec2(cos(a),sin(a))).rgb;vec3 d=q-c;float w=exp(-dot(d,d)*K);acc+=q*w;ws+=w;}}'+
+  'vec3 sm=acc/ws;vec3 bl=(texture2D(t,uv+vec2(px.x,0.)).rgb+texture2D(t,uv-vec2(px.x,0.)).rgb+texture2D(t,uv+vec2(0.,px.y)).rgb+texture2D(t,uv-vec2(0.,px.y)).rgb)*.25;'+
+  'vec3 o=mix(c,sm,S*m)+(SH*(1.-m)+TX*m)*(c-bl);o=o*(1.+BR*m);'+
+  'o=clamp((o-.025)/.965,0.,1.);o=mix(o,o*o*(3.-2.*o),CT);float L=dot(o,vec3(.299,.587,.114));o=mix(vec3(L),o,1.-.06*CT/.25);o*=vec3(.988,1.,1.018);'+
+  'gl_FragColor=vec4(clamp(o,0.,1.),1.);}';
+  const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x;};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error('link');gl.useProgram(pr);
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const pl=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(pl);gl.vertexAttribPointer(pl,2,gl.FLOAT,false,0,0);
+  ['px','S','BR','SH','R','K','CT','TX','t'].forEach(n=>FX.loc[n]=gl.getUniformLocation(pr,n));
+  FX.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,FX.tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+  [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  FX.ok=true;}catch(e){FX.ok=false;console.log('fx off',e);}return FX.ok;}
+function fxLive(){return soft>0&&FX.ok&&v.readyState>=2&&v.videoWidth>0;}
+function fxDraw(){const gl=FX.gl,cv=document.getElementById('vfx'),W=v.videoWidth,H=v.videoHeight;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
+  gl.viewport(0,0,W,H);gl.bindTexture(gl.TEXTURE_2D,FX.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,v);
+  gl.uniform2f(FX.loc.px,1/W,1/H);gl.uniform1f(FX.loc.S,soft===1?.75:1.);gl.uniform1f(FX.loc.K,soft===1?36.:16.);gl.uniform1f(FX.loc.BR,0.);gl.uniform1f(FX.loc.SH,.35);gl.uniform1f(FX.loc.CT,soft===1?.15:.25);gl.uniform1f(FX.loc.TX,soft===1?.3:.22);gl.uniform1f(FX.loc.R,(soft===1?6.:10.)*W/640);gl.uniform1i(FX.loc.t,0);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
+(function fxLoop(){const cv=document.getElementById('vfx');if(soft>0&&fxInit()&&fxLive()){fxDraw();cv.style.display='block';v.style.visibility='hidden';}else{cv.style.display='none';v.style.visibility='';}requestAnimationFrame(fxLoop);})();
+function setSoft(n){soft=Math.max(0,Math.min(2,n));try{localStorage.setItem('kSoft',String(soft));}catch(e){}}
 function grab(){const k=document.createElement('canvas');k.width=v.videoWidth||1280;k.height=v.videoHeight||960;
-  const g=k.getContext('2d');if(mirror){g.translate(k.width,0);g.scale(-1,1);}g.drawImage(v,0,0,k.width,k.height);return k;}
+  const g=k.getContext('2d');if(mirror){g.translate(k.width,0);g.scale(-1,1);}if(soft&&fxLive()){fxDraw();g.drawImage(document.getElementById('vfx'),0,0,k.width,k.height);return k;}
+  g.drawImage(v,0,0,k.width,k.height);if(!soft)return k;try{return beautyFx(k,soft);}catch(e){return k;}}
 
 async function startShoot(){
   if(mode==='shoot')return;
@@ -2496,7 +2571,7 @@ async function startShoot(){
   waitShown=false;document.getElementById('tokwait').style.display='none';
   mode='shoot';shots=[];sel=[];pgrid.innerHTML='';updatePick();
   idlebox.style.display='flex';selbox.style.display='none';
-  document.documentElement.requestFullscreen?.().catch?.(()=>{});
+  if(!document.fullscreenElement&&innerHeight<screen.height-2)document.documentElement.requestFullscreen?.().catch?.(()=>{});
   shot.style.display='block';
   for(let i=0;i<8;i++){
     shot.textContent=(i+1)+' / 8';
@@ -2530,7 +2605,7 @@ function toggle(i,d){
   curPaint&&curPaint();
 }
 function buildCopies(){const b=document.getElementById('copies');b.innerHTML='';const mx=tokOn?Math.min(5,tokens):5;if(tokOn&&copies>Math.max(1,mx))copies=Math.max(1,mx);for(let n=1;n<=5;n++){const o=document.createElement('button');o.textContent=n;o.dataset.v=n;const off=tokOn&&n>tokens;o.className=(n===copies&&!off?'on':'')+(off?' off':'');o.onclick=()=>{if(off){say('토큰이 '+tokens+'개라 '+n+'장은 안 돼요');return;}copies=n;cpCur=n;buildCopies();};b.appendChild(o);}if(mode==='select'&&stage==='copies'){const k=document.createElement('button');k.className='back';k.dataset.v='back';k.textContent='↩ 다시 고르기';k.onclick=()=>{cpCur='back';btnOk();};b.appendChild(k);}curPaint&&curPaint();}
-// v21.66 토큰 — 토큰 1개 = 1장 · 무선 키패드(+/−) · 투입구(F9/F10) · 선생님 버튼
+// v21.70 토큰 — 토큰 1개 = 1장 · 무선 키패드(+/−) · 투입구(F9/F10) · 선생님 버튼
 let tokOn=false,tokens=0,lastAct=Date.now();   // 토큰 기록은 부스 선생님 폰 입력에서 — 키오스크 토큰 모드는 기본 꺼짐
 try{const a=localStorage.getItem('boothTokOn');if(a!==null)tokOn=a==='1';tokens=Math.max(0,parseInt(localStorage.getItem('boothTokens')||'0')||0);}catch(e){}
 function tokSave(){try{localStorage.setItem('boothTokOn',tokOn?'1':'0');localStorage.setItem('boothTokens',String(tokens));}catch(e){}}
@@ -2540,9 +2615,9 @@ function tokUI(){const t=document.getElementById('tok');t.style.display=tokOn?'f
 let waitShown=false;
 function setTok(n){tokens=Math.max(0,n);lastAct=Date.now();tokSave();if(tokens>0)waitShown=false;tokUI();}
 function addTok(d){setTok(tokens+d);const t=document.getElementById('tok');t.classList.remove('bump');void t.offsetWidth;t.classList.add('bump');if(d>0)say('토큰 '+tokens+'개 — '+(mode==='idle'?'SPACE로 촬영 시작!':'장수를 골라 주세요'));}
-function setTokOn(on){tokOn=on;if(on)tkReset();tokSave();tokUI();}
+function setTokOn(on){tokOn=on;if(on)tkReset();tokSave();tokUI();try{tkQUI();}catch(e){}}
 setInterval(()=>{const al=document.getElementById('tokalert');
-  if(tokOn&&tokens>0&&mode==='idle'&&!printing&&Date.now()-lastAct>120000){al.textContent='남은 토큰 '+tokens+'개 — 2분째 아무도 쓰지 않았어요. 선생님 확인: 다음 사람 것이 아니면 − 로 줄이거나 ⚙ → 0으로';al.style.display='block';}
+  if(tokOn&&tokens>0&&mode==='idle'&&!printing&&Date.now()-lastAct>120000){al.textContent='남은 토큰 '+tokens+'개 — 2분째 아무도 쓰지 않았어요. 선생님 확인: 남은 토큰이 0이 되어야 다음 차례 토큰이 들어와요. 다음 사람 것이 아니면 − 로 줄이거나 ⚙ → 0으로';al.style.display='block';}
   else al.style.display='none';},3000);
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now();},true));
 buildCopies();
@@ -2706,7 +2781,7 @@ async function buildThumbs(){
 }
 buildThumbs();
 // v9.3 팀 번호 (선택): 고르면 파일 이름에 붙고, 안 고르면 예전처럼 날짜만
-let teamNo='';   // v21.66: 팀 이름 · 팀 번호 입력 없앰 — 사진 아래는 늘 '새싹 엔터 · 2027 겨울수련회'
+let teamNo='';   // v21.70: 팀 이름 · 팀 번호 입력 없앰 — 사진 아래는 늘 '새싹 엔터 · 2027 겨울수련회'
 function buildTno(){const b=document.getElementById('tno');b.innerHTML='<span>팀 번호 (선택)</span>';
  ['없음','1','2','3','4','5','6','7','8','9','10','자유'].forEach(k=>{const val=k==='없음'?'':k;
   const o=document.createElement('button');o.textContent=k;o.className=val===teamNo?'on':'';
@@ -2774,28 +2849,36 @@ async function phoPoll(){
   }catch(e){phoMsg('연결 안 됨 — 인터넷 확인 ('+new Date().toLocaleTimeString('ko-KR')+')');}
   phoBusy=false;}
 setInterval(phoPoll,5000);
-// v21.67 토큰 — 선생님 폰 '나눔 네 컷 · 토큰 n · 완료'가 들어오면 키오스크 토큰 +n (방금 것 취소면 −n) · 토큰 모드일 때만
+// v21.70 토큰 — 선생님 폰 '나눔 네 컷 · 토큰 n · 완료'가 들어오면 키오스크 토큰 +n (방금 것 취소면 −n) · 토큰 모드일 때만
 let tkSince=+(localStorage.getItem('tkSince')||0)||Date.now(),tkSum=+(localStorage.getItem('tkSum')||0)||0,tkBusy=false;
 try{localStorage.setItem('tkSince',String(tkSince));}catch(e){}
-function tkReset(){tkSince=Date.now();tkSum=0;try{localStorage.setItem('tkSince',String(tkSince));localStorage.setItem('tkSum','0');}catch(e){}}
+let tkQ=[];try{tkQ=JSON.parse(localStorage.getItem('tkQ')||'[]').filter(x=>x>0);}catch(e){tkQ=[];}
+function tkQSave(){try{localStorage.setItem('tkQ',JSON.stringify(tkQ));}catch(e){}tkQUI();}
+function tkQUI(){const q=document.getElementById('tkq');if(!q)return;q.textContent='다음 차례 '+tkQ.length+'팀 대기';q.style.display=(tokOn&&tkQ.length)?'block':'none';}
+function tkNext(){if(tokOn&&tkQ.length&&tokens===0&&mode==='idle'&&!printing){const n=tkQ.shift();tkQSave();addTok(n);}}
+setInterval(tkNext,1000);
+function tkReset(){tkSince=Date.now();tkSum=0;tkQ=[];tkQSave();try{localStorage.setItem('tkSince',String(tkSince));localStorage.setItem('tkSum','0');}catch(e){}}
 async function tkPoll(){
   if(!tokOn||!phoApi||tkBusy||document.hidden)return;
   tkBusy=true;
   try{const j=await phoCall({a:'all'});
-    if(j.ok&&j.rows){let sum=0;j.rows.forEach(r=>{if(r[4]==='cut'&&r[1]>=tkSince)sum+=Number(r[3])||0;});
+    if(j.ok&&j.rows){let sum=0,n=0;j.rows.forEach(r=>{if(r[4]==='cut'&&r[1]>=tkSince){sum+=Number(r[3])||0;n++;}});
+      tkSt('연결됨 · '+new Date().toLocaleTimeString('ko-KR')+' · 토큰 모드 켠 뒤 나눔 네 컷 '+n+'건 · 합계 '+sum+'개');
       const d=sum-tkSum;tkSum=sum;try{localStorage.setItem('tkSum',String(tkSum));}catch(e){}
-      if(d)addTok(d);}
-  }catch(e){}
+      if(d>0)tkQ.push(d);else if(d<0){if(tkQ.length){tkQ[tkQ.length-1]+=d;if(tkQ[tkQ.length-1]<=0){const r=tkQ.pop();if(r<0)addTok(r);}}else addTok(d);}
+      tkQSave();tkNext();}
+  }catch(e){tkSt('연결 안 됨 — 웹 앱 주소 · 인터넷 확인');}
   tkBusy=false;}
+function tkSt(t){const e=document.getElementById('tkst');if(e)e.textContent='폰 토큰: '+t;}
 setInterval(tkPoll,3000);
 document.addEventListener('DOMContentLoaded',()=>{const i=document.getElementById('phoApi');if(i)i.value=phoApi;if(phoApi)phoMsg('켜짐 — 사진을 기다리는 중');});
 function reset(){stage='pick';cur=0;shots=[];sel=[];pgrid.innerHTML='';mode='idle';printing=false;copies=1;copiesLeft=0;buildCopies();
   selbox.style.display='none';idlebox.style.display='flex';updatePick();document.getElementById('team').value='';tokUI();}
 function say(t){toast.textContent=t;toast.style.display='block';setTimeout(()=>toast.style.display='none',2600);}
 function setTheme(t){theme=t;[...document.querySelectorAll('#fthumbs .fc')].forEach((el,i)=>el.classList.toggle('on',i===t));}
-function toggleMirror(){mirror=!mirror;v.classList.toggle('mir',mirror);}
+function toggleMirror(){mirror=!mirror;v.classList.toggle('mir',mirror);document.getElementById('vfx').classList.toggle('mir',mirror);}
 let escT=0;
-// v21.66 버튼 두 개로 끝까지 — ▶ 다음(→ · ↓ · PageDown) · ● 확인(SPACE · Enter) · ◀ 이전(← · ↑ · PageUp)
+// v21.70 버튼 두 개로 끝까지 — ▶ 다음(→ · ↓ · PageDown) · ● 확인(SPACE · Enter) · ◀ 이전(← · ↑ · PageUp)
 let cur=0,stage='pick',cpCur=1;
 function curPaint(){[...pgrid.children].forEach((el,k)=>el.classList.toggle('cur',mode==='select'&&stage==='pick'&&k===cur));
   [...document.querySelectorAll('#copies button')].forEach(b=>b.classList.toggle('cur',mode==='select'&&stage==='copies'&&b.dataset.v==String(cpCur)));}
@@ -2817,9 +2900,9 @@ function btnOk(){
   if(cpCur==='back'){stage='pick';const last=sel[sel.length-1];const el=[...pgrid.children].find(x=>+x.dataset.i===last);if(el)toggle(last,el);cur=[...pgrid.children].indexOf(el);curPaint();buildCopies();return;}
   doPrint();}
 
-// v21.67 마우스 — 왼쪽 클릭 = ● 확인(사진을 바로 눌러 고르기) · 오른쪽 클릭 · 휠 = ▶ 다음
+// v21.70 마우스 — 프레임 · 사진 · 장수 · 버튼은 눌러서 고르기 · 카메라 화면 클릭 = ● 확인 · 오른쪽 클릭 · 휠 = ▶ 다음
 const busyM=()=>document.getElementById('pover').style.display==='flex'||panel.classList.contains('show');
-document.addEventListener('click',e=>{if(busyM())return;if(e.target.closest('button,input,select,a,label,#panel,#staffnote'))return;
+document.addEventListener('click',e=>{if(busyM())return;if(!e.target.closest('#cam'))return;   // 왼쪽 카메라 화면을 누를 때만 ● 확인 — 프레임 · 사진 · 장수는 각자 눌러서 고르기
   lastAct=Date.now();btnOk();});
 document.addEventListener('contextmenu',e=>{e.preventDefault();if(busyM())return;lastAct=Date.now();btnNext(1);});
 let wheelT=0;document.addEventListener('wheel',e=>{if(busyM())return;const n=Date.now();if(n-wheelT<250)return;wheelT=n;lastAct=n;btnNext(e.deltaY>0?1:-1);},{passive:true});
@@ -2837,7 +2920,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='m'||e.key==='M')toggleMirror();
   else if(e.key>='1'&&e.key<='6')setTheme(+e.key-1);
 });
-tokUI();
+tokUI();tkQUI();setSoft(soft);setPy(pyOff);setPs(psV);try{document.getElementById('psSel').value=String(psV);}catch(e){}try{document.getElementById('pySel').value=String(pyOff);}catch(e){}try{document.getElementById('softSel').value=String(soft);}catch(e){}
 </script>
 </body>
 </html>

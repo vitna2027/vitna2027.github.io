@@ -145,5 +145,5 @@ function draw(){let h='<tr><th></th>'+[1,2,3,4,5].map(m=>`<th>${m}번 방<br>${R
 function bigOn(){const T=tally();$('big').innerHTML='<h1>열 팀 모두 하모니를 이뤘어요!</h1><div style="font-size:3.4vh;margin:1vh 0 3vh">서로에게 큰 박수 · 모든 팀에 하모니 팀 토큰 1개 (팀 전원 네 컷 1장)</div>'+Array.from({length:10},(_,i)=>i+1).map(t=>`<div class="row"><span class="nm"><span class="chip" style="background:${TC[t]};width:3vh;height:3vh"></span>${t}팀</span><span class="tk">하모니 팀 토큰 1개</span></div>`).join('')+'<div style="margin-top:3vh;font-size:2vh;opacity:.6">화면을 누르면 닫혀요</div>';$('big').style.display='block';}
 qrs();draw();pull();setInterval(pull,5000);
 </script>
-<div style="text-align:right;font-size:11px;color:#999;padding:0 18px 10px">새싹 엔터 · 하모니룸 집계 · v21.66</div>
+<div style="text-align:right;font-size:11px;color:#999;padding:0 18px 10px">새싹 엔터 · 하모니룸 집계 · v21.70</div>
 </body></html>
