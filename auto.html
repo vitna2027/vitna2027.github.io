@@ -109,7 +109,7 @@ async function work(){
   if(!LS.get('vk_tok')){ live('설정에서 발매 열쇠를 먼저 넣어 주세요.','bad'); $('set').open=true; return; }
   busy=true; const q=queue.shift(); counts(); SRC=q.src; const P=q.parent, pre=q.src?q.src+'_':'';
   try{
-    // 이름 앞 번호로 발매: 37.mp3 · 37 여호와는 위대하시니.mp3 · 37_제목.mp3
+    // 이름 앞 번호로 발매: 37.mp3 · 37 크게 찬양할 것이라.mp3 · 37_제목.mp3
     // 크롬이 붙이는 " (1)"이 끝에 있으면 두 번 받은 것 → 확인필요
     const isDup=/\s\(\d+\)\.mp3$/i.test(q.name);
     const m=isDup?null:q.name.match(/^\s*(\d{1,3})(?:\.mp3$|[\s_\-.·])/i);
